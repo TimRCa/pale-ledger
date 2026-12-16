@@ -2,7 +2,7 @@
  * Recommendations, spoiler masking, links and search.
  */
 import { ITEMS, ITEM_BY_ID, AREAS, AREA_BY_ID, CATEGORY_BY_ID, ACHIEVEMENTS, POINTS_OF_NO_RETURN, CHOICES } from '#lib/data/index.ts';
-import type { AchievementDef, AreaDef, ItemDef, PointOfNoReturn, ChoiceDef } from '#lib/data/types.ts';
+import type { AchievementDef, AreaDef, CategoryId, ItemDef, PointOfNoReturn, ChoiceDef } from '#lib/data/types.ts';
 import { COMPLETION_ITEM_IDS, DEPENDENTS, itemStatus, choiceTaken, type ItemStatus } from './evaluate';
 import { isDone, levelOf, type Profile, type SpoilerLevel } from './progress';
 
@@ -79,37 +79,45 @@ export interface Suggestion {
 	score: number;
 }
 
+/** How much an open item matters right now, and why (completion, achievement, what it opens, missable). */
+export function priority(p: Profile, item: ItemDef): { score: number; reasons: string[] } {
+	const reasons: string[] = [];
+	let score = 0;
+	if (COMPLETION_ITEM_IDS.has(item.id)) {
+		score += 4;
+		reasons.push('Completion');
+	}
+	if (ACH_ITEMS.has(item.id)) {
+		score += 3;
+		reasons.push('Achievement');
+	}
+	const opens = (DEPENDENTS.get(item.id) ?? []).filter((d) => !isDone(p, ITEM_BY_ID.get(d)!)).length;
+	if (opens) {
+		score += Math.min(opens, 6);
+		reasons.push(`Opens ${opens}`);
+	}
+	if (item.missable) {
+		score += 3;
+		reasons.push('Missable');
+	}
+	if (['ability', 'spell', 'key', 'dream-nail'].includes(item.category)) score += 2;
+	if (p.lastArea && item.area === p.lastArea) score += 1;
+	if (['bench', 'travel', 'journal', 'chest'].includes(item.category)) score -= 2;
+	return { score, reasons };
+}
+
 /** Ranked next steps: reachable, open items that matter most. */
-export function suggestions(p: Profile, opts: { area?: string; limit?: number } = {}): Suggestion[] {
+export function suggestions(p: Profile, opts: { area?: string; notArea?: string; categories?: CategoryId[]; limit?: number } = {}): Suggestion[] {
 	const out: Suggestion[] = [];
 	for (const item of ITEMS) {
 		if (item.everything === false) continue;
+		if (opts.categories?.length && !opts.categories.includes(item.category)) continue;
 		const status = itemStatus(p, item);
 		if (status !== 'available' && status !== 'partial') continue;
-		if (opts.area && item.area !== opts.area && !item.extraAreas?.includes(opts.area as never)) continue;
-		const reasons: string[] = [];
-		let score = 0;
-		if (COMPLETION_ITEM_IDS.has(item.id)) {
-			score += 4;
-			reasons.push('Completion');
-		}
-		if (ACH_ITEMS.has(item.id)) {
-			score += 3;
-			reasons.push('Achievement');
-		}
-		const opens = (DEPENDENTS.get(item.id) ?? []).filter((d) => !isDone(p, ITEM_BY_ID.get(d)!)).length;
-		if (opens) {
-			score += Math.min(opens, 6);
-			reasons.push(`Opens ${opens}`);
-		}
-		if (item.missable) {
-			score += 3;
-			reasons.push('Missable');
-		}
-		if (['ability', 'spell', 'key', 'dream-nail'].includes(item.category)) score += 2;
-		if (p.lastArea && item.area === p.lastArea) score += 1;
-		if (['bench', 'travel', 'journal', 'chest'].includes(item.category)) score -= 2;
-		out.push({ item, status, reasons, score });
+		const inArea = (a: string) => item.area === a || item.extraAreas?.includes(a as never);
+		if (opts.area && !inArea(opts.area)) continue;
+		if (opts.notArea && inArea(opts.notArea)) continue;
+		out.push({ item, status, ...priority(p, item) });
 	}
 	return out.sort((a, b) => b.score - a.score || a.item.name.localeCompare(b.item.name)).slice(0, opts.limit ?? 8);
 }

@@ -1,0 +1,234 @@
+/**
+ * Companion logic: what matters where the player is standing, what just opened up, what the
+ * last session brought, and the preset groups for the Tracker. Pure functions over (data, profile).
+ */
+import { AREAS, AREA_BY_ID, CATEGORIES, CHOICES, COMPLETION, ITEMS, ITEMS_BY_AREA, ITEM_BY_ID, POINTS_OF_NO_RETURN } from '#lib/data/index.ts';
+import type { AreaDef, AreaId, CategoryId, ChoiceDef, ItemDef, PointOfNoReturn } from '#lib/data/types.ts';
+import { choiceTaken, completion, completionCategory, itemStatus, reqMet, tally, type ItemStatus, type Tally } from './evaluate';
+import { priority, revealed } from './guide';
+import { isDone, levelOf, type LogEntry, type Profile } from './progress';
+
+const isOpen = (s: ItemStatus) => s === 'available' || s === 'partial';
+const inArea = (item: ItemDef, area: string) => item.area === area || !!item.extraAreas?.includes(area as AreaId);
+const inFocus = (item: ItemDef, focus?: CategoryId[]) => !focus?.length || focus.includes(item.category);
+
+/* ------------------------------------------------------------------ where you are */
+
+export interface HereRow {
+	item: ItemDef;
+	status: ItemStatus;
+	score: number;
+	reasons: string[];
+}
+
+export interface HereView {
+	area: AreaDef;
+	/** Open and reachable here, most useful first. */
+	reachable: HereRow[];
+	/** Probably reachable (approximate requirements or the area's usual way in not met). */
+	maybe: HereRow[];
+	/** Here, but something is still needed first. */
+	later: HereRow[];
+	tally: Tally;
+	pnrs: PointOfNoReturn[];
+	choices: ChoiceDef[];
+}
+
+/** Everything about one area for the Here screen, limited to the tracked categories when `focus` is given. */
+export function hereView(p: Profile, areaId: AreaId, focus?: CategoryId[]): HereView {
+	const area = AREA_BY_ID.get(areaId) ?? AREAS[0];
+	const all = ITEMS_BY_AREA.get(area.id) ?? [];
+	const items = all.filter((i) => inFocus(i, focus));
+	const rows: HereRow[] = [];
+	for (const item of items) {
+		const status = itemStatus(p, item);
+		if (status === 'done' || status === 'excluded' || status === 'missed') continue;
+		// Reference-only entries (hitless runs) only show up when their category is tracked on purpose.
+		if (item.everything === false && !focus?.includes(item.category)) continue;
+		rows.push({ item, status, ...priority(p, item) });
+	}
+	const byScore = (a: HereRow, b: HereRow) => b.score - a.score || a.item.name.localeCompare(b.item.name);
+	const ids = new Set(all.map((i) => i.id));
+	return {
+		area,
+		reachable: rows.filter((r) => isOpen(r.status)).sort(byScore),
+		maybe: rows.filter((r) => r.status === 'uncertain').sort(byScore),
+		later: rows.filter((r) => r.status === 'locked').sort(byScore),
+		tally: tally(
+			p,
+			items.filter((i) => i.everything !== false || focus?.includes(i.category)).filter((i) => itemStatus(p, i) !== 'excluded')
+		),
+		pnrs: POINTS_OF_NO_RETURN.filter((x) => !x.triggers.some((t) => levelOf(p, t) > 0) && [...x.triggers, ...x.doFirst].some((t) => ids.has(t))),
+		choices: CHOICES.filter((c) => choiceTaken(p, c.id) < 0 && (c.area === area.id || c.options.some((o) => ids.has(o.item))))
+	};
+}
+
+export interface AreaChoice {
+	area: AreaDef;
+	open: boolean;
+	tally: Tally;
+	/** Reachable open items here (in focus). */
+	reachable: number;
+	/** Last time something here was marked, 0 if never. */
+	lastSeen: number;
+}
+
+/** Every area with what is left and reachable there, for the area picker and "where to next". */
+export function areaChoices(p: Profile, focus?: CategoryId[]): AreaChoice[] {
+	const seen = new Map<string, number>();
+	for (const e of p.log ?? []) {
+		const it = ITEM_BY_ID.get(e.id);
+		if (it) seen.set(it.area, Math.max(seen.get(it.area) ?? 0, e.at));
+	}
+	return AREAS.map((area) => {
+		const items = (ITEMS_BY_AREA.get(area.id) ?? []).filter((i) => i.everything !== false && inFocus(i, focus));
+		let reachable = 0;
+		for (const i of items) if (isOpen(itemStatus(p, i))) reachable++;
+		return { area, open: reqMet(area.requires, p), tally: tally(p, items), reachable, lastSeen: seen.get(area.id) ?? 0 };
+	});
+}
+
+/** Whether an area's name may be shown: always once something there is marked. */
+export function areaKnown(area: AreaDef, level: 0 | 1 | 2, p: Profile): boolean {
+	return revealed(area, level, (ITEMS_BY_AREA.get(area.id) ?? []).some((i) => levelOf(p, i.id) > 0) || p.lastArea === area.id);
+}
+
+/** Best areas to head to next: most reachable things left, excluding the current one. */
+export function whereNext(p: Profile, focus?: CategoryId[], limit = 3): AreaChoice[] {
+	return areaChoices(p, focus)
+		.filter((a) => a.area.id !== p.lastArea && a.reachable > 0)
+		.sort((a, b) => b.reachable - a.reachable)
+		.slice(0, limit);
+}
+
+/** The area Here starts in: the remembered one, else the area of the latest mark, else King's Pass. */
+export function currentArea(p: Profile): AreaId {
+	if (p.lastArea && AREA_BY_ID.has(p.lastArea as AreaId)) return p.lastArea as AreaId;
+	const last = p.log?.at(-1);
+	const it = last ? ITEM_BY_ID.get(last.id) : undefined;
+	return it?.area ?? 'kings-pass';
+}
+
+/** The area to follow to after marking `item`: stay if the item also belongs to the current area. */
+export function followArea(item: ItemDef, current?: string): AreaId {
+	return current && inArea(item, current) ? (current as AreaId) : item.area;
+}
+
+/* ------------------------------------------------------------------ what just opened up */
+
+function withLevels(p: Profile, levels: Record<string, number>): Profile {
+	const items = { ...p.items };
+	for (const [id, l] of Object.entries(levels)) {
+		if (l > 0) items[id] = l;
+		else delete items[id];
+	}
+	return { ...p, items };
+}
+
+/** Items that are reachable now but were not before `id` was marked. */
+export function opensUp(p: Profile, id: string): ItemDef[] {
+	const item = ITEM_BY_ID.get(id);
+	if (!item || !isDone(p, item)) return [];
+	const before = withLevels(p, { [id]: 0 });
+	return ITEMS.filter((i) => i.id !== id && i.everything !== false && isOpen(itemStatus(p, i)) && !isOpen(itemStatus(before, i)));
+}
+
+export interface Unlock {
+	item: ItemDef;
+	at: number;
+	opened: ItemDef[];
+}
+
+/** The latest marks that opened something up (newest first), from the given log entries. */
+export function recentUnlocks(p: Profile, entries: LogEntry[], limit = 2): Unlock[] {
+	const out: Unlock[] = [];
+	const seen = new Set<string>();
+	for (const e of [...entries].reverse().slice(0, 12)) {
+		if (seen.has(e.id)) continue;
+		seen.add(e.id);
+		const item = ITEM_BY_ID.get(e.id);
+		if (!item) continue;
+		const opened = opensUp(p, e.id).filter((i) => !isDone(p, i));
+		if (opened.length) out.push({ item, at: e.at, opened });
+		if (out.length >= limit) break;
+	}
+	return out;
+}
+
+/* ------------------------------------------------------------------ sessions */
+
+/** A break longer than this starts a new session. */
+export const SESSION_GAP = 90 * 60 * 1000;
+
+export interface Session {
+	start: number;
+	end: number;
+	entries: LogEntry[];
+	/** Items marked in the session that are still marked. */
+	items: ItemDef[];
+	areas: AreaId[];
+	/** Completion % gained in the session. */
+	gained: number;
+}
+
+function groupLog(log: LogEntry[]): LogEntry[][] {
+	const groups: LogEntry[][] = [];
+	for (const e of log) {
+		const g = groups.at(-1);
+		if (g && e.at - g.at(-1)!.at <= SESSION_GAP) g.push(e);
+		else groups.push([e]);
+	}
+	return groups;
+}
+
+function summarize(p: Profile, entries: LogEntry[], now: number): Session {
+	const first = new Map<string, number>();
+	for (const e of entries) if (!first.has(e.id)) first.set(e.id, e.level - 1);
+	const items = [...first.keys()].map((id) => ITEM_BY_ID.get(id)).filter((i): i is ItemDef => !!i && levelOf(p, i.id) > 0);
+	const areas = [...new Set(items.map((i) => i.area))];
+	const before = completion(withLevels(p, Object.fromEntries(first))).percent;
+	return { start: entries[0].at, end: entries.at(-1)!.at, entries, items, areas, gained: Math.max(0, now - before) };
+}
+
+/** The log split into play sessions, oldest first. */
+export function sessions(p: Profile): Session[] {
+	const now = completion(p).percent;
+	return groupLog(p.log ?? []).map((g) => summarize(p, g, now));
+}
+
+/** The newest session, and whether it is still going (last mark within the session gap). */
+export function latestSession(p: Profile, at = Date.now()): { session: Session; ongoing: boolean } | undefined {
+	const g = groupLog(p.log ?? []).at(-1);
+	if (!g) return undefined;
+	const session = summarize(p, g, completion(p).percent);
+	return { session, ongoing: at - session.end <= SESSION_GAP };
+}
+
+/* ------------------------------------------------------------------ tracker presets */
+
+export interface Preset {
+	id: string;
+	name: string;
+	description: string;
+	categories: CategoryId[];
+}
+
+/** Categories in checklist order. */
+export const categoryOrder = (cats: CategoryId[]): CategoryId[] => CATEGORIES.map((c) => c.id).filter((c) => cats.includes(c));
+
+const COMPLETION_CATS = (): CategoryId[] => categoryOrder([...new Set(COMPLETION.map(completionCategory))]);
+
+export const PRESETS: Preset[] = [
+	{ id: 'bosses-charms', name: 'Bosses & charms', description: 'Every fight and every charm.', categories: ['boss', 'warrior', 'dreamer', 'charm'] },
+	{ id: 'completion', name: '112% essentials', description: 'Only what counts toward the completion percentage.', categories: COMPLETION_CATS() },
+	{ id: 'collector', name: 'Collector', description: 'Grubs, mask shards, vessels, ore, notches, roots, relics and eggs.', categories: ['grub', 'mask', 'vessel', 'ore', 'notch', 'root', 'relic', 'egg'] },
+	{ id: 'explorer', name: 'Explorer', description: 'Maps, benches, stags, trams, keys, secrets and chests.', categories: ['map', 'bench', 'stag', 'travel', 'key', 'secret', 'chest'] },
+	{ id: 'hunter', name: 'Hunter', description: "The Hunter's Journal.", categories: ['journal'] },
+	{ id: 'godhome', name: 'Godhome', description: 'Pantheons, bindings and the Hall of Gods.', categories: ['pantheon', 'hall-of-gods'] }
+];
+
+/** Items of a category in tracker order (charms by number, others as in the dataset). */
+export function trackerItems(category: CategoryId): ItemDef[] {
+	const list = ITEMS.filter((i) => i.category === category);
+	return category === 'charm' ? [...list].sort((a, b) => a.charm!.number - b.charm!.number) : list;
+}

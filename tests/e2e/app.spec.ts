@@ -34,7 +34,7 @@ test('every main screen renders without errors or sideways scrolling', async ({ 
 	const errors: string[] = [];
 	page.on('pageerror', (e) => errors.push(String(e)));
 	page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-	for (const path of ['/', '/checklist', '/checklist/charm', '/checklist/journal', '/areas', '/areas/greenpath', '/achievements', '/achievements/grubsong', '/item/charm-grubsong', '/search', '/more', '/more/profiles', '/more/setup', '/more/completion', '/more/everything', '/more/choices', '/more/backup', '/more/saved', '/more/about']) {
+	for (const path of ['/', '/tracker', '/checklist', '/checklist/charm', '/checklist/journal', '/areas', '/areas/greenpath', '/achievements', '/achievements/grubsong', '/item/charm-grubsong', '/search', '/more', '/more/profiles', '/more/setup', '/more/completion', '/more/everything', '/more/choices', '/more/backup', '/more/saved', '/more/about']) {
 		await ready(page, path);
 		const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 		expect(overflow, `horizontal overflow on ${path}`).toBeLessThanOrEqual(0);
@@ -45,7 +45,7 @@ test('every main screen renders without errors or sideways scrolling', async ({ 
 test('bottom navigation reaches all five tabs', async ({ page }) => {
 	await ready(page);
 	const nav = page.getByRole('navigation', { name: 'Main' });
-	for (const [label, url] of [['Checklist', /\/checklist$/], ['Areas', /\/areas$/], ['Achievements', /\/achievements$/], ['More', /\/more$/], ['Home', /\/$/]] as const) {
+	for (const [label, url] of [['Tracker', /\/tracker$/], ['Checklist', /\/checklist$/], ['Achievements', /\/achievements$/], ['More', /\/more$/], ['Here', /\/$/]] as const) {
 		await nav.getByRole('link', { name: label }).click();
 		await expect(page).toHaveURL(url);
 	}
@@ -61,8 +61,40 @@ test('one-tap toggle, undo and persistence across reload', async ({ page }) => {
 	await page.reload();
 	await expect(page.getByRole('button', { name: `Unmark ${CHARM}` })).toHaveAttribute('aria-pressed', 'true');
 
-	await ready(page, '/');
+	await ready(page, '/tracker');
 	await expect(page.getByText('111% to go for 112%.')).toBeVisible();
+});
+
+test('Here follows the player and opens hints step by step', async ({ page }) => {
+	await ready(page, '/');
+	await expect(page.getByRole('heading', { name: "King's Pass" })).toBeVisible();
+	await ready(page, '/item/ability-mothwing-cloak');
+	await page.getByRole('button', { name: 'Mark as done' }).click();
+	await ready(page, '/');
+	await expect(page.getByRole('heading', { name: 'Greenpath' })).toBeVisible();
+	await expect(page.getByText(/This session/)).toBeVisible();
+	const card = page.locator('article.hint').first();
+	await card.getByRole('button', { name: /^Hint for/ }).click();
+	await card.getByRole('button', { name: /^Full guide for/ }).click();
+	await expect(card.getByRole('button', { name: /^Hide for/ })).toBeVisible();
+	await page.getByRole('button', { name: 'Change' }).click();
+	await page.getByRole('dialog', { name: 'Where are you?' }).getByRole('button', { name: /Forgotten Crossroads/ }).click();
+	await expect(page.getByRole('heading', { name: 'Forgotten Crossroads' })).toBeVisible();
+});
+
+test('tracker shows a chosen subset and marks from a tile', async ({ page }) => {
+	await ready(page, '/tracker');
+	await page.getByRole('button', { name: /Bosses & charms/ }).click();
+	await page.getByRole('button', { name: /^Track 4 categories/ }).click();
+	await expect(page.getByRole('region', { name: 'Charms' })).toBeVisible();
+	await expect(page.getByRole('region', { name: 'Grubs' })).toHaveCount(0);
+	await page.getByRole('button', { name: /^Wayward Compass: not done/ }).click();
+	await page.getByRole('dialog').getByRole('button', { name: 'Got it' }).click();
+	await expect.poll(() => storedLevel(page, 'charm-wayward-compass')).toBe(1);
+	await page.keyboard.press('Escape');
+	await expect(page.getByRole('button', { name: /^Wayward Compass: done/ })).toBeVisible();
+	await ready(page, '/');
+	await expect(page.getByRole('button', { name: /^Tracked: Charms, Bosses/ })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('live search finds items by name and alias', async ({ page }) => {
@@ -137,7 +169,7 @@ test('spoiler switches open and close per field and reset on a new page', async 
 	const list = page.getByRole('radiogroup', { name: 'Spoilers' });
 	await list.getByRole('radio', { name: 'Full guide' }).click();
 	await expect(page.getByText('Lifeblood Core').first()).toBeVisible();
-	await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Areas' }).click();
+	await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Tracker' }).click();
 	await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Checklist' }).click();
 	await page.getByRole('link', { name: /Charms/ }).first().click();
 	await expect(page.getByRole('radiogroup', { name: 'Spoilers' }).getByRole('radio', { name: 'Spoiler-free' })).toHaveAttribute('aria-checked', 'true');

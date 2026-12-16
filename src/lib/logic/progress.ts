@@ -2,7 +2,7 @@
  * User progress model. Kept separate from the game data: a profile only stores ids and numbers,
  * so dataset updates never break saved progress.
  */
-import type { ItemDef } from '#lib/data/types.ts';
+import type { CategoryId, ItemDef } from '#lib/data/types.ts';
 import { SCHEMA_VERSION } from '#lib/data/meta.ts';
 
 export type ProfileKind = 'main' | 'steel-soul' | 'speedrun' | 'alternate' | 'custom';
@@ -21,11 +21,23 @@ export interface Profile {
 	favorites: string[];
 	later: string[];
 	lastCategory?: string;
+	/** Where the player is now: set by opening an area, by the area picker, and by marking something while following. */
 	lastArea?: string;
+	/** Recent single marks, newest last (capped at LOG_MAX). Drives "this session", the recap and "new paths". */
+	log?: LogEntry[];
 	/** Set once the player has finished or skipped Quick setup. */
 	setupDone?: boolean;
 	schema: number;
 }
+
+export interface LogEntry {
+	id: string;
+	/** Level reached by this mark. */
+	level: number;
+	at: number;
+}
+
+export const LOG_MAX = 300;
 
 export type SpoilerLevel = 0 | 1 | 2;
 
@@ -37,6 +49,12 @@ export interface Settings {
 	groupBy: 'category' | 'area';
 	filter: StatusFilter;
 	showExcluded: boolean;
+	/** Categories the player chose to track (Tracker, and the filter on Here). Empty = not chosen yet. */
+	focus: CategoryId[];
+	/** Here follows the area of whatever you mark. */
+	follow: boolean;
+	/** Ask the browser to keep the screen on while the app is open. */
+	keepAwake: boolean;
 }
 
 export type StatusFilter = 'all' | 'missing' | 'done' | 'available' | 'unavailable';
@@ -47,7 +65,10 @@ export const DEFAULT_SETTINGS: Settings = {
 	onlyCompletion: false,
 	groupBy: 'category',
 	filter: 'all',
-	showExcluded: true
+	showExcluded: true,
+	focus: [],
+	follow: true,
+	keepAwake: false
 };
 
 export const PROFILE_KINDS: { kind: ProfileKind; label: string; description: string }[] = [

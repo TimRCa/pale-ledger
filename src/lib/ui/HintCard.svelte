@@ -1,0 +1,234 @@
+<script lang="ts">
+	import { spoil } from './spoil.svelte.ts';
+	import type { ItemDef } from '#lib/data/types.ts';
+	import { AREA_BY_ID, CATEGORY_BY_ID } from '#lib/data/index.ts';
+	import { app } from '#lib/store/app.svelte.ts';
+	import { maxLevel, type SpoilerLevel } from '#lib/logic/progress.ts';
+	import { itemStatus, missingReqs, completionFor, STATUS_LABEL, type ItemStatus } from '#lib/logic/evaluate.ts';
+	import { displayName, guideText, revealed } from '#lib/logic/guide.ts';
+	import { itemPoints } from './art.ts';
+	import Picture from './Picture.svelte';
+	import Icon from './Icon.svelte';
+	import Missing from './Missing.svelte';
+	import ItemMap from './ItemMap.svelte';
+	import { to } from './nav.ts';
+
+	/**
+	 * One thing to do, with a spoiler ladder: closed (area only) → hint → full guide with the map.
+	 * The ladder is per card and starts closed; the name shows once the ladder (or the page) reveals it.
+	 */
+	let { item, status: given, reasons = [], showArea = false, flat = false }: { item: ItemDef; status?: ItemStatus; reasons?: string[]; showArea?: boolean; flat?: boolean } = $props();
+
+	let level = $state<SpoilerLevel>(0);
+	const status = $derived(given ?? itemStatus(app.profile, item));
+	const lvl = $derived(app.level(item.id));
+	const max = $derived(maxLevel(item));
+	const nameLevel = $derived(Math.max(level, spoil.level) as SpoilerLevel);
+	const known = $derived(revealed(item, nameLevel, lvl > 0));
+	const name = $derived(displayName(item, nameLevel, app.profile));
+	const cat = $derived(CATEGORY_BY_ID.get(item.category)!);
+	const area = $derived(AREA_BY_ID.get(item.area)!);
+	const guide = $derived(guideText(item, level));
+	const pct = $derived(completionFor(item.id).reduce((s, c) => (c.rule.kind === 'count' ? s : s + c.percent), 0));
+	const missing = $derived(status === 'locked' || status === 'uncertain' ? missingReqs(item.requires, app.profile) : []);
+	const areaMissing = $derived(status === 'locked' || status === 'uncertain' ? missingReqs(area.requires, app.profile) : []);
+	const hasMap = $derived(itemPoints(item).length > 0);
+	const STEP = ['Hint', 'Full guide', 'Hide'];
+	const done = $derived(lvl >= max);
+	const sub = $derived(
+		[cat.name, showArea || !known ? area.name : undefined, known ? item.place : undefined, max > 1 ? `${lvl}/${max} ${item.levels?.[lvl] ? `· next: ${item.levels[lvl]}` : ''}` : undefined]
+			.filter(Boolean)
+			.join(' · ')
+	);
+</script>
+
+<article class="hint" class:flat class:done>
+	<div class="top">
+		<a class="art" href={to.item(item.id)} aria-label={`Details for ${name}`}><Picture {item} size={44} show={known} /></a>
+		<div class="title">
+			<a class="name" href={to.item(item.id)}>{name}</a>
+			<span class="sub">{sub}</span>
+		</div>
+		<div class="badges">
+			{#if pct}<span class="badge gold" title="Counts toward 112%">{pct}%</span>{/if}
+			{#if item.missable && !done}<span class="badge warn" title="Can be missed">!</span>{/if}
+		</div>
+	</div>
+
+	{#if reasons.length && !done}
+		<div class="reasons">{#each reasons as r (r)}<span>{r}</span>{/each}</div>
+	{/if}
+
+	<div class="guide" class:open={level > 0}>
+		<span class="dots" aria-hidden="true"><i class:on={level >= 0}></i><i class:on={level >= 1}></i><i class:on={level >= 2}></i></span>
+		<p>{guide.text}</p>
+	</div>
+	{#if level === 2}
+		{#if item.boss}<p class="small extra"><strong>Fight:</strong> {item.boss.encounter}</p>{/if}
+		{#if item.missable && !done}<p class="small extra warn-text"><Icon name="warning" size={14} /> {item.missable}</p>{/if}
+		{#if hasMap}<div class="map"><ItemMap items={[item]} zoomTo showAll card={false} label={`Map showing where ${name} is`} /></div>{/if}
+	{:else if item.missable && !done}
+		<p class="tiny warn-text"><Icon name="warning" size={12} /> Can be missed. Full guide says how.</p>
+	{/if}
+
+	{#if missing.length || areaMissing.length}
+		<div class="needs small">
+			<span class="muted">{status === 'uncertain' ? 'Probably needs' : 'Needs first'}:</span>
+			<Missing list={[...missing, ...areaMissing]} level={level === 2 ? 2 : spoil.level} />
+		</div>
+	{/if}
+
+	<div class="actions">
+		<button class="got" class:on={done} aria-pressed={done} onclick={() => app.toggle(item.id)}>
+			<Icon name={done ? 'check' : max > 1 ? 'plus' : 'check'} size={18} />
+			{done ? 'Done' : max > 1 ? (item.levels?.[lvl] ?? 'Next level') : 'Got it'}
+		</button>
+		<button class="step" onclick={() => (level = ((level + 1) % 3) as SpoilerLevel)} aria-label={`${STEP[level]} for ${name}`}>
+			<Icon name={level === 2 ? 'eyeoff' : 'eye'} size={16} />{STEP[level]}
+		</button>
+		<span class="grow"></span>
+		{#if status !== 'available' && status !== 'partial' && status !== 'done'}<span class="badge">{STATUS_LABEL[status]}</span>{/if}
+	</div>
+</article>
+
+<style>
+	.hint {
+		background: var(--surface);
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+		padding: 12px;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+	.hint.flat {
+		background: none;
+		border: 0;
+		padding: 0;
+	}
+	.top {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+	.art {
+		flex: 0 0 52px;
+		height: 52px;
+		border-radius: 12px;
+		display: grid;
+		place-items: center;
+		background: radial-gradient(circle at 50% 40%, var(--surface-3), var(--surface-2));
+		color: var(--accent);
+	}
+	.title {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+	}
+	.name {
+		color: var(--text);
+		font-weight: 600;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.sub {
+		font-size: 0.78rem;
+		color: var(--muted);
+	}
+	.badges {
+		display: flex;
+		gap: 4px;
+	}
+	.reasons {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+	}
+	.reasons span {
+		font-size: 0.7rem;
+		color: var(--faint);
+		border: 1px solid var(--line);
+		border-radius: 99px;
+		padding: 1px 7px;
+	}
+	.guide {
+		display: flex;
+		gap: 10px;
+		align-items: flex-start;
+		color: var(--muted);
+	}
+	.guide.open {
+		color: var(--text);
+	}
+	.guide p {
+		margin: 0;
+		flex: 1;
+	}
+	.dots {
+		display: flex;
+		flex-direction: column;
+		gap: 3px;
+		padding-top: 5px;
+	}
+	.dots i {
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: var(--surface-3);
+	}
+	.dots i.on {
+		background: var(--accent);
+	}
+	.extra {
+		margin: 0;
+	}
+	.warn-text {
+		color: var(--warn);
+		margin: 0;
+	}
+	.map {
+		margin-top: 4px;
+	}
+	.needs :global(.missing) {
+		margin: 2px 0 0;
+	}
+	.actions {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		flex-wrap: wrap;
+	}
+	.got,
+	.step {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		min-height: 40px;
+		padding: 0 14px;
+		border-radius: 999px;
+		font-size: 0.88rem;
+		font-weight: 600;
+		border: 1px solid var(--line);
+		background: var(--surface-2);
+	}
+	.got {
+		background: color-mix(in srgb, var(--done) 16%, var(--surface-2));
+		border-color: color-mix(in srgb, var(--done) 45%, var(--line));
+		color: var(--done);
+	}
+	.got.on {
+		background: var(--done);
+		color: #06140e;
+	}
+	.step {
+		color: var(--muted);
+	}
+	.grow {
+		flex: 1;
+	}
+	.done .name {
+		color: var(--muted);
+	}
+</style>

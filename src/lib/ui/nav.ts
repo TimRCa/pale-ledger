@@ -3,6 +3,7 @@ import { resolve } from '$app/paths';
 /** Typed internal links (respect the configured base path). */
 export const to = {
 	home: () => resolve('/'),
+	tracker: () => resolve('/tracker'),
 	checklist: () => resolve('/checklist'),
 	category: (category: string) => resolve('/checklist/[category]', { category }),
 	areas: () => resolve('/areas'),

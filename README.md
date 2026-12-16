@@ -2,6 +2,9 @@
 
 An unofficial, offline companion app and progress tracker for **Hollow Knight** (the original game, with Hidden Dreams, The Grimm Troupe, Lifeblood and Godmaster). It is built for playing on a console with your phone beside you: you mark what you have done, and the app shows what is missing, where it is and how to get it.
 
+- **Here** follows the area you are playing in: what is in reach there, hints you open step by step (closed → hint → full guide with the map), heads-up warnings, and where to go next.
+- **Tracker**: pick what you care about (e.g. only bosses and charms, or a preset) and see it together as a picture grid that lights up as you play.
+- Companion touches: "new paths" after an ability, a session recap ("Welcome back… last time"), and a keep-the-screen-on switch for playing with the phone beside the console.
 - Installable PWA (Android first, works on desktop), fully offline after the first visit.
 - No account, server, ads, tracking or payments. Progress stays in IndexedDB on the device.
 - Three separate goals: **Pure Completion (112%)**, **all 63 achievements**, and **Everything**.
@@ -105,9 +108,9 @@ npm run verify:links     # checks map deep links against the live site
 - Backup round-trip without data loss; persistence across reload; a profile stored by an older version (old schema, unknown ids) loads without losing anything (IndexedDB via `fake-indexeddb`).
 - Every map marker id exists in the snapshot of the interactive map (`tests/fixtures/imap-marker-ids.json`).
 - Bundled artwork: both map images and every icon a marker or category uses exist, every marker lies on the map, and every marker the dataset uses has a position; every boss and Warrior Dream has a picture file.
-- One list per item: the 112% splits over the checklist categories and adds up to 112 (the completion screen and Home link into those lists instead of keeping their own).
+- One list per item: the 112% splits over the checklist categories and adds up to 112 (the completion screen and Tracker link into those lists instead of keeping their own).
 
-**End-to-end tests** (`tests/e2e`) run against the production build on three devices: Pixel 7 (Android), a 360 px wide small phone, and desktop. They cover every screen rendering without errors or sideways scrolling, the bottom navigation, one-tap toggle with undo, persistence across reload, live search, backup export and import into an empty browser, and **offline mode** (service worker installed, network cut, reload and navigate, open a page never visited online).
+**End-to-end tests** (`tests/e2e`) run against the production build on three devices: Pixel 7 (Android), a 360 px wide small phone, and desktop. They cover every screen rendering without errors or sideways scrolling, the bottom navigation, Here following the player with the hint ladder and area picker, choosing a Tracker subset and marking from a tile, one-tap toggle with undo, persistence across reload, live search, backup export and import into an empty browser, and **offline mode** (service worker installed, network cut, reload and navigate, open a page never visited online).
 
 The Playwright version is pinned to the one installed in the development container. Elsewhere run `npx playwright install chromium` once.
 
@@ -134,6 +137,7 @@ src/lib/logic/     Pure functions over (data, profile)
   progress.ts        Profile and settings shapes
   evaluate.ts        Status, requirements, completion %, achievements, Everything
   guide.ts           Spoiler handling, search, warnings, suggestions, links
+  companion.ts       Here view, following, new paths, sessions, tracker presets
 src/lib/store/     User progress
   db.ts              IndexedDB (idb), with an in-memory fallback
   app.svelte.ts      Reactive app state, write queue, undo
@@ -149,11 +153,27 @@ tests/             Unit, e2e, fixtures
 
 Each element is defined once. Everything else refers to it by id: completion rules, achievement rules, choices, requirements and implications (`implies`: e.g. marking Kingsoul also marks both White Fragments).
 
-**Progression model.** `requires` is an and/or tree of ids. An element is *reachable now* when its requirements and its area's access requirements are met. Area routes and requirements marked `approx` are treated as guidance ("maybe reachable"), because skips and alternative routes exist. Choices (Grimm Troupe ending, Zote, the Nailsmith) exclude the other side once one is taken. Points of no return list what to finish first; Home warns about them without spoilers before they become reachable.
+**Progression model.** `requires` is an and/or tree of ids. An element is *reachable now* when its requirements and its area's access requirements are met. Area routes and requirements marked `approx` are treated as guidance ("maybe reachable"), because skips and alternative routes exist. Choices (Grimm Troupe ending, Zote, the Nailsmith) exclude the other side once one is taken. Points of no return list what to finish first; Here warns about them without spoilers before they become reachable.
 
 **Spoilers.** Three levels (Spoiler-free, Hint, Full guide). Each element has a spoiler rank; hidden ones are shown as "Undiscovered charm" etc., and search only finds them when you type the start of their real name (at least 4 letters). Warnings about irreversible steps are always shown, worded without spoilers.
 
-Every page opens spoiler-free. Lists (Home, Checklist, Areas, Achievements, Search, Quick setup) have a Spoiler-free · Hint · Full guide switch for the whole page. Detail pages have a switch per field instead: the name, the guide text (the map with the exact spot only shows at Full guide), how something is missed, the names of requirements, and linked achievements and warnings. Each switch can be turned back, and everything goes back to spoiler-free when you open another page (`src/lib/ui/spoil.svelte.ts`, reset in `+layout.svelte`). There is no global setting any more; `settings.spoiler` is only kept so old backups load. A warning on Home opens Choices & warnings scrolled to that one warning (`?focus=<id>`).
+Every page opens spoiler-free. Hint cards (Here, Tracker) have a ladder per card: Hint, then Full guide, then Hide. Lists (Tracker, Checklist, Areas, Achievements, Search, Quick setup) have a Spoiler-free · Hint · Full guide switch for the whole page. Detail pages have a switch per field instead: the name, the guide text (the map with the exact spot only shows at Full guide), how something is missed, the names of requirements, and linked achievements and warnings. Each switch can be turned back, and everything goes back to spoiler-free when you open another page (`src/lib/ui/spoil.svelte.ts`, reset in `+layout.svelte`). There is no global setting any more; `settings.spoiler` is only kept so old backups load. A warning on Here opens Choices & warnings scrolled to that one warning (`?focus=<id>`).
+
+## Companion: Here and Tracker
+
+**Here** (the start screen) is built around one question: where are you? It shows the current area (`profile.lastArea`) and:
+
+- **In reach here**: open, reachable items in the area, most useful first (completion, achievements, what they unlock, missable). Each is a hint card with its own spoiler ladder: closed (only the area) → **Hint** → **Full guide** (exact spot, how the fight starts, how it can be missed, and the map). Tap **Got it** to mark it. *Maybe reachable* and *Come back later* (with what is still needed) are folded away below.
+- **Follow me** (on by default): marking anything moves Here to that item's area, unless the item also belongs to where you are. **Change** opens an area picker (recent areas first, then reachable ones; undiscovered names stay hidden unless you ask).
+- **Heads-up**: points of no return and exclusive choices in this area, and any that are reachable elsewhere, always worded without spoilers.
+- **This session / Welcome back**: every single mark is logged (`profile.log`, last 300). Marks less than 90 minutes apart form a session; Here shows the current one, or a recap of the last one when you come back (what you found, where, and the % gained).
+- **New paths**: after a mark that opens things up (Mantis Claw, a key…), how many things came into reach and in which areas; tap an area to go there.
+- **Where next** and **Worth a trip**: the areas with most in reach, and the best single things elsewhere.
+- **Screen on** keeps the phone awake while the app is open (Screen Wake Lock API, where supported).
+
+**Tracker** asks once what you want to follow: a preset (Bosses & charms, 112% essentials, Collector, Explorer, Hunter, Godhome) or your own mix of categories (`settings.focus`). It then shows the three goals, a count per tracked category, and every tracked item as a tile: lit when done, dim when not, darker with a lock when it needs something first, crossed out when a choice or point of no return took it away. Hidden items show only their category picture and "?". Tapping a tile opens the same hint card in a sheet. Filters: All, Missing, In reach, and only the area you are in. When something is tracked, Here shows only that too, with a switch to *Everything here*.
+
+The logic lives in `src/lib/logic/companion.ts` (pure functions, unit tested in `tests/unit/companion.test.ts`).
 
 ## Data, rules and scope
 

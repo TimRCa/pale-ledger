@@ -231,6 +231,7 @@ p {
 }
 
 .bar {
+	display: block;
 	height: 6px;
 	border-radius: 99px;
 	background: var(--surface-3);

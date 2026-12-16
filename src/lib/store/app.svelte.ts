@@ -4,7 +4,8 @@
  */
 import { ITEM_BY_ID } from '#lib/data/index.ts';
 import { impliedBy } from '#lib/logic/evaluate.ts';
-import { createProfile, DEFAULT_SETTINGS, maxLevel, type Profile, type ProfileKind, type Settings } from '#lib/logic/progress.ts';
+import { followArea, opensUp } from '#lib/logic/companion.ts';
+import { createProfile, DEFAULT_SETTINGS, LOG_MAX, maxLevel, type Profile, type ProfileKind, type Settings } from '#lib/logic/progress.ts';
 import { combine, makeBackup, type Backup } from './backup';
 import { memoryStore, openStore, requestPersistence, type Store } from './db';
 
@@ -97,6 +98,16 @@ class AppState {
 			if (c.after > 0) p.items[c.id] = c.after;
 			else delete p.items[c.id];
 		}
+		// A mark that is taken back (unmark, undo) leaves the log too.
+		if (p.log?.length) {
+			const lower = new Map(changes.filter((c) => c.after < c.before).map((c) => [c.id, c.after]));
+			if (lower.size) p.log = p.log.filter((e) => !lower.has(e.id) || e.level <= lower.get(e.id)!);
+		}
+	}
+
+	/** Set where the player is now (Here screen). */
+	setHere(area: string) {
+		this.remember('lastArea', area);
 	}
 
 	/** Set an item's level. Finishing an item also finishes everything it implies. */
@@ -115,13 +126,19 @@ class AppState {
 		}
 		if (changes.every((c) => c.before === c.after)) return;
 		this.apply(p, changes);
+		const up = target > changes[0].before;
+		if (up && !opts.silent) {
+			p.log = [...(p.log ?? []), { id, level: target, at: Date.now() }].slice(-LOG_MAX);
+			if (this.settings.follow) p.lastArea = followArea(item, p.lastArea);
+		}
 		this.undoStack.push({ profileId: p.id, label: item.name, changes });
 		if (this.undoStack.length > 100) this.undoStack.shift();
 		this.persist(p);
 		if (!opts.silent) {
 			const extra = changes.length - 1;
 			const verb = target === 0 ? 'Unmarked' : target >= maxLevel(item) ? 'Marked' : `Level ${target}:`;
-			this.notify(`${verb} ${item.name}${extra ? ` (+${extra} implied)` : ''}`, true);
+			const opened = up && target >= maxLevel(item) ? opensUp(p, id).length : 0;
+			this.notify(`${verb} ${item.name}${extra ? ` (+${extra} implied)` : ''}${opened ? `. ${opened} new thing${opened > 1 ? 's' : ''} in reach` : ''}`, true);
 		}
 	}
 

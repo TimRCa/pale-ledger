@@ -1,33 +1,79 @@
 <script lang="ts">
-	import SpoilerToggle from '#lib/ui/SpoilerToggle.svelte';
-	import { spoil } from '#lib/ui/spoil.svelte.ts';
 	import { CATEGORY_BY_ID, AREA_BY_ID } from '#lib/data/index.ts';
+	import type { AreaId } from '#lib/data/types.ts';
 	import { app } from '#lib/store/app.svelte.ts';
-	import { completion, completionByCategory, achievementSummary, everything, globalAchievements } from '#lib/logic/evaluate.ts';
-	import { suggestions, warnings, displayName } from '#lib/logic/guide.ts';
+	import { warnings, displayName, suggestions } from '#lib/logic/guide.ts';
+	import { hereView, currentArea, areaKnown, latestSession, recentUnlocks, whereNext } from '#lib/logic/companion.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
-	import Progress from '#lib/ui/Progress.svelte';
-	import ItemRow from '#lib/ui/ItemRow.svelte';
+	import HintCard from '#lib/ui/HintCard.svelte';
+	import AreaPicker from '#lib/ui/AreaPicker.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
+	import Picture from '#lib/ui/Picture.svelte';
+	import { wake } from '#lib/ui/wake.svelte.ts';
 	import { to } from '#lib/ui/nav.ts';
 
-	const comp = $derived(completion(app.profile));
-	const ach = $derived(achievementSummary(app.profile));
-	const glob = $derived(globalAchievements(app.profiles).size);
-	const every = $derived(everything(app.profile));
-	const next = $derived(suggestions(app.profile, { limit: 6 }));
-	const warns = $derived(warnings(app.profile));
-	const missingGroups = $derived(completionByCategory(comp).filter((g) => g.done < g.total).sort((a, b) => b.total - b.done - (a.total - a.done)));
-	const lastCat = $derived(app.profile.lastCategory ? CATEGORY_BY_ID.get(app.profile.lastCategory as never) : undefined);
-	const lastArea = $derived(app.profile.lastArea ? AREA_BY_ID.get(app.profile.lastArea as never) : undefined);
-	const ready = $derived(ach.list.filter((x) => x.status === 'ready').length);
-	const pure = $derived(comp.percent >= 112);
+	const SHOW = 5;
+	let picker = $state(false);
+	let scope = $state<'tracked' | 'all'>('tracked');
+	let more = $state(false);
+	let openMaybe = $state(false);
+	let openLater = $state(false);
+	let showFound = $state(false);
+	let nameArea = $state(false);
+
+	const p = $derived(app.profile);
+	const focus = $derived(app.settings.focus);
+	const tracked = $derived(focus.length > 0 && scope === 'tracked' ? focus : undefined);
+	const areaId = $derived(currentArea(p));
+	const view = $derived(hereView(p, areaId, tracked));
+	const known = $derived(nameArea || areaKnown(view.area, 0, p));
+	const areaName = $derived(known ? view.area.name : 'Undiscovered area');
+	const sess = $derived(latestSession(p));
+	// What the latest mark opened up, limited to what you track.
+	const unlock = $derived.by(() => {
+		const u = sess?.ongoing ? recentUnlocks(p, sess.session.entries, 3).find((x) => x.opened.some((i) => !tracked || tracked.includes(i.category))) : undefined;
+		return u && { ...u, opened: u.opened.filter((i) => !tracked || tracked.includes(i.category)) };
+	});
+	const unlockAreas = $derived.by(() => {
+		if (!unlock) return [];
+		const m = new Map<AreaId, number>();
+		for (const i of unlock.opened) m.set(i.area, (m.get(i.area) ?? 0) + 1);
+		return [...m.entries()].sort((a, b) => b[1] - a[1]);
+	});
+	const areaWarnIds = $derived(new Set([...view.pnrs.map((x) => x.id), ...view.choices.map((x) => x.id)]));
+	const globalWarns = $derived(warnings(p).filter((w) => !areaWarnIds.has(w.pnr?.id ?? w.choice!.id)));
+	const elsewhere = $derived(suggestions(p, { notArea: areaId, categories: tracked, limit: 3 }));
+	const next = $derived(whereNext(p, tracked));
+	const left = $derived(view.tally.total - view.tally.done);
+
+	// A new area starts with a short list again.
+	$effect.pre(() => {
+		void areaId;
+		more = openMaybe = openLater = nameArea = false;
+	});
+
+	const ago = (t: number) => {
+		const m = Math.round((Date.now() - t) / 60000);
+		if (m < 60) return `${m} min ago`;
+		const h = Math.round(m / 60);
+		if (h < 24) return `${h} h ago`;
+		const d = Math.round(h / 24);
+		return d === 1 ? 'yesterday' : `${d} days ago`;
+	};
+	const span = (a: number, b: number) => {
+		const m = Math.max(1, Math.round((b - a) / 60000));
+		return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60 ? `${m % 60} min` : ''}`.trim();
+	};
+	const areaLabel = (id: AreaId) => {
+		const a = AREA_BY_ID.get(id)!;
+		return areaKnown(a, 0, p) ? a.name : 'Undiscovered area';
+	};
 </script>
 
-<TopBar title="Pale Ledger" />
+<TopBar title="Here" />
 
 <main class="page stack">
-	{#if !app.profile.setupDone}
+	{#if !p.setupDone}
 		<a class="card banner" href={to.setup()}>
 			<Icon name="wand" />
 			<span class="grow"><strong>Already playing?</strong><br /><span class="muted small">Quick setup marks what you already have in a few taps.</span></span>
@@ -35,67 +81,163 @@
 		</a>
 	{/if}
 
-	<section class="card goals" aria-label="Goals">
-		<a href={to.completion()}><Progress value={comp.percent} max={112} label="Completion" sub="of 112%" /></a>
-		<a href={to.achievements()}><Progress value={ach.unlocked} max={ach.total} label="Achievements" sub="of 63" /></a>
-		<a href={to.everything()}><Progress value={every.total ? Math.floor((every.done / every.total) * 100) : 0} max={100} label="Everything" sub="%" /></a>
-	</section>
-	<p class="muted small center">
-		{#if pure}
-			112% reached. <strong>Pure Completion</strong> also needs you to finish the game afterwards.
-		{:else}
-			{112 - comp.percent}% to go for 112%.
-		{/if}
-		{glob > ach.unlocked ? ` ${glob}/63 achievements across all profiles.` : ''}
-		{ready ? ` ${ready} achievement${ready > 1 ? 's look' : ' looks'} earned – confirm them.` : ''}
-	</p>
-
-	{#if lastCat || lastArea}
-		<div class="row continue">
-			{#if lastCat}<a class="btn grow" href={to.category(lastCat.id)}><Icon name={lastCat.icon} size={18} />{lastCat.name}</a>{/if}
-			{#if lastArea}<a class="btn grow" href={to.area(lastArea.id)}><Icon name="map" size={18} />{lastArea.name}</a>{/if}
+	<section class="card where" aria-label="Where you are">
+		<div class="row">
+			<span class="pin"><Icon name="pin" size={26} /></span>
+			<div class="grow">
+				<div class="tiny faint">You are in</div>
+				<h1 class="area-name">{areaName}</h1>
+			</div>
+			<button class="btn" onclick={() => (picker = true)}>Change</button>
 		</div>
+		{#if known}<p class="small muted">{view.area.summary}</p>{:else}<button class="chip small-chip" onclick={() => (nameArea = true)}><Icon name="eye" size={14} />Show area name</button>{/if}
+		<div class="row prog">
+			<span class="bar grow"><span style:width="{view.tally.total ? (view.tally.done / view.tally.total) * 100 : 0}%"></span></span>
+			<span class="small muted">{view.tally.done}/{view.tally.total}{tracked ? ' tracked' : ''}</span>
+		</div>
+		<div class="row toggles">
+			<button class="chip" aria-pressed={app.settings.follow} onclick={() => app.updateSettings({ follow: !app.settings.follow })} title="Move here automatically when you mark something">
+				<Icon name="follow" size={16} />Follow me
+			</button>
+			{#if wake.supported}
+				<button class="chip" aria-pressed={app.settings.keepAwake} onclick={() => app.updateSettings({ keepAwake: !app.settings.keepAwake })}>
+					<Icon name="sun" size={16} />Screen on
+				</button>
+			{/if}
+			<a class="chip" href={to.area(view.area.id)}><Icon name="map" size={16} />Area</a>
+		</div>
+	</section>
+
+	{#if sess}
+		{@const s = sess.session}
+		<section class="card session" aria-label={sess.ongoing ? 'This session' : 'Last session'}>
+			<button class="row sess-head" onclick={() => (showFound = !showFound)} aria-expanded={showFound}>
+				<Icon name="clock" size={18} />
+				<span class="grow">
+					{#if sess.ongoing}
+						<strong>This session</strong> · {span(s.start, s.end)} · {s.items.length} found{s.gained ? ` · +${s.gained}%` : ''}
+					{:else}
+						<strong>Welcome back.</strong> Last time ({ago(s.end)}): {s.items.length} found in {s.areas.map(areaLabel).join(', ')}{s.gained ? `, +${s.gained}%` : ''}.
+					{/if}
+				</span>
+				<Icon name={showFound ? 'down' : 'chevron'} size={16} />
+			</button>
+			{#if showFound}
+				<div class="found">
+					{#each s.items as i (i.id)}
+						<a class="found-item" href={to.item(i.id)}><Picture item={i} size={22} />{i.name}</a>
+					{/each}
+				</div>
+			{/if}
+		</section>
 	{/if}
 
-	<div><SpoilerToggle bind:level={spoil.level} /></div>
+	{#if unlock}
+		<section class="card unlock" aria-label="New paths">
+			<div class="row">
+				<span class="spark"><Icon name="sparkle" size={22} /></span>
+				<div class="grow">
+					<strong>New paths</strong>
+					<div class="small muted">{unlock.item.name} put {unlock.opened.length} thing{unlock.opened.length > 1 ? 's' : ''} in reach{unlockAreas.some(([a]) => a === areaId) ? `, ${unlockAreas.find(([a]) => a === areaId)![1]} of them here` : ''}.</div>
+				</div>
+			</div>
+			<div class="chips wrap">
+				{#each unlockAreas.slice(0, 5) as [a, n] (a)}
+					<button class="chip" aria-pressed={a === areaId} onclick={() => app.setHere(a)}>{areaLabel(a)} · {n}</button>
+				{/each}
+				{#if unlockAreas.length > 5}<span class="tiny muted more-areas">+{unlockAreas.length - 5} more areas</span>{/if}
+			</div>
+		</section>
+	{/if}
 
-	{#if warns.length}
-		<div class="section-title"><span>Before you continue</span></div>
+	{#if view.pnrs.length || view.choices.length || globalWarns.length}
+		<div class="section-title"><span>Heads-up</span></div>
 		<div class="list">
-			{#each warns as w (w.pnr?.id ?? w.choice?.id)}
+			{#each view.pnrs as x (x.id)}
+				<a class="link-row" href={to.choice(x.id)}><span class="warn-ico"><Icon name="warning" /></span><span class="grow small">{x.safeWarning}</span><Icon name="chevron" size={16} /></a>
+			{/each}
+			{#each view.choices as c (c.id)}
+				<a class="link-row" href={to.choice(c.id)}><span class="warn-ico"><Icon name="fork" /></span><span class="grow small">{c.safeWarning}</span><Icon name="chevron" size={16} /></a>
+			{/each}
+			{#each globalWarns as w (w.pnr?.id ?? w.choice?.id)}
 				<a class="link-row" href={to.choice(w.pnr?.id ?? w.choice!.id)}>
 					<span class="warn-ico"><Icon name="warning" /></span>
-					<span class="grow">
-						<span>{spoil.level === 2 ? (w.pnr?.title ?? w.choice?.title) : (w.pnr?.safeWarning ?? w.choice?.safeWarning)}</span>
-						{#if w.pending.length}
-							<span class="muted small" style="display:block">Do first: {w.pending.map((i) => displayName(i, spoil.level, app.profile)).join(', ')}</span>
-						{/if}
+					<span class="grow small">
+						{w.pnr?.safeWarning ?? w.choice?.safeWarning}
+						{#if w.pending.length}<span class="muted" style="display:block">Do first: {w.pending.map((i) => displayName(i, 0, p)).join(', ')}</span>{/if}
 					</span>
-					<Icon name="chevron" size={18} />
+					<Icon name="chevron" size={16} />
 				</a>
 			{/each}
 		</div>
 	{/if}
 
-	<div class="section-title"><span>Recommended next</span><span class="tiny">probably reachable now</span></div>
-	{#if next.length}
-		<div class="list">
-			{#each next as s (s.item.id)}
-				<ItemRow item={s.item} status={s.status} sub={`${AREA_BY_ID.get(s.item.area)?.name} · ${s.reasons.join(' · ') || CATEGORY_BY_ID.get(s.item.category)!.name}`} />
-			{/each}
+	{#if focus.length}
+		<div class="chips" role="group" aria-label="What to show here">
+			<button class="chip" aria-pressed={scope === 'tracked'} onclick={() => (scope = 'tracked')}>Tracked: {focus.map((c) => CATEGORY_BY_ID.get(c)!.name).join(', ')}</button>
+			<button class="chip" aria-pressed={scope === 'all'} onclick={() => (scope = 'all')}>Everything here</button>
 		</div>
 	{:else}
-		<div class="card empty">Nothing obvious is reachable. Check the Areas tab, or mark new abilities.</div>
+		<a class="card track-cta" href={to.tracker()}>
+			<Icon name="grid" />
+			<span class="grow small"><strong>Only care about some things?</strong> Pick what to track (e.g. bosses and charms) and Here shows just that.</span>
+			<Icon name="chevron" size={18} />
+		</a>
 	{/if}
 
-	{#if missingGroups.length}
-		<div class="section-title"><span>Missing for 112%</span><a href={to.completion()} class="tiny">Details</a></div>
+	<div class="section-title"><span>In reach here</span><span class="tiny">{view.reachable.length}</span></div>
+	{#if view.reachable.length}
+		<div class="stack">
+			{#each more ? view.reachable : view.reachable.slice(0, SHOW) as r (r.item.id)}
+				<HintCard item={r.item} status={r.status} reasons={r.reasons} />
+			{/each}
+		</div>
+		{#if view.reachable.length > SHOW}
+			<button class="btn block" onclick={() => (more = !more)}>{more ? 'Show fewer' : `Show ${view.reachable.length - SHOW} more`}</button>
+		{/if}
+	{:else}
+		<div class="card empty">
+			{left ? `Nothing ${tracked ? 'you track ' : ''}is in reach here right now.` : `You have done everything ${tracked ? 'you track ' : ''}here.`}
+			{#if next.length}<br />Try one of the areas below.{/if}
+		</div>
+	{/if}
+
+	{#if view.maybe.length}
+		<button class="row group-head" onclick={() => (openMaybe = !openMaybe)} aria-expanded={openMaybe}>
+			<span class="grow">Maybe reachable here</span><span class="badge">{view.maybe.length}</span><Icon name={openMaybe ? 'down' : 'chevron'} size={16} />
+		</button>
+		{#if openMaybe}
+			<div class="stack">{#each view.maybe as r (r.item.id)}<HintCard item={r.item} status={r.status} />{/each}</div>
+		{/if}
+	{/if}
+
+	{#if view.later.length}
+		<button class="row group-head" onclick={() => (openLater = !openLater)} aria-expanded={openLater}>
+			<span class="grow">Come back later</span><span class="badge">{view.later.length}</span><Icon name={openLater ? 'down' : 'chevron'} size={16} />
+		</button>
+		{#if openLater}
+			<div class="stack">{#each view.later as r (r.item.id)}<HintCard item={r.item} status={r.status} />{/each}</div>
+		{/if}
+	{/if}
+
+	{#if next.length}
+		<div class="section-title"><span>Where next</span><span class="tiny">most in reach</span></div>
 		<div class="list">
-			{#each missingGroups.slice(0, 6) as g (g.category)}
-				<a class="link-row" href={to.category(g.category)}>
-					<span class="grow">{g.name}</span>
-					<span class="badge gold">+{g.total - g.done}%</span>
-				</a>
+			{#each next as a (a.area.id)}
+				<button class="link-row" onclick={() => app.setHere(a.area.id)}>
+					<Icon name="compass" size={20} />
+					<span class="grow">{areaKnown(a.area, 0, p) ? a.area.name : 'Undiscovered area'}</span>
+					<span class="badge">{a.reachable} in reach</span>
+				</button>
+			{/each}
+		</div>
+	{/if}
+
+	{#if elsewhere.length}
+		<div class="section-title"><span>Worth a trip</span><span class="tiny">elsewhere</span></div>
+		<div class="stack">
+			{#each elsewhere as s (s.item.id)}
+				<HintCard item={s.item} status={s.status} reasons={s.reasons} showArea />
 			{/each}
 		</div>
 	{/if}
@@ -105,8 +247,11 @@
 	{/if}
 </main>
 
+<AreaPicker bind:open={picker} focus={tracked} />
+
 <style>
-	.banner {
+	.banner,
+	.track-cta {
 		display: flex;
 		align-items: center;
 		gap: 12px;
@@ -117,27 +262,98 @@
 		flex: 1;
 		min-width: 0;
 	}
-	.goals {
+	.where {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		background:
+			radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 60%),
+			var(--surface);
+	}
+	.where p {
+		margin: 0;
+	}
+	.pin {
+		color: var(--accent-strong);
 		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 6px;
-		justify-items: center;
+		filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 50%, transparent));
+	}
+	.area-name {
+		font-size: 1.45rem;
+		line-height: 1.15;
+	}
+	.prog .bar {
+		height: 8px;
+	}
+	.toggles {
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.small-chip {
+		align-self: flex-start;
+		min-height: 30px;
+		font-size: 0.78rem;
+	}
+	.session {
+		padding: 4px 14px;
+	}
+	.sess-head {
+		width: 100%;
+		min-height: 48px;
+		text-align: left;
+		font-size: 0.9rem;
 		color: var(--text);
 	}
-	.goals a {
-		color: inherit;
+	.found {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		padding: 2px 0 12px;
 	}
-	.center {
-		text-align: center;
+	.found-item {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		font-size: 0.8rem;
+		padding: 3px 10px 3px 4px;
+		border-radius: 99px;
+		background: var(--surface-2);
+		color: var(--text);
 	}
-	.continue .btn {
-		font-weight: 550;
-		font-size: 0.9rem;
-		overflow: hidden;
+	.unlock {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		border-color: color-mix(in srgb, var(--gold) 45%, var(--line));
+		background:
+			radial-gradient(100% 120% at 0% 0%, color-mix(in srgb, var(--gold) 12%, transparent), transparent 60%),
+			var(--surface);
+	}
+	.spark {
+		color: var(--gold);
+		display: grid;
+	}
+	.chips.wrap {
+		flex-wrap: wrap;
+		padding: 0;
+	}
+	.more-areas {
+		align-self: center;
 	}
 	.warn-ico {
 		color: var(--warn);
 		display: grid;
+	}
+	.group-head {
+		width: 100%;
+		min-height: 48px;
+		padding: 0 14px;
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+		background: var(--surface);
+		color: var(--text);
+		text-align: left;
+		font-weight: 550;
 	}
 	.warn-card {
 		display: flex;

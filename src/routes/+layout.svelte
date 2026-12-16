@@ -7,6 +7,7 @@
 	import { install } from '#lib/ui/install.svelte.ts';
 	import { afterNavigate } from '$app/navigation';
 	import { spoil } from '#lib/ui/spoil.svelte.ts';
+	import { wake } from '#lib/ui/wake.svelte.ts';
 
 	let { children } = $props();
 	let error = $state('');
@@ -14,6 +15,11 @@
 	// Every page starts spoiler-free again.
 	afterNavigate(({ from, to }) => {
 		if (from?.url.pathname !== to?.url.pathname) spoil.level = 0;
+	});
+
+	// Keep the screen on while playing, if the player asked for it.
+	$effect(() => {
+		if (app.ready) void wake.set(app.settings.keepAwake);
 	});
 
 	onMount(() => {

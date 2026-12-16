@@ -4,9 +4,9 @@
 	import { to } from './nav.ts';
 
 	const tabs = [
-		{ href: to.home(), label: 'Home', icon: 'home' },
+		{ href: to.home(), label: 'Here', icon: 'pin' },
+		{ href: to.tracker(), label: 'Tracker', icon: 'grid' },
 		{ href: to.checklist(), label: 'Checklist', icon: 'list' },
-		{ href: to.areas(), label: 'Areas', icon: 'map' },
 		{ href: to.achievements(), label: 'Achievements', icon: 'trophy' },
 		{ href: to.more(), label: 'More', icon: 'more' }
 	];

@@ -3,7 +3,9 @@
  * understand: unknown item ids are kept, so a later dataset version can pick them up again.
  */
 import { ID_ALIASES, SCHEMA_VERSION } from '#lib/data/meta.ts';
-import { DEFAULT_SETTINGS, newId, type Profile, type ProfileKind, type Settings } from '#lib/logic/progress.ts';
+import { CATEGORY_BY_ID } from '#lib/data/categories.ts';
+import type { CategoryId } from '#lib/data/types.ts';
+import { DEFAULT_SETTINGS, LOG_MAX, newId, type LogEntry, type Profile, type ProfileKind, type Settings } from '#lib/logic/progress.ts';
 
 const KINDS: ProfileKind[] = ['main', 'steel-soul', 'speedrun', 'alternate', 'custom'];
 const alias = (id: string) => ID_ALIASES[id] ?? id;
@@ -25,6 +27,20 @@ function strRecord(v: unknown): Record<string, string> {
 }
 
 const strList = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string').map(alias))] : []);
+
+function logList(v: unknown): LogEntry[] | undefined {
+	if (!Array.isArray(v)) return undefined;
+	const out: LogEntry[] = [];
+	for (const e of v) {
+		if (!e || typeof e !== 'object') continue;
+		const r = e as Record<string, unknown>;
+		const at = Number(r.at);
+		const level = Math.floor(Number(r.level));
+		if (typeof r.id === 'string' && Number.isFinite(at) && level > 0) out.push({ id: alias(r.id), level, at });
+	}
+	out.sort((a, b) => a.at - b.at);
+	return out.length ? out.slice(-LOG_MAX) : undefined;
+}
 
 export function migrateProfile(raw: unknown): Profile {
 	const p = buildProfile(raw);
@@ -49,6 +65,7 @@ function buildProfile(raw: unknown): Profile {
 		later: strList(r.later),
 		lastCategory: typeof r.lastCategory === 'string' ? r.lastCategory : undefined,
 		lastArea: typeof r.lastArea === 'string' ? r.lastArea : undefined,
+		log: logList(r.log),
 		setupDone: r.setupDone === true ? true : undefined,
 		schema: SCHEMA_VERSION
 	};
@@ -62,6 +79,9 @@ export function migrateSettings(raw: unknown): Settings {
 		onlyCompletion: r.onlyCompletion === true,
 		groupBy: r.groupBy === 'area' ? 'area' : 'category',
 		filter: ['all', 'missing', 'done', 'available', 'unavailable'].includes(r.filter as string) ? (r.filter as Settings['filter']) : 'all',
-		showExcluded: r.showExcluded !== false
+		showExcluded: r.showExcluded !== false,
+		focus: Array.isArray(r.focus) ? [...new Set(r.focus.filter((c): c is CategoryId => typeof c === 'string' && CATEGORY_BY_ID.has(c as CategoryId)))] : [],
+		follow: r.follow !== false,
+		keepAwake: r.keepAwake === true
 	};
 }

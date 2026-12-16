@@ -1,11 +1,14 @@
 <script lang="ts">
 	import { app } from '#lib/store/app.svelte.ts';
 	import { install } from '#lib/ui/install.svelte.ts';
+	import { wake } from '#lib/ui/wake.svelte.ts';
+	import { CATEGORY_BY_ID } from '#lib/data/index.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { to } from '#lib/ui/nav.ts';
 
 	const menu = [
+		{ href: to.areas(), icon: 'map', label: 'Areas & world map', sub: 'Every area, what is left there, and the map' },
 		{ href: to.profiles(), icon: 'user', label: 'Profiles', sub: 'Switch or add playthroughs' },
 		{ href: to.setup(), icon: 'wand', label: 'Quick setup', sub: 'Mark what you already have' },
 		{ href: to.completion(), icon: 'percent', label: 'Completion breakdown', sub: 'Every source of the 112%' },
@@ -31,6 +34,24 @@
 			<strong>Spoiler-free · Hint · Full guide</strong> switch on a page, or the Show buttons on a detail page, to see more. Leaving the page hides it again.
 			Warnings about irreversible choices are always shown, worded without spoilers.
 		</p>
+	</section>
+
+	<section class="card stack">
+		<h2>Companion</h2>
+		<div class="row between">
+			<span class="grow">Follow me<br /><span class="small muted">Here moves to the area of whatever you mark.</span></span>
+			<button class="chip" aria-pressed={app.settings.follow} onclick={() => app.updateSettings({ follow: !app.settings.follow })}>{app.settings.follow ? 'On' : 'Off'}</button>
+		</div>
+		{#if wake.supported}
+			<div class="row between">
+				<span class="grow">Keep screen on<br /><span class="small muted">While the app is open, so the phone stays awake next to the console.</span></span>
+				<button class="chip" aria-pressed={app.settings.keepAwake} onclick={() => app.updateSettings({ keepAwake: !app.settings.keepAwake })}>{app.settings.keepAwake ? 'On' : 'Off'}</button>
+			</div>
+		{/if}
+		<a class="row between" href={to.tracker()}>
+			<span class="grow">What you track<br /><span class="small muted">{app.settings.focus.length ? app.settings.focus.map((c) => CATEGORY_BY_ID.get(c)!.name).join(', ') : 'Not chosen yet'}</span></span>
+			<Icon name="chevron" size={18} />
+		</a>
 	</section>
 
 	<section class="card stack">
@@ -66,5 +87,9 @@
 	}
 	.grow {
 		flex: 1;
+		min-width: 0;
+	}
+	a.between {
+		color: var(--text);
 	}
 </style>
