@@ -13,13 +13,17 @@
 	import Missing from '#lib/ui/Missing.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { to } from '#lib/ui/nav.ts';
+	import TrackScope from '#lib/ui/TrackScope.svelte';
+	import { listFocus, focusItems } from '#lib/ui/track.svelte.ts';
 
 	const area = $derived(AREA_BY_ID.get(page.params.area as AreaId));
-	const items = $derived(area ? (ITEMS_BY_AREA.get(area.id) ?? []) : []);
+	const allItems = $derived(area ? (ITEMS_BY_AREA.get(area.id) ?? []) : []);
+	const items = $derived(focusItems(allItems, listFocus()));
 	const t = $derived(tally(app.profile, items));
 	const known = $derived(area ? revealed(area, spoil.level, t.done > 0) : false);
 	const open = $derived(area ? reqMet(area.requires, app.profile) : true);
-	const ids = $derived(new Set(items.map((i) => i.id)));
+	// Warnings are about the whole area, whatever is tracked.
+	const ids = $derived(new Set(allItems.map((i) => i.id)));
 	const pnrs = $derived(
 		POINTS_OF_NO_RETURN.filter((p) => !p.triggers.some((x) => isDone(app.profile, ITEM_BY_ID.get(x)!)) && [...p.triggers, ...p.doFirst].some((x) => ids.has(x)))
 	);
@@ -67,7 +71,8 @@
 			</div>
 		{/if}
 
-		<ItemList {items} groupBy="category" />
+		<TrackScope hidden={allItems.length - items.length} />
+		<ItemList {items} groupBy="category" emptyText={items.length ? undefined : 'Nothing you track is in this area. Choose Everything to see it all.'} />
 	{:else}
 		<div class="card empty">Unknown area.</div>
 	{/if}

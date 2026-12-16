@@ -5,6 +5,8 @@
 	import { warnings, displayName, suggestions } from '#lib/logic/guide.ts';
 	import { hereView, currentArea, areaKnown, latestSession, recentUnlocks, recentFollowUps, whereNext, makeFocus, inFocus } from '#lib/logic/companion.ts';
 	import FollowUps from '#lib/ui/FollowUps.svelte';
+	import TrackScope from '#lib/ui/TrackScope.svelte';
+	import { trackView } from '#lib/ui/track.svelte.ts';
 	import { achievementSummary } from '#lib/logic/evaluate.ts';
 	import { achievementName } from '#lib/logic/guide.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
@@ -17,7 +19,6 @@
 
 	const SHOW = 5;
 	let picker = $state(false);
-	let scope = $state<'tracked' | 'all'>('tracked');
 	let more = $state(false);
 	let openMaybe = $state(false);
 	let openLater = $state(false);
@@ -29,7 +30,7 @@
 	const trackAch = $derived(app.settings.trackAchievements);
 	const tracking = $derived(focus.length > 0 || trackAch);
 	const trackLabel = $derived([...focus.map((c) => CATEGORY_BY_ID.get(c)!.name), ...(trackAch ? ['Achievements'] : [])].join(', '));
-	const tracked = $derived(scope === 'tracked' ? makeFocus(p, focus, trackAch) : undefined);
+	const tracked = $derived(trackView.all ? undefined : makeFocus(p, focus, trackAch));
 	const ready = $derived(achievementSummary(p).list.filter((x) => x.status === 'ready'));
 	const areaId = $derived(currentArea(p));
 	const view = $derived(hereView(p, areaId, tracked));
@@ -204,10 +205,7 @@
 	{/if}
 
 	{#if tracking}
-		<div class="chips" role="group" aria-label="What to show here">
-			<button class="chip" aria-pressed={scope === 'tracked'} onclick={() => (scope = 'tracked')}>Tracked: {trackLabel}</button>
-			<button class="chip" aria-pressed={scope === 'all'} onclick={() => (scope = 'all')}>Everything here</button>
-		</div>
+		<TrackScope />
 	{:else}
 		<a class="card track-cta" href={to.tracker()}>
 			<Icon name="grid" />

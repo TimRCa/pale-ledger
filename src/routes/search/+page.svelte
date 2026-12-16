@@ -11,6 +11,9 @@
 	import ItemRow from '#lib/ui/ItemRow.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { to } from '#lib/ui/nav.ts';
+	import TrackScope from '#lib/ui/TrackScope.svelte';
+	import { listFocus, trackView } from '#lib/ui/track.svelte.ts';
+	import { inFocus, achievementInFocus } from '#lib/logic/companion.ts';
 
 	const KEY = 'pl-search';
 	let q = $state('');
@@ -24,8 +27,12 @@
 	});
 	const hits = $derived(search(q, spoil.level, app.profile));
 	const areas = $derived(hits.filter((h) => h.kind === 'area'));
-	const achs = $derived(hits.filter((h) => h.kind === 'achievement'));
-	const items = $derived(hits.filter((h) => h.kind === 'item'));
+	const focus = $derived(listFocus());
+	const allAchs = $derived(hits.filter((h) => h.kind === 'achievement'));
+	const allItems = $derived(hits.filter((h) => h.kind === 'item'));
+	const achs = $derived(trackView.all ? allAchs : allAchs.filter((h) => achievementInFocus(ACHIEVEMENT_BY_ID.get(h.id)!, app.settings.focus, app.settings.trackAchievements)));
+	const items = $derived(allItems.filter((h) => inFocus(ITEM_BY_ID.get(h.id)!, focus)));
+	const outside = $derived(allAchs.length - achs.length + allItems.length - items.length);
 </script>
 
 <TopBar title="Search" back={to.home()} />
@@ -37,6 +44,8 @@
 		<input bind:this={input} type="search" bind:value={q} placeholder="Charms, bosses, areas, achievements…" aria-label="Search" autocomplete="off" enterkeyhint="search" />
 		{#if q}<button aria-label="Clear" onclick={() => ((q = ''), input?.focus())}><Icon name="x" size={18} /></button>{/if}
 	</div>
+
+	{#if q}<TrackScope hidden={outside} />{/if}
 
 	{#if q && hits.length === 0}
 		<div class="card empty">No matches. Try another spelling or a nickname.{spoil.level < 2 ? ' Some names are hidden: switch to Full guide above to search them too.' : ''}</div>

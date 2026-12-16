@@ -54,6 +54,15 @@ export function makeFocus(p: Profile, categories: CategoryId[], achievements: bo
 	return { categories, items: achievements ? achievementItemIds(p) : undefined };
 }
 
+/**
+ * Whether an achievement belongs to what the player tracks: all of them when achievements are
+ * tracked, else those about a tracked category (e.g. the boss achievements when tracking bosses).
+ */
+export function achievementInFocus(a: AchievementDef, categories: CategoryId[], achievements: boolean): boolean {
+	if (achievements || !categories.length) return true;
+	return achievementItems(a).some((i) => categories.includes(i.category));
+}
+
 /** Items an achievement is about (for its picture and "only this area"). */
 export function achievementItems(a: AchievementDef): ItemDef[] {
 	const ids = [...ruleItems(a.rule), ...a.related];

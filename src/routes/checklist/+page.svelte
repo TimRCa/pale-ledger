@@ -8,9 +8,12 @@
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { to } from '#lib/ui/nav.ts';
+	import TrackScope from '#lib/ui/TrackScope.svelte';
+	import { listFocus, focusItems } from '#lib/ui/track.svelte.ts';
 	import type { ItemDef } from '#lib/data/types.ts';
 
-	const scope = (list: ItemDef[] = []) => (app.settings.onlyCompletion ? list.filter((i) => COMPLETION_ITEM_IDS.has(i.id)) : list);
+	const focus = $derived(listFocus());
+	const scope = (list: ItemDef[] = []) => focusItems(app.settings.onlyCompletion ? list.filter((i) => COMPLETION_ITEM_IDS.has(i.id)) : list, focus);
 	const cats = $derived(CATEGORIES.map((c) => ({ c, t: tally(app.profile, scope(ITEMS_BY_CATEGORY.get(c.id))) })).filter((x) => x.t.total > 0));
 	const areas = $derived(
 		AREAS.map((a) => ({ a, t: tally(app.profile, scope(ITEMS_BY_AREA.get(a.id))) })).filter((x) => x.t.total > 0)
@@ -20,6 +23,7 @@
 <TopBar title="Checklist" />
 
 <main class="page">
+	<TrackScope />
 	<div class="spoil-row"><SpoilerToggle bind:level={spoil.level} /></div>
 	<div class="row seg-row">
 		<div class="seg" role="tablist" aria-label="Group by">

@@ -6,10 +6,13 @@
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import ItemList from '#lib/ui/ItemList.svelte';
 	import { to } from '#lib/ui/nav.ts';
+	import TrackScope from '#lib/ui/TrackScope.svelte';
+	import { listFocus, focusItems } from '#lib/ui/track.svelte.ts';
 
 	const id = $derived(page.params.category as CategoryId);
 	const cat = $derived(CATEGORY_BY_ID.get(id));
-	const items = $derived(ITEMS_BY_CATEGORY.get(id) ?? []);
+	const all = $derived(ITEMS_BY_CATEGORY.get(id) ?? []);
+	const items = $derived(focusItems(all, listFocus()));
 	let showInfo = $state(false);
 
 	$effect(() => {
@@ -25,7 +28,8 @@
 			<span class="muted small">{cat.description}</span>
 			{#if showInfo}<span class="small scope">{cat.scope}</span>{:else}<span class="tiny faint">Scope ▾</span>{/if}
 		</button>
-		<ItemList {items} groupBy={app.settings.groupBy === 'area' ? 'area' : 'group'} />
+		<TrackScope hidden={all.length - items.length} />
+		<ItemList {items} groupBy={app.settings.groupBy === 'area' ? 'area' : 'group'} emptyText={items.length ? undefined : 'Nothing here is tracked. Choose Everything to see this category.'} />
 	{:else}
 		<div class="card empty">Unknown category.</div>
 	{/if}

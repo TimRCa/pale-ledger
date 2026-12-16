@@ -7,6 +7,9 @@
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { to } from '#lib/ui/nav.ts';
+	import TrackScope from '#lib/ui/TrackScope.svelte';
+	import { trackView } from '#lib/ui/track.svelte.ts';
+	import { achievementInFocus } from '#lib/logic/companion.ts';
 
 	type F = 'all' | 'unlocked' | 'open' | 'ready' | 'locked' | 'other';
 	let filter = $state<F>('all');
@@ -29,10 +32,12 @@
 	const pct = $derived(completion(app.profile).percent);
 	const sum = $derived(achievementSummary(app.profile));
 	const glob = $derived(globalAchievements(app.profiles));
+	const inScope = (a: (typeof sum.list)[number]['a']) => trackView.all || achievementInFocus(a, app.settings.focus, app.settings.trackAchievements);
+	const outside = $derived(sum.list.filter((x) => !inScope(x.a)).length);
 	const groups = $derived.by(() => {
 		const out: { name: string; list: typeof sum.list }[] = [];
 		for (const x of sum.list) {
-			if (!pass(x.status)) continue;
+			if (!pass(x.status) || !inScope(x.a)) continue;
 			let g = out.find((o) => o.name === x.a.group);
 			if (!g) out.push((g = { name: x.a.group, list: [] }));
 			g.list.push(x);
@@ -45,6 +50,7 @@
 <TopBar title="Achievements" />
 
 <main class="page">
+	<TrackScope hidden={outside} />
 	<div class="spoil-row"><SpoilerToggle bind:level={spoil.level} /></div>
 	<div class="card head">
 		<div><strong class="big">{sum.unlocked}</strong><span class="muted"> / 63 on {app.profile.name}</span></div>
@@ -90,7 +96,7 @@
 			{/each}
 		</div>
 	{/each}
-	{#if groups.length === 0}<div class="card empty">No achievements match this filter.</div>{/if}
+	{#if groups.length === 0}<div class="card empty">No achievements match this filter{outside && !trackView.all ? ' among what you track' : ''}.</div>{/if}
 </main>
 
 <style>

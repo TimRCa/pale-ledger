@@ -10,25 +10,29 @@
 	import ItemMap from '#lib/ui/ItemMap.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { to } from '#lib/ui/nav.ts';
+	import TrackScope from '#lib/ui/TrackScope.svelte';
+	import { listFocus, focusItems } from '#lib/ui/track.svelte.ts';
 
 	const FILTER_CATS: CategoryId[] = ['grub', 'charm', 'mask', 'vessel', 'ore', 'notch', 'root', 'boss', 'warrior', 'relic', 'key', 'bench', 'stag', 'secret'];
 	let cats = $state<CategoryId[]>([]);
+	const focus = $derived(listFocus());
 	let hideDone = $state(false);
 	const toggleCat = (c: CategoryId) => (cats = cats.includes(c) ? cats.filter((x) => x !== c) : [...cats, c]);
 
 	const rows = $derived(
 		AREAS.map((a) => {
-			const items = (ITEMS_BY_AREA.get(a.id) ?? []).filter((i) => cats.length === 0 || cats.includes(i.category));
+			const items = focusItems(ITEMS_BY_AREA.get(a.id) ?? [], focus).filter((i) => cats.length === 0 || cats.includes(i.category));
 			return { a, t: tally(app.profile, items), open: reqMet(a.requires, app.profile) };
 		}).filter((r) => r.t.total > 0)
 	);
-	const mapItems = $derived(ITEMS.filter((i) => cats.length === 0 || cats.includes(i.category)));
+	const mapItems = $derived(focusItems(ITEMS, focus).filter((i) => cats.length === 0 || cats.includes(i.category)));
 	const name = (a: AreaDef, done: number) => (revealed(a, spoil.level, done > 0) ? a.name : 'Undiscovered area');
 </script>
 
 <TopBar title="Areas" />
 
 <main class="page stack">
+	<TrackScope />
 	<div><SpoilerToggle bind:level={spoil.level} /></div>
 	<div class="chips" role="group" aria-label="Show categories on the map">
 		<button class="chip" aria-pressed={cats.length === 0} onclick={() => (cats = [])}>Everything</button>

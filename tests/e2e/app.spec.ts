@@ -97,6 +97,23 @@ test('tracker shows a chosen subset and marks from a tile', async ({ page }) => 
 	await expect(page.getByRole('button', { name: /^Tracked: Charms, Bosses/ })).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('the tracked subset applies in every list until Everything is chosen', async ({ page }) => {
+	await ready(page, '/tracker');
+	await page.getByRole('button', { name: /Bosses & charms/ }).click();
+	await page.getByRole('button', { name: /^Track 4 categories/ }).click();
+	await ready(page, '/checklist');
+	await expect(page.getByRole('link', { name: /^Charms/ })).toBeVisible();
+	await expect(page.getByRole('link', { name: /^Grubs/ })).toHaveCount(0);
+	await page.getByRole('button', { name: 'Everything' }).click();
+	await expect(page.getByRole('link', { name: /^Grubs/ })).toBeVisible();
+	await page.getByRole('button', { name: /^Tracked:/ }).click();
+	await expect(page.getByRole('link', { name: /^Grubs/ })).toHaveCount(0);
+	await ready(page, '/areas/forgotten-crossroads');
+	await expect(page.getByText(/more not tracked/)).toBeVisible();
+	await ready(page, '/achievements');
+	await expect(page.getByText(/more not tracked/)).toBeVisible();
+});
+
 test('achievements as tracker tiles: looks earned, confirm from the tile', async ({ page }) => {
 	await ready(page, '/item/boss-false-knight');
 	await page.getByRole('button', { name: 'Mark as done' }).click();
