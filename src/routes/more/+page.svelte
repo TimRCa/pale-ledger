@@ -9,7 +9,7 @@
 
 	const menu = [
 		{ href: to.areas(), icon: 'map', label: 'Areas & world map', sub: 'Every area, what is left there, and the map' },
-		{ href: to.profiles(), icon: 'user', label: 'Profiles', sub: 'Switch or add playthroughs' },
+		{ href: to.profiles(), icon: 'user', label: 'Profiles', sub: 'Switch, add, reset or delete playthroughs' },
 		{ href: to.setup(), icon: 'wand', label: 'Quick setup', sub: 'Mark what you already have' },
 		{ href: to.completion(), icon: 'percent', label: 'Completion breakdown', sub: 'Every source of the 112%' },
 		{ href: to.everything(), icon: 'list', label: 'Everything goal', sub: 'All tracked content and its scope' },

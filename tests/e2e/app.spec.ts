@@ -130,6 +130,19 @@ test('charm loadout before a boss stays hidden until asked for', async ({ page }
 	await expect(box).toHaveCount(0);
 });
 
+test('reset progress starts a profile over and can be undone', async ({ page }) => {
+	await markCharm(page);
+	await ready(page, '/more/profiles');
+	await page.getByRole('button', { name: /^Edit / }).first().click();
+	await page.getByRole('button', { name: 'Reset progress' }).click();
+	const panel = page.getByRole('group', { name: 'Reset progress' });
+	await panel.getByRole('button', { name: 'Reset progress' }).click();
+	await expect.poll(() => storedLevel(page, 'charm-thorns-of-agony')).toBe(0);
+	await expect(page.getByText(/Main playthrough · 0%/)).toBeVisible();
+	await page.getByRole('button', { name: 'Undo' }).click();
+	await expect.poll(() => storedLevel(page, 'charm-thorns-of-agony')).toBe(1);
+});
+
 test('live search finds items by name and alias', async ({ page }) => {
 	await ready(page, '/search');
 	await page.getByRole('searchbox', { name: 'Search' }).fill('thorns');

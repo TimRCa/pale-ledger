@@ -13,6 +13,8 @@
 	let editing = $state<string | null>(null);
 	let editName = $state('');
 	let editKind = $state<ProfileKind>('main');
+	let resetting = $state(false);
+	let resetNotes = $state(false);
 	const kindLabel = (k: ProfileKind) => PROFILE_KINDS.find((x) => x.kind === k)!.label;
 
 	function create() {
@@ -24,11 +26,17 @@
 	function startEdit(id: string) {
 		const p = app.profiles.find((x) => x.id === id)!;
 		editing = id;
+		resetting = resetNotes = false;
 		editName = p.name;
 		editKind = p.kind;
 	}
 	function saveEdit() {
 		if (editing) app.updateProfile(editing, { name: editName.trim() || 'Save', kind: editKind });
+		editing = null;
+	}
+	function reset(id: string) {
+		app.resetProgress(id, { notes: resetNotes });
+		resetting = resetNotes = false;
 		editing = null;
 	}
 	function remove(id: string) {
@@ -61,6 +69,21 @@
 						<button class="btn" onclick={() => app.duplicateProfile(p.id)}>Duplicate</button>
 						<button class="btn danger" disabled={app.profiles.length <= 1} onclick={() => remove(p.id)}>Delete</button>
 					</div>
+					{#if !resetting}
+						<button class="btn block danger" onclick={() => (resetting = true)}><Icon name="undo" size={18} />Reset progress</button>
+					{:else}
+						<div class="card reset stack" role="group" aria-label="Reset progress">
+							<strong>Start {p.name} over?</strong>
+							<p class="small muted">
+								Clears everything marked on this profile: items, confirmed achievements, the session history and where you are. The name, type and other profiles stay. You can undo it right after; for safety, <a href={to.backup()}>download a backup</a> first.
+							</p>
+							<label class="check small"><input type="checkbox" bind:checked={resetNotes} />Also clear notes, favourites and Later</label>
+							<div class="row">
+								<button class="btn danger grow" onclick={() => reset(p.id)}>Reset progress</button>
+								<button class="btn" onclick={() => (resetting = false)}>Cancel</button>
+							</div>
+						</div>
+					{/if}
 				</div>
 			{:else}
 				<div class="prow">
@@ -147,5 +170,23 @@
 	.kind.on {
 		border-color: var(--accent);
 		background: color-mix(in srgb, var(--accent) 12%, var(--surface-2));
+	}
+	.reset {
+		border-color: color-mix(in srgb, var(--danger) 55%, var(--line));
+		gap: 8px;
+	}
+	.reset p {
+		margin: 0;
+	}
+	.check {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		min-height: 40px;
+	}
+	.check input {
+		width: 20px;
+		height: 20px;
+		accent-color: var(--danger);
 	}
 </style>

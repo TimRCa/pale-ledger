@@ -19,12 +19,24 @@ interface UndoEntry {
 	label: string;
 	changes: Change[];
 	achievements?: { id: string; before: number | undefined }[];
+	/** The whole progress before the step (reset), restored as is on undo. */
+	restore?: ProgressPart;
+}
+
+/** The parts of a profile that "Reset progress" clears. */
+type ProgressPart = Pick<Profile, 'items' | 'achievements' | 'notes' | 'favorites' | 'later' | 'log' | 'lastArea' | 'lastCategory'>;
+
+export interface ResetOptions {
+	/** Also clear notes, favourites and the Later list. */
+	notes?: boolean;
 }
 
 export interface Toast {
 	id: number;
 	text: string;
 	undo: boolean;
+	/** Profile the Undo button acts on. */
+	profileId?: string;
 }
 
 class AppState {
@@ -45,6 +57,11 @@ class AppState {
 
 	get canUndo(): boolean {
 		return this.undoStack.some((u) => u.profileId === this.activeId);
+	}
+
+	/** Whether there is something to undo on a profile (the active one by default). */
+	canUndoFor(profileId = this.activeId): boolean {
+		return this.undoStack.some((u) => u.profileId === profileId);
 	}
 
 	async init(store?: Store) {
@@ -83,7 +100,7 @@ class AppState {
 
 	notify(text: string, undo = false) {
 		clearTimeout(this.toastTimer);
-		this.toast = { id: Date.now(), text, undo };
+		this.toast = { id: Date.now(), text, undo, profileId: this.undoStack.at(-1)?.profileId ?? this.activeId };
 		this.toastTimer = setTimeout(() => (this.toast = null), undo ? 6000 : 3500);
 	}
 
@@ -175,11 +192,17 @@ class AppState {
 		return changes.length;
 	}
 
-	undo() {
-		const idx = this.undoStack.findLastIndex((u) => u.profileId === this.activeId);
-		if (idx < 0) return;
+	undo(profileId = this.activeId) {
+		const idx = this.undoStack.findLastIndex((u) => u.profileId === profileId);
+		const p = this.profiles.find((x) => x.id === profileId);
+		if (idx < 0 || !p) return;
 		const [u] = this.undoStack.splice(idx, 1);
-		const p = this.profile;
+		if (u.restore) {
+			Object.assign(p, structuredClone(u.restore));
+			this.persist(p);
+			this.notify(`Undone: ${u.label}`);
+			return;
+		}
 		this.apply(
 			p,
 			u.changes.map((c) => ({ id: c.id, before: c.after, after: c.before }))
@@ -258,6 +281,40 @@ class AppState {
 		p.setupDone = true;
 		this.profiles.push(p);
 		this.write(() => this.store.putProfile($state.snapshot(p) as Profile));
+	}
+
+	/**
+	 * Start a profile over: clears marked items, confirmed achievements, the session log and where
+	 * you are; notes, favourites and Later too when asked. Name, type and the profile itself stay.
+	 * One undo step.
+	 */
+	resetProgress(id: string, opts: ResetOptions = {}) {
+		const p = this.profiles.find((x) => x.id === id);
+		if (!p) return;
+		const snap = $state.snapshot(p) as Profile;
+		const restore: ProgressPart = {
+			items: snap.items,
+			achievements: snap.achievements,
+			notes: snap.notes,
+			favorites: snap.favorites,
+			later: snap.later,
+			log: snap.log,
+			lastArea: snap.lastArea,
+			lastCategory: snap.lastCategory
+		};
+		p.items = {};
+		p.achievements = {};
+		p.log = undefined;
+		p.lastArea = undefined;
+		p.lastCategory = undefined;
+		if (opts.notes) {
+			p.notes = {};
+			p.favorites = [];
+			p.later = [];
+		}
+		this.undoStack.push({ profileId: id, label: `reset of ${p.name}`, changes: [], restore });
+		this.persist(p);
+		this.notify(`Progress of ${p.name} reset`, true);
 	}
 
 	deleteProfile(id: string) {

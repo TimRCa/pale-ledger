@@ -8,8 +8,8 @@
 		{#key app.toast.id}
 			<div class="toast" role="status">
 				<span class="text">{app.toast.text}</span>
-				{#if app.toast.undo && app.canUndo}
-					<button class="undo" onclick={() => app.undo()}><Icon name="undo" size={18} />Undo</button>
+				{#if app.toast.undo && app.canUndoFor(app.toast.profileId)}
+					<button class="undo" onclick={() => app.undo(app.toast?.profileId)}><Icon name="undo" size={18} />Undo</button>
 				{/if}
 			</div>
 		{/key}

@@ -142,6 +142,54 @@ describe('tracking achievements', () => {
 	});
 });
 
+describe('reset progress', () => {
+	it('clears the progress of one profile, keeps notes unless asked, and undoes in one step', async () => {
+		await app.init(await openStore());
+		const id = app.profile.id;
+		app.toggle('ability-mothwing-cloak');
+		app.setAchievement('fk_defeat', true, 'Falsehood');
+		app.setNote('boss-false-knight', 'Use spells');
+		app.toggleList('favorites', 'charm-grubsong');
+		const other = app.createProfile('Other', 'custom');
+		app.toggle('charm-grubsong');
+		app.switchProfile(id);
+
+		app.resetProgress(id);
+		expect(app.profile.items).toEqual({});
+		expect(app.profile.achievements).toEqual({});
+		expect(app.profile.log).toBeUndefined();
+		expect(app.profile.lastArea).toBeUndefined();
+		expect(app.profile.notes['boss-false-knight']).toBe('Use spells');
+		expect(app.profile.favorites).toEqual(['charm-grubsong']);
+		expect(app.profiles.find((x) => x.id === other.id)!.items['charm-grubsong']).toBe(1);
+
+		app.undo();
+		expect(app.level('ability-mothwing-cloak')).toBe(1);
+		expect(app.profile.achievements.fk_defeat).toBeTruthy();
+		expect(app.profile.log?.length).toBe(1);
+
+		app.resetProgress(id, { notes: true });
+		expect(app.profile.notes).toEqual({});
+		expect(app.profile.favorites).toEqual([]);
+		await app.flush();
+		const reloaded = (await (await openStore()).load()).profiles.find((x) => x.id === id)!;
+		expect(reloaded.items).toEqual({});
+		expect(reloaded.name).toBe(app.profile.name);
+	});
+	it('undo after resetting another profile acts on that profile', async () => {
+		await app.init(await openStore());
+		const main = app.profile.id;
+		app.toggle('charm-grubsong');
+		const other = app.createProfile('Other', 'custom');
+		app.toggle('charm-wayward-compass');
+		app.resetProgress(main);
+		expect(app.toast?.profileId).toBe(main);
+		app.undo(app.toast!.profileId);
+		expect(app.profiles.find((x) => x.id === main)!.items['charm-grubsong']).toBe(1);
+		expect(app.profiles.find((x) => x.id === other.id)!.items['charm-wayward-compass']).toBe(1);
+	});
+});
+
 describe('stored companion state', () => {
 	it('migrates the log and the new settings safely', () => {
 		const m = migrateProfile({ name: 'x', log: [{ id: 'b', level: 1, at: 5 }, { id: 'a', level: 1, at: 2 }, { id: 3 }, { id: 'c', level: 0, at: 1 }] });

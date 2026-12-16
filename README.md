@@ -91,6 +91,10 @@ More → **Backup**:
 
 Backups are plain JSON (`"format": "pale-ledger-backup"`, with a schema number). Older backups are migrated on import; a backup from a newer app version is refused instead of being half-read.
 
+### Starting over
+
+More → **Profiles** → the edit icon next to a profile → **Reset progress**. It clears everything marked on that profile (items, confirmed achievements, the session history and where you are) and keeps its name, type and every other profile; tick *Also clear notes, favourites and Later* to clear those too. It is one undo step (the Undo button in the message right after). Settings such as what you track stay, since they belong to the app, not to a profile.
+
 ## Tests
 
 ```sh
