@@ -168,9 +168,12 @@ describe('tracking achievements', () => {
 	});
 });
 
+// The Mantis Lords are past the Mothwing Cloak and Mantis Claw, so a save that beat them has both.
+const AT_MANTIS = ['ability-mothwing-cloak', 'ability-mantis-claw'];
+
 describe('you might have missed', () => {
 	it('after a fight: its reward first, then what it opened in the same area', () => {
-		const p = mark(createProfile('t', 'main'), 'boss-mantis-lords');
+		const p = mark(createProfile('t', 'main'), ...AT_MANTIS, 'boss-mantis-lords');
 		const f = followUps(p, 'boss-mantis-lords');
 		expect(f[0]).toMatchObject({ kind: 'reward' });
 		expect(f[0].item.id).toBe('charm-mark-of-pride');
@@ -181,7 +184,7 @@ describe('you might have missed', () => {
 		}
 	});
 	it('nothing before the fight is marked, nothing done, nothing waved off', () => {
-		const p = createProfile('t', 'main');
+		const p = mark(createProfile('t', 'main'), ...AT_MANTIS);
 		expect(followUps(p, 'boss-mantis-lords')).toEqual([]);
 		mark(p, 'boss-mantis-lords', 'charm-mark-of-pride');
 		expect(followUps(p, 'boss-mantis-lords').map((x) => x.item.id)).not.toContain('charm-mark-of-pride');
@@ -200,7 +203,7 @@ describe('you might have missed', () => {
 		expect(followUps(p, 'boss-hollow-knight')).toEqual([]);
 	});
 	it('only asks about what the player tracks', () => {
-		const p = mark(createProfile('t', 'main'), 'boss-mantis-lords');
+		const p = mark(createProfile('t', 'main'), ...AT_MANTIS, 'boss-mantis-lords');
 		const all = followUps(p, 'boss-mantis-lords');
 		expect(all.some((x) => x.item.category !== 'charm')).toBe(true);
 		const charms = followUps(p, 'boss-mantis-lords', 3, makeFocus(p, ['charm'], false));
