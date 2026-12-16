@@ -117,6 +117,19 @@ test('achievements as tracker tiles: looks earned, confirm from the tile', async
 	await expect(page.getByRole('button', { name: 'Tracked: Achievements' })).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('charm loadout before a boss stays hidden until asked for', async ({ page }) => {
+	await ready(page, '/item/charm-grubsong');
+	await page.getByRole('button', { name: 'Mark as done' }).click();
+	await ready(page, '/item/boss-false-knight');
+	await expect(page.getByRole('region', { name: 'Charm loadout' })).toHaveCount(0);
+	await page.getByRole('button', { name: /Charm loadout/ }).click();
+	const box = page.getByRole('region', { name: 'Charm loadout' });
+	await expect(box).toContainText('Grubsong');
+	await expect(box).toContainText('1/3 notches');
+	await box.getByRole('button', { name: 'Hide' }).click();
+	await expect(box).toHaveCount(0);
+});
+
 test('live search finds items by name and alias', async ({ page }) => {
 	await ready(page, '/search');
 	await page.getByRole('searchbox', { name: 'Search' }).fill('thorns');

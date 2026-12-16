@@ -169,6 +169,7 @@ Every page opens spoiler-free. Hint cards (Here, Tracker) have a ladder per card
 - **This session / Welcome back**: every single mark is logged (`profile.log`, last 300). Marks less than 90 minutes apart form a session; Here shows the current one, or a recap of the last one when you come back (what you found, where, and the % gained).
 - **New paths**: after a mark that opens things up (Mantis Claw, a key…), how many things came into reach and in which areas; tap an area to go there.
 - **Looks earned**: achievements whose conditions look met, with a Confirm button (the app cannot read your save).
+- **Charm loadout** (on every boss, Warrior Dream and Grimm fight, here, in the Tracker and on the detail page): closed by default and marked as a spoiler, because it says what the fight is like. Opened, it builds a loadout from the charms marked on this save that fits your notches (3 + notches found), in the order that suits that fight, with a short reason per charm. Charms that need something you lack (Sharp Shadow without Shade Cloak, spell charms without a spell) are skipped; Fragile charms are flagged as breaking on death, except in dream fights. Charms you have not found yet that would help are only counted; their names need a second tap. Data in `src/lib/data/loadouts.ts`, logic in `src/lib/logic/loadout.ts`.
 - **Where next** and **Worth a trip**: the areas with most in reach, and the best single things elsewhere.
 - **Screen on** keeps the phone awake while the app is open (Screen Wake Lock API, where supported).
 

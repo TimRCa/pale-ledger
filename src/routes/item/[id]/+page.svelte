@@ -11,6 +11,8 @@
 	import Icon from '#lib/ui/Icon.svelte';
 	import Picture from '#lib/ui/Picture.svelte';
 	import ItemMap from '#lib/ui/ItemMap.svelte';
+	import Loadout from '#lib/ui/Loadout.svelte';
+	import { hasLoadout } from '#lib/logic/loadout.ts';
 	import Reveal from '#lib/ui/Reveal.svelte';
 	import SpoilerToggle from '#lib/ui/SpoilerToggle.svelte';
 	import { itemPoints } from '#lib/ui/art.ts';
@@ -136,6 +138,10 @@
 			<p>{guide.text}</p>
 			{#if guideLevel < 2 && itemPoints(item).length}<p class="tiny faint">Full guide also shows the spot on the map.</p>{/if}
 		</section>
+
+		{#if hasLoadout(item.id)}
+			{#key item.id}<section class="card stack-s"><Loadout {item} flat /></section>{/key}
+		{/if}
 
 		{#if guideLevel === 2 && itemPoints(item).length}
 			<section class="stack">

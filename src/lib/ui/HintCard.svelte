@@ -11,6 +11,8 @@
 	import Icon from './Icon.svelte';
 	import Missing from './Missing.svelte';
 	import ItemMap from './ItemMap.svelte';
+	import Loadout from './Loadout.svelte';
+	import { hasLoadout } from '#lib/logic/loadout.ts';
 	import { to } from './nav.ts';
 
 	/**
@@ -69,6 +71,10 @@
 		{#if hasMap}<div class="map"><ItemMap items={[item]} zoomTo showAll card={false} label={`Map showing where ${name} is`} /></div>{/if}
 	{:else if item.missable && !done}
 		<p class="tiny warn-text"><Icon name="warning" size={12} /> Can be missed. Full guide says how.</p>
+	{/if}
+
+	{#if hasLoadout(item.id) && !done}
+		<Loadout {item} />
 	{/if}
 
 	{#if missing.length || areaMissing.length}
