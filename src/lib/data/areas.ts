@@ -1,9 +1,8 @@
 import type { AreaDef } from './types';
 
 /**
- * Areas of Hallownest. `box` places each area on the app's own schematic overview map
- * (hand-drawn layout, not to scale, no game assets). `requires` is guidance only: most areas
- * have several entrances, so those requirements use `any`.
+ * Areas of Hallownest. `requires` is guidance only: most areas have several entrances, so
+ * those requirements use `any`. Map positions come from item markers (see data/art.ts).
  */
 export const AREAS: AreaDef[] = [
 	{
@@ -13,7 +12,6 @@ export const AREAS: AreaDef[] = [
 		accessNote: 'Starting area. Always reachable from the west side of Dirtmouth.',
 		mapSlug: 'kings-pass',
 		wiki: "King's_Pass",
-		box: { x: 2.2, y: 0.2, w: 1.0, h: 0.9 },
 		spoiler: 0
 	},
 	{
@@ -24,7 +22,6 @@ export const AREAS: AreaDef[] = [
 		accessNote: 'Always reachable.',
 		mapSlug: 'dirtmouth',
 		wiki: 'Dirtmouth',
-		box: { x: 3.3, y: 0.2, w: 3.0, h: 0.9 },
 		spoiler: 0
 	},
 	{
@@ -35,7 +32,6 @@ export const AREAS: AreaDef[] = [
 		accessNote: 'Down the well in Dirtmouth. No requirements.',
 		mapSlug: 'forgotten-crossroads',
 		wiki: 'Forgotten_Crossroads',
-		box: { x: 3.0, y: 1.3, w: 3.4, h: 1.5 },
 		spoiler: 0
 	},
 	{
@@ -46,7 +42,6 @@ export const AREAS: AreaDef[] = [
 		accessNote: 'West exit of the Forgotten Crossroads. No requirements.',
 		mapSlug: 'greenpath',
 		wiki: 'Greenpath',
-		box: { x: 0.2, y: 2.1, w: 2.7, h: 1.9 },
 		spoiler: 0
 	},
 	{
@@ -59,7 +54,6 @@ export const AREAS: AreaDef[] = [
 			'Reached from the west of Dirtmouth or from Greenpath. Several parts need the Mothwing Cloak or Mantis Claw; the Stag Nest needs Monarch Wings.',
 		mapSlug: 'howling-cliffs',
 		wiki: 'Howling_Cliffs',
-		box: { x: 0.2, y: 0.2, w: 1.9, h: 1.8 },
 		spoiler: 0
 	},
 	{
@@ -72,7 +66,6 @@ export const AREAS: AreaDef[] = [
 			'Entrances from Greenpath, the Forgotten Crossroads and Queen\'s Station. The usual early route needs the Mothwing Cloak. The Teacher\'s Archives need Isma\'s Tear.',
 		mapSlug: 'fog-canyon',
 		wiki: 'Fog_Canyon',
-		box: { x: 3.0, y: 3.0, w: 1.9, h: 1.1 },
 		spoiler: 0
 	},
 	{
@@ -83,7 +76,6 @@ export const AREAS: AreaDef[] = [
 		accessNote: 'From the south of the Forgotten Crossroads or from Queen\'s Station. No requirements to enter.',
 		mapSlug: 'fungal-wastes',
 		wiki: 'Fungal_Wastes',
-		box: { x: 2.6, y: 4.3, w: 2.4, h: 1.7 },
 		spoiler: 0
 	},
 	{
@@ -96,7 +88,6 @@ export const AREAS: AreaDef[] = [
 			'Main gate in the Fungal Wastes opens with the City Crest. Other routes: the great lift from the Crossroads, or the lift from the Resting Grounds.',
 		mapSlug: 'city-of-tears',
 		wiki: 'City_of_Tears',
-		box: { x: 5.2, y: 3.0, w: 2.9, h: 2.4 },
 		spoiler: 0
 	},
 	{
@@ -109,7 +100,6 @@ export const AREAS: AreaDef[] = [
 			'A manhole in the City of Tears opens with a Simple Key. Desolate Dive opens other ways in; there is also a route from the Fungal Wastes side.',
 		mapSlug: 'royal-waterways',
 		wiki: 'Royal_Waterways',
-		box: { x: 5.2, y: 5.6, w: 3.2, h: 1.1 },
 		spoiler: 0
 	},
 	{
@@ -122,7 +112,6 @@ export const AREAS: AreaDef[] = [
 			'From the dark passage in the north-east Crossroads (Lumafly Lantern strongly recommended) or from the east of Dirtmouth after breaking in with Desolate Dive.',
 		mapSlug: 'crystal-peak',
 		wiki: 'Crystal_Peak',
-		box: { x: 6.6, y: 0.2, w: 2.6, h: 1.8 },
 		spoiler: 0
 	},
 	{
@@ -135,7 +124,6 @@ export const AREAS: AreaDef[] = [
 			'Usually reached from Crystal Peak (drop down) or from the City of Tears via the lift; also via the tram from the Crossroads once you have the Tram Pass.',
 		mapSlug: 'resting-grounds',
 		wiki: 'Resting_Grounds',
-		box: { x: 6.6, y: 2.1, w: 1.8, h: 0.8 },
 		spoiler: 0
 	},
 	{
@@ -148,7 +136,6 @@ export const AREAS: AreaDef[] = [
 			'Entrances from Greenpath (thorns, Mothwing Cloak + Mantis Claw), from Fog Canyon (Isma\'s Tear) and from Deepnest.',
 		mapSlug: 'queens-gardens',
 		wiki: "Queen's_Gardens",
-		box: { x: 0.2, y: 4.2, w: 2.2, h: 1.9 },
 		spoiler: 1
 	},
 	{
@@ -161,7 +148,6 @@ export const AREAS: AreaDef[] = [
 			'Usually entered by dropping in from the Fungal Wastes (Mantis Claw needed to get anywhere useful). Also reachable from Queen\'s Gardens and by tram from the Ancient Basin.',
 		mapSlug: 'deepnest',
 		wiki: 'Deepnest',
-		box: { x: 0.2, y: 6.3, w: 3.6, h: 1.9 },
 		spoiler: 1
 	},
 	{
@@ -173,7 +159,6 @@ export const AREAS: AreaDef[] = [
 		accessNote: 'Through King\'s Station in the east of the City of Tears, or from the Ancient Basin tram tunnel.',
 		mapSlug: 'kingdoms-edge',
 		wiki: "Kingdom's_Edge",
-		box: { x: 9.4, y: 1.4, w: 1.9, h: 5.6 },
 		spoiler: 1
 	},
 	{
@@ -185,7 +170,6 @@ export const AREAS: AreaDef[] = [
 		accessNote: 'Upper Kingdom\'s Edge.',
 		mapSlug: 'colosseum-of-fools',
 		wiki: 'Colosseum_of_Fools',
-		box: { x: 8.6, y: 1.3, w: 0.7, h: 0.8 },
 		spoiler: 1
 	},
 	{
@@ -197,7 +181,6 @@ export const AREAS: AreaDef[] = [
 		accessNote: 'From the lower part of Kingdom\'s Edge, breaking into the wax walls.',
 		mapSlug: 'the-hive',
 		wiki: 'The_Hive',
-		box: { x: 8.6, y: 6.2, w: 1.2, h: 1.0 },
 		spoiler: 1
 	},
 	{
@@ -210,7 +193,6 @@ export const AREAS: AreaDef[] = [
 			'Through the broken lift shaft below the City of Tears, from the Royal Waterways, or by tram from Deepnest with the Tram Pass.',
 		mapSlug: 'ancient-basin',
 		wiki: 'Ancient_Basin',
-		box: { x: 4.0, y: 6.9, w: 3.8, h: 1.3 },
 		spoiler: 1
 	},
 	{
@@ -222,7 +204,6 @@ export const AREAS: AreaDef[] = [
 		accessNote: 'A sealed gate in the Ancient Basin opens with the King\'s Brand. Climbing back out needs Monarch Wings.',
 		mapSlug: 'the-abyss',
 		wiki: 'The_Abyss',
-		box: { x: 4.4, y: 8.4, w: 3.0, h: 1.1 },
 		spoiler: 2
 	},
 	{
@@ -235,7 +216,6 @@ export const AREAS: AreaDef[] = [
 			'Strike the sleeping body in the Palace Grounds (Ancient Basin) with the Awoken Dream Nail. Needs Mothwing Cloak, Mantis Claw, Monarch Wings and Crystal Heart to finish.',
 		mapSlug: 'white-palace',
 		wiki: 'White_Palace',
-		box: { x: 8.0, y: 7.4, w: 1.3, h: 0.9 },
 		spoiler: 2
 	},
 	{
@@ -247,7 +227,6 @@ export const AREAS: AreaDef[] = [
 		accessNote: 'Open the Godseeker\'s cocoon in the Junk Pit (Royal Waterways) with a Simple Key, then dream-nail the Godseeker.',
 		mapSlug: 'godhome',
 		wiki: 'Godhome',
-		box: { x: 9.6, y: 0.0, w: 1.7, h: 1.1 },
 		spoiler: 1,
 		pack: 'godmaster'
 	}

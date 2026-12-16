@@ -187,3 +187,27 @@ describe('map deep links', () => {
 		expect(missing).toEqual([]);
 	});
 });
+
+import { existsSync } from 'node:fs';
+import { MARKER_ICON, MARKER_POS, MAP_SIZE, CATEGORY_ART } from '../../src/lib/data/art.ts';
+describe('bundled artwork', () => {
+	const art = (f: string) => new URL(`../../static/art/${f}`, import.meta.url);
+	it('has both map images', () => {
+		expect(existsSync(art('map-full.webp'))).toBe(true);
+		expect(existsSync(art('map-half.webp'))).toBe(true);
+	});
+	it('has a file for every icon a marker or category uses', () => {
+		const names = new Set([...Object.values(MARKER_ICON), ...CATEGORY_ART, 'notch', 'egg', 'flame', 'ability-great-slash', 'ability-nail-upgrades', 'dreamer-dream-nail']);
+		const missing = [...names].filter((n) => !existsSync(art(`icons/${n}.webp`)));
+		expect(missing).toEqual([]);
+	});
+	it('places every marker inside the map', () => {
+		for (const [id, [x, y]] of Object.entries(MARKER_POS)) {
+			expect(x >= 0 && x <= MAP_SIZE.w && y >= 0 && y <= MAP_SIZE.h, id).toBe(true);
+		}
+	});
+	it('has a position for every marker the dataset uses that the map still lists', () => {
+		const used = ITEMS.flatMap((i) => i.markers ?? []).filter((m) => (markerIds as string[]).includes(m));
+		expect(used.filter((m) => !MARKER_POS[m])).toEqual([]);
+	});
+});

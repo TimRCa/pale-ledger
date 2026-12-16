@@ -8,6 +8,7 @@
 	import { isDone } from '#lib/logic/progress.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import ItemList from '#lib/ui/ItemList.svelte';
+	import ItemMap from '#lib/ui/ItemMap.svelte';
 	import Missing from '#lib/ui/Missing.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { to } from '#lib/ui/nav.ts';
@@ -49,6 +50,10 @@
 			</div>
 		</div>
 
+		{#if items.some((i) => i.markers?.length)}
+			<div class="map-block"><ItemMap {items} zoomTo label={`Map of ${known ? area.name : 'this area'}`} /></div>
+		{/if}
+
 		{#if pnrs.length || choices.length}
 			<div class="section-title"><span>Mind before going further</span></div>
 			<div class="list">
@@ -70,6 +75,9 @@
 <style>
 	.head {
 		margin-bottom: 8px;
+	}
+	.map-block {
+		margin: 12px 0;
 	}
 	.grow {
 		flex: 1;

@@ -6,6 +6,7 @@
 	import type { ItemStatus } from '#lib/logic/evaluate.ts';
 	import { displayName } from '#lib/logic/guide.ts';
 	import Icon from './Icon.svelte';
+	import Picture from './Picture.svelte';
 	import { to } from './nav.ts';
 
 	let { item, status }: { item: ItemDef; status: ItemStatus } = $props();
@@ -16,7 +17,7 @@
 
 <div class="card-item" class:done={lvl >= max} class:dim={status === 'excluded' || status === 'missed'} class:locked={status === 'locked'}>
 	<a class="art" href={to.item(item.id)} aria-label={`Open ${name}`}>
-		<Icon name={CATEGORY_BY_ID.get(item.category)!.icon} size={34} />
+		<Picture {item} size={56} />
 		{#if item.charm}<span class="num">#{item.charm.number}</span>{/if}
 	</a>
 	<button class="label" onclick={() => app.toggle(item.id)} aria-pressed={lvl >= max} aria-label={`${lvl >= max ? 'Unmark' : 'Mark'} ${name}`}>

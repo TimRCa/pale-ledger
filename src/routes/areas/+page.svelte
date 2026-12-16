@@ -1,17 +1,17 @@
 <script lang="ts">
-	import { AREAS, ITEMS_BY_AREA, CATEGORY_BY_ID } from '#lib/data/index.ts';
+	import { AREAS, ITEMS, ITEMS_BY_AREA, CATEGORY_BY_ID } from '#lib/data/index.ts';
 	import type { AreaDef, CategoryId } from '#lib/data/types.ts';
 	import { app } from '#lib/store/app.svelte.ts';
 	import { tally, reqMet } from '#lib/logic/evaluate.ts';
-	import { revealed, areaMapUrl } from '#lib/logic/guide.ts';
+	import { revealed } from '#lib/logic/guide.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
-	import AreaMap from '#lib/ui/AreaMap.svelte';
+	import ItemMap from '#lib/ui/ItemMap.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { to } from '#lib/ui/nav.ts';
 
-	const FILTER_CATS: CategoryId[] = ['grub', 'charm', 'mask', 'vessel', 'ore', 'root', 'boss', 'relic', 'egg', 'bench', 'journal', 'chest', 'secret'];
+	const FILTER_CATS: CategoryId[] = ['grub', 'charm', 'mask', 'vessel', 'ore', 'notch', 'root', 'boss', 'warrior', 'relic', 'key', 'bench', 'stag', 'secret'];
 	let cats = $state<CategoryId[]>([]);
-	let selected = $state<AreaDef | null>(null);
+	let hideDone = $state(false);
 	const toggleCat = (c: CategoryId) => (cats = cats.includes(c) ? cats.filter((x) => x !== c) : [...cats, c]);
 
 	const rows = $derived(
@@ -20,7 +20,7 @@
 			return { a, t: tally(app.profile, items), open: reqMet(a.requires, app.profile) };
 		}).filter((r) => r.t.total > 0)
 	);
-	const sel = $derived(selected ? rows.find((r) => r.a.id === selected!.id) : undefined);
+	const mapItems = $derived(ITEMS.filter((i) => cats.length === 0 || cats.includes(i.category)));
 	const name = (a: AreaDef, done: number) => (revealed(a, app.settings.spoiler, done > 0) ? a.name : 'Undiscovered area');
 </script>
 
@@ -34,20 +34,9 @@
 		{/each}
 	</div>
 
-	<AreaMap categories={cats} bind:selected />
-	<p class="tiny faint">Schematic overview, not to scale. Dashed outline: the usual way in needs abilities you have not marked yet. Greener means more done.</p>
+	<div class="row"><button class="chip" aria-pressed={hideDone} onclick={() => (hideDone = !hideDone)}><Icon name="check" size={16} />Hide done</button></div>
 
-	{#if sel}
-		<div class="card sel">
-			<div class="row"><h2 class="grow">{name(sel.a, sel.t.done)}</h2><span class="muted small">{sel.t.done}/{sel.t.total}</span></div>
-			{#if revealed(sel.a, app.settings.spoiler, sel.t.done > 0)}<p class="muted small">{sel.a.summary}</p>{/if}
-			{#if !sel.open}<p class="small warn"><Icon name="lock" size={14} /> {sel.a.accessNote}</p>{/if}
-			<div class="row">
-				<a class="btn primary grow" href={to.area(sel.a.id)}>Open area</a>
-				<a class="btn" href={areaMapUrl(sel.a)} target="_blank" rel="noopener">Map <Icon name="external" size={16} /></a>
-			</div>
-		</div>
-	{/if}
+	<ItemMap items={mapItems} {hideDone} />
 
 	<div class="list">
 		{#each rows as r (r.a.id)}
@@ -70,14 +59,5 @@
 	.between {
 		justify-content: space-between;
 		margin-bottom: 6px;
-	}
-	.sel {
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
-		border-color: var(--accent);
-	}
-	.warn {
-		color: var(--warn);
 	}
 </style>

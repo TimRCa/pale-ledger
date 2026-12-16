@@ -6,6 +6,7 @@
 	import { STATUS_LABEL, type ItemStatus } from '#lib/logic/evaluate.ts';
 	import { displayName, revealed } from '#lib/logic/guide.ts';
 	import Icon from './Icon.svelte';
+	import Picture from './Picture.svelte';
 	import { to } from './nav.ts';
 
 	let { item, status, sub, points }: { item: ItemDef; status: ItemStatus; sub?: string; points?: number } = $props();
@@ -35,7 +36,7 @@
 		{/if}
 	</button>
 	<a class="main" href={to.item(item.id)}>
-		<span class="ico"><Icon name={CATEGORY_BY_ID.get(item.category)!.icon} size={18} /></span>
+		<span class="ico"><Picture {item} size={34} /></span>
 		<span class="text">
 			<span class="name">{name}</span>
 			<span class="sub">{subtitle}</span>
@@ -106,6 +107,13 @@
 	.ico {
 		color: var(--muted);
 		display: grid;
+		place-items: center;
+		flex: 0 0 34px;
+		height: 34px;
+	}
+	.dim .ico,
+	.done .ico {
+		opacity: 0.75;
 	}
 	.text {
 		flex: 1;

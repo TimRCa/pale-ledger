@@ -8,6 +8,9 @@
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import Missing from '#lib/ui/Missing.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
+	import Picture from '#lib/ui/Picture.svelte';
+	import ItemMap from '#lib/ui/ItemMap.svelte';
+	import { itemPoints } from '#lib/ui/art.ts';
 	import { to } from '#lib/ui/nav.ts';
 
 	const item = $derived(ITEM_BY_ID.get(page.params.id ?? ''));
@@ -54,7 +57,7 @@
 	{#if item && cat && area}
 		<section class="card hero">
 			<div class="row">
-				<span class="art"><Icon name={cat.icon} size={30} /></span>
+				<span class="art"><Picture {item} size={54} /></span>
 				<div class="grow">
 					<div class="muted small">{cat.name}{item.group ? ` · ${item.group}` : ''}</div>
 					<a class="small" href={to.area(area.id)}>{area.name}{known && item.place ? ` · ${item.place}` : ''}</a>
@@ -118,6 +121,13 @@
 				<button class="btn" onclick={() => (reveal = true)}><Icon name="eye" size={18} />Show full guide</button>
 			{/if}
 		</section>
+
+		{#if known && itemPoints(item).length}
+			<section class="stack">
+				<h2>On the map</h2>
+				<ItemMap items={[item]} zoomTo showAll card={false} label={`Map showing where ${known ? item.name : 'this'} is`} />
+			</section>
+		{/if}
 
 		{#if missing.length || areaMissing.length || item.reqNote}
 			<section class="card">
@@ -220,8 +230,9 @@
 		gap: 12px;
 	}
 	.art {
-		width: 52px;
-		height: 52px;
+		flex: 0 0 64px;
+		width: 64px;
+		height: 64px;
 		border-radius: 14px;
 		display: grid;
 		place-items: center;

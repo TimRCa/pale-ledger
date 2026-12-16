@@ -61,8 +61,6 @@ export interface AreaDef {
 	/** Slug of the area page on hollowknightinteractivemap.com (same as id). */
 	mapSlug: string;
 	wiki: string;
-	/** Position on the app's own schematic overview map (not to scale), in grid units. */
-	box: { x: number; y: number; w: number; h: number };
 	spoiler?: SpoilerTier;
 	pack?: Pack;
 }
