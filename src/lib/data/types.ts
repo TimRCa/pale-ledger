@@ -123,7 +123,7 @@ export interface BossInfo {
 }
 
 export interface JournalInfo {
-	/** Kills needed to complete the Hunter's notes (0 = completed on first kill). */
+	/** Kills needed to complete the Hunter's notes (0 = no kill count: recorded on first encounter, or by inspecting it for enemies that cannot be killed). */
 	kills: number;
 	/** True if the entry counts toward the Hunter's Mark / Keen Hunter / True Hunter. */
 	required: boolean;

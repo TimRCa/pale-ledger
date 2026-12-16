@@ -23,7 +23,7 @@
 			{:else if m.kind === 'count'}
 				{m.need} {CATEGORY_BY_ID.get(m.category)!.name.toLowerCase()} (you have {m.have})
 			{:else}
-				<span class="muted">One of:</span>
+				<span class="muted">{m.kind === 'all' ? 'All of:' : 'One of:'}</span>
 				<Self list={m.options} {level} />
 			{/if}
 		</li>

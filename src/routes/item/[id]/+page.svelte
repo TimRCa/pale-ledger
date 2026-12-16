@@ -125,7 +125,7 @@
 					<div class="col"><span class="k">Start the fight</span><span>{guideLevel === 2 ? item.boss.encounter : 'Switch the guide below to Full guide to see how the fight starts.'}</span></div>
 				{/if}
 				{#if item.journal}
-					<div><span class="k">Hunter's notes</span><span>{item.journal.kills > 1 ? `${item.journal.kills} kills` : 'Complete on first kill'}{item.journal.required ? '' : ' · optional'}</span></div>
+					<div><span class="k">Hunter's notes</span><span>{item.journal.kills > 1 ? `${item.journal.kills} kills` : item.journal.kills === 0 ? 'Complete once recorded' : 'Complete on first kill'}{item.journal.required ? '' : ' · optional'}</span></div>
 					{#if item.journal.note}<div class="col"><span class="k">Note</span><span class="small">{item.journal.note}</span></div>{/if}
 				{/if}
 				{#if item.essence}<div><span class="k">Essence</span><span>{item.essence}</span></div>{/if}

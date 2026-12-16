@@ -10,25 +10,26 @@ export const COLOSSEUM_ITEMS: ItemDef[] = [
 
 /* ------------------------------------------------------------------ Grimm Troupe */
 
-type FlameRow = [slug: string, area: AreaId, where: string, marker: string];
+/** `route` is what this one flame needs on top of the tier's requirement (Randomizer logic). */
+type FlameRow = [slug: string, area: AreaId, where: string, marker: string, route?: Req];
 const NOVICE: FlameRow[] = [
 	['greenpath', 'greenpath', 'in an open chamber in central Greenpath', 'lore-grimmkin-novice-greenpath'],
-	['crystal-peak', 'crystal-peak', 'on the west edge of Crystal Peak', 'lore-grimmkin-novice-crystal-peak'],
-	['city', 'city-of-tears', 'in the north-west City of Tears', 'lore-grimmkin-novice-city']
+	['crystal-peak', 'crystal-peak', 'on the west edge of Crystal Peak', 'lore-grimmkin-novice-crystal-peak', 'ability-crystal-heart'],
+	['city', 'city-of-tears', 'in the north-west City of Tears', 'lore-grimmkin-novice-city', { any: ['ability-mantis-claw', 'ability-crystal-heart', 'spell-desolate-dive'] }]
 ];
 const MASTER: FlameRow[] = [
 	['kings-pass', 'kings-pass', 'in King\'s Pass, above the entrance path', 'lore-grimmkin-master-kings-pass'],
-	['resting-grounds', 'resting-grounds', 'in the Resting Grounds, west of the dream altar', 'lore-grimmkin-master-resting-grounds'],
+	['resting-grounds', 'resting-grounds', 'in the Resting Grounds, west of the dream altar', 'lore-grimmkin-master-resting-grounds', { any: ['ability-crystal-heart', 'ability-monarch-wings', 'ability-ismas-tear', 'spell-desolate-dive', 'key-tram-pass', 'key-simple-key-sly', 'key-simple-key-city', 'key-simple-key-basin', 'key-simple-key-lurker'] }],
 	['kingdoms-edge', 'kingdoms-edge', 'above the ash fields of Kingdom\'s Edge', 'lore-grimmkin-master-kingdoms-edge']
 ];
 const NIGHTMARE: FlameRow[] = [
-	['fungal-core', 'fungal-wastes', 'in the Fungal Core below the Fungal Wastes', 'lore-grimmkin-nightmare-fungal'],
+	['fungal-core', 'fungal-wastes', 'in the Fungal Core below the Fungal Wastes', 'lore-grimmkin-nightmare-fungal', 'ability-monarch-wings'],
 	['waterways', 'royal-waterways', 'where the Royal Waterways meet the Ancient Basin', 'lore-grimmkin-nightmare-waterways'],
 	['hive', 'the-hive', 'on the west side of the Hive', 'lore-grimmkin-nightmare-hive']
 ];
 
 function flames(rows: FlameRow[], tier: 'Novice' | 'Master' | 'Nightmare', requires: Req): ItemDef[] {
-	return rows.map(([slug, area, where, marker]) => ({
+	return rows.map(([slug, area, where, marker, route]) => ({
 		id: `grimm-flame-${tier.toLowerCase()}-${slug}`,
 		name: `Grimmkin ${tier} flame (${slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())})`,
 		category: 'grimm',
@@ -36,7 +37,7 @@ function flames(rows: FlameRow[], tier: 'Novice' | 'Master' | 'Nightmare', requi
 		area,
 		summary: `One of three Grimmkin ${tier} flames for the Grimmchild.`,
 		how: `With the Grimmchild equipped, find the Grimmkin ${tier} ${where} (its flame shows on your map). Defeat it to absorb the flame.`,
-		requires,
+		requires: route ? { all: [requires, route] } : requires,
 		pack: 'grimm-troupe',
 		markers: [marker],
 		wiki: `Grimmkin_${tier}`,
@@ -109,7 +110,9 @@ export const GODHOME_ITEMS: ItemDef[] = [
 
 /* ------------------------------------------------------------------ Hall of Gods */
 
-type StatueRow = [slug: string, name: string, req: string | null, note?: string];
+/** `req` is a single item, or the Pantheon of Hallownest entry requirement for statues that unlock only by reaching them there. */
+type StatueRow = [slug: string, name: string, req: string | Req | null, note?: string];
+const HALLOWNEST_ENTRY: Req = { all: [...P1_4, 'charm-void-heart'] };
 const STATUES: StatueRow[] = [
 	['gruz-mother', 'Gruz Mother', 'boss-gruz-mother'],
 	['vengefly-king', 'Vengefly King', 'boss-vengefly-king'],
@@ -121,13 +124,13 @@ const STATUES: StatueRow[] = [
 	['massive-moss-charger', 'Massive Moss Charger', 'boss-massive-moss-charger'],
 	['flukemarm', 'Flukemarm', 'boss-flukemarm'],
 	['mantis-lords', 'Mantis Lords', 'boss-mantis-lords'],
-	['sisters-of-battle', 'Sisters of Battle', 'boss-mantis-lords', 'A stronger version of the Mantis Lords. Its statue unlocks through further Godhome progress; the exact trigger is not verified here.'],
+	['sisters-of-battle', 'Sisters of Battle', HALLOWNEST_ENTRY, 'All three Mantis Lords at once. The statue unlocks once you reach them as the 15th boss of the Pantheon of Hallownest; you do not need to finish the pantheon.'],
 	['oblobbles', 'Oblobbles', 'boss-oblobbles'],
 	['hive-knight', 'Hive Knight', 'boss-hive-knight'],
 	['broken-vessel', 'Broken Vessel', 'boss-broken-vessel'],
 	['lost-kin', 'Lost Kin', 'boss-lost-kin'],
 	['nosk', 'Nosk', 'boss-nosk'],
-	['winged-nosk', 'Winged Nosk', 'boss-nosk', 'A Godhome-only variant of Nosk. Its statue unlocks through further Godhome progress; the exact trigger is not verified here.'],
+	['winged-nosk', 'Winged Nosk', HALLOWNEST_ENTRY, 'The flying form of Nosk. The statue unlocks once you reach it as the 28th boss of the Pantheon of Hallownest; you do not need to finish the pantheon.'],
 	['the-collector', 'The Collector', 'boss-collector'],
 	['god-tamer', 'God Tamer', 'boss-god-tamer'],
 	['crystal-guardian', 'Crystal Guardian', 'boss-crystal-guardian'],
@@ -164,7 +167,7 @@ export const HALL_OF_GODS_ITEMS: ItemDef[] = STATUES.map(([slug, name, req, note
 	group: i < 22 ? 'Hall of Gods: lower' : 'Hall of Gods: upper',
 	area: 'godhome',
 	summary: `Hall of Gods statue for ${name}. Track the highest difficulty you have beaten: Attuned, Ascended, then Radiant.`,
-	how: `Unlock the statue by defeating ${name} ${req?.startsWith('pantheon') ? 'in its Pantheon' : 'in the world'}, then challenge it in the Hall of Gods. Beat it at Attuned, Ascended and Radiant (Radiant: one hit kills you).`,
+	how: `Unlock the statue by ${typeof req === 'object' && req ? `reaching ${name} in the Pantheon of Hallownest` : `defeating ${name} ${req?.startsWith('pantheon') ? 'in its Pantheon' : 'in the world'}`}, then challenge it in the Hall of Gods. Beat it at Attuned, Ascended and Radiant (Radiant: one hit kills you).`,
 	requires: req ? { all: ['key-godtuner', req] } : 'key-godtuner',
 	approx: note?.includes('not verified') ? true : undefined,
 	reqNote: note,

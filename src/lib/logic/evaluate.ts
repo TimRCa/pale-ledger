@@ -48,7 +48,11 @@ export function reqMet(req: Req | undefined, p: Profile): boolean {
 }
 
 /** One unmet requirement: a single item / count, or a set of alternatives. */
-export type Missing = { kind: 'item'; id: string } | { kind: 'count'; category: CategoryId; need: number; have: number } | { kind: 'any'; options: Missing[] };
+export type Missing =
+	| { kind: 'item'; id: string }
+	| { kind: 'count'; category: CategoryId; need: number; have: number }
+	| { kind: 'any'; options: Missing[] }
+	| { kind: 'all'; options: Missing[] };
 
 export function missingReqs(req: Req | undefined, p: Profile): Missing[] {
 	if (!req || reqMet(req, p)) return [];
@@ -60,7 +64,13 @@ export function missingReqs(req: Req | undefined, p: Profile): Missing[] {
 		return [{ kind: 'item', id: req }];
 	}
 	if ('all' in req) return req.all.flatMap((r) => missingReqs(r, p));
-	return [{ kind: 'any', options: req.any.map((r) => (typeof r === 'string' ? missingReqs(r, p)[0] : { kind: 'any' as const, options: missingReqs(r, p) })).filter(Boolean) }];
+	// Each option is shown as what it still lacks: one entry, an "all of" group, or the options of a nested "any".
+	const options = req.any.flatMap((r): Missing[] => {
+		const m = missingReqs(r, p);
+		if (m.length === 1) return m[0].kind === 'any' ? m[0].options : m;
+		return m.length ? [{ kind: 'all', options: m }] : [];
+	});
+	return [{ kind: 'any', options }];
 }
 
 /* ------------------------------------------------------------------ choices & missables */
