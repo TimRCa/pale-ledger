@@ -3,6 +3,7 @@
 	import { CATEGORY_BY_ID } from '#lib/data/index.ts';
 	import { app } from '#lib/store/app.svelte.ts';
 	import { followUps, type FollowUp } from '#lib/logic/companion.ts';
+	import { listFocus } from './track.svelte.ts';
 	import { displayName, revealed } from '#lib/logic/guide.ts';
 	import Picture from './Picture.svelte';
 	import Icon from './Icon.svelte';
@@ -14,7 +15,7 @@
 	 */
 	let { source, items: given, title, flat = false }: { source: ItemDef; items?: FollowUp[]; title?: string; flat?: boolean } = $props();
 	let names = $state(false);
-	const items = $derived(given ?? followUps(app.profile, source.id));
+	const items = $derived(given ?? followUps(app.profile, source.id, 3, listFocus()));
 	const hidden = (f: FollowUp) => f.kind === 'reward' || !revealed(f.item, 0, app.level(f.item.id) > 0);
 	const label = (f: FollowUp) => {
 		if (names || !hidden(f)) return displayName(f.item, names ? 2 : 0, app.profile);

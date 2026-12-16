@@ -173,6 +173,14 @@ describe('you might have missed', () => {
 			}
 		expect(followUps(p, 'boss-hollow-knight')).toEqual([]);
 	});
+	it('only asks about what the player tracks', () => {
+		const p = mark(createProfile('t', 'main'), 'boss-mantis-lords');
+		const all = followUps(p, 'boss-mantis-lords');
+		expect(all.some((x) => x.item.category !== 'charm')).toBe(true);
+		const charms = followUps(p, 'boss-mantis-lords', 3, makeFocus(p, ['charm'], false));
+		expect(charms.map((x) => x.item.id)).toEqual(['charm-mark-of-pride']);
+		expect(followUps(p, 'boss-mantis-lords', 3, makeFocus(p, ['grub'], false))).toEqual([]);
+	});
 	it('only abilities and other non-fights give no follow-ups', () => {
 		const p = mark(createProfile('t', 'main'), 'ability-mothwing-cloak');
 		expect(followUps(p, 'ability-mothwing-cloak')).toEqual([]);

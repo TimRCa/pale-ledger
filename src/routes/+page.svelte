@@ -43,7 +43,7 @@
 		return u && { ...u, opened: u.opened.filter((i) => inFocus(i, tracked)) };
 	});
 	// "Did you also get…?" after the fights of this session.
-	const missed = $derived(sess?.ongoing ? recentFollowUps(p, sess.session.entries) : []);
+	const missed = $derived(sess?.ongoing ? recentFollowUps(p, sess.session.entries, 2, tracked) : []);
 	const unlockAreas = $derived.by(() => {
 		if (!unlock) return [];
 		const m = new Map<AreaId, number>();

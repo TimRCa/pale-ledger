@@ -193,13 +193,13 @@ export interface FollowUp {
  * "Did you also get…?" after a fight: its rewards, and things in the same area that needed the
  * fight and are reachable now. Only open items, never ones the player waved off; at most `limit`.
  */
-export function followUps(p: Profile, sourceId: string, limit = 3): FollowUp[] {
+export function followUps(p: Profile, sourceId: string, limit = 3, focus?: Focus): FollowUp[] {
 	const src = ITEM_BY_ID.get(sourceId);
 	if (!src || !FOLLOW_SOURCES.includes(src.category) || levelOf(p, sourceId) === 0) return [];
 	const waved = new Set((p.dismissed ?? []).filter((k) => k.startsWith(`${sourceId}>`)).map((k) => k.slice(sourceId.length + 1)));
 	const open = (i: ItemDef) => {
 		// Choices are the player's call: never nudge toward one side.
-		if (isDone(p, i) || waved.has(i.id) || i.everything === false || i.choice || NOT_FOLLOW_UPS.includes(i.category)) return false;
+		if (isDone(p, i) || waved.has(i.id) || (focus && !inFocus(i, focus)) || i.everything === false || i.choice || NOT_FOLLOW_UPS.includes(i.category)) return false;
 		const s = itemStatus(p, i);
 		return s !== 'excluded' && s !== 'missed';
 	};
@@ -215,13 +215,13 @@ export function followUps(p: Profile, sourceId: string, limit = 3): FollowUp[] {
 }
 
 /** Recent fights (newest first) from the given log entries that still have follow-ups. */
-export function recentFollowUps(p: Profile, entries: LogEntry[], sources = 2): { source: ItemDef; items: FollowUp[] }[] {
+export function recentFollowUps(p: Profile, entries: LogEntry[], sources = 2, focus?: Focus): { source: ItemDef; items: FollowUp[] }[] {
 	const out: { source: ItemDef; items: FollowUp[] }[] = [];
 	const seen = new Set<string>();
 	for (const e of [...entries].reverse()) {
 		if (seen.has(e.id)) continue;
 		seen.add(e.id);
-		const items = followUps(p, e.id);
+		const items = followUps(p, e.id, 3, focus);
 		if (items.length) out.push({ source: ITEM_BY_ID.get(e.id)!, items });
 		if (out.length >= sources) break;
 	}
