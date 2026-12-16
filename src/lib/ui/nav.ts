@@ -16,6 +16,8 @@ export const to = {
 	setup: () => resolve('/more/setup'),
 	completion: () => resolve('/more/completion'),
 	choices: () => resolve('/more/choices'),
+	/** The choices page scrolled to one choice or point of no return. */
+	choice: (id: string) => `${resolve('/more/choices')}?focus=${encodeURIComponent(id)}`,
 	backup: () => resolve('/more/backup'),
 	about: () => resolve('/more/about'),
 	saved: () => resolve('/more/saved'),

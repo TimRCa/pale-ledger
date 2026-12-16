@@ -1,8 +1,9 @@
 <script lang="ts">
+	import { spoil } from '#lib/ui/spoil.svelte.ts';
 	import { page } from '$app/state';
 	import { ITEM_BY_ID, AREA_BY_ID, CATEGORY_BY_ID, ACHIEVEMENTS, CHOICES, POINTS_OF_NO_RETURN } from '#lib/data/index.ts';
 	import { app } from '#lib/store/app.svelte.ts';
-	import { maxLevel } from '#lib/logic/progress.ts';
+	import { maxLevel, type SpoilerLevel } from '#lib/logic/progress.ts';
 	import { itemStatus, missingReqs, completionFor, DEPENDENTS, STATUS_LABEL, impliedBy } from '#lib/logic/evaluate.ts';
 	import { displayName, revealed, guideText, markerUrl, itemWiki, wikiFileUrl, achievementName } from '#lib/logic/guide.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
@@ -10,22 +11,31 @@
 	import Icon from '#lib/ui/Icon.svelte';
 	import Picture from '#lib/ui/Picture.svelte';
 	import ItemMap from '#lib/ui/ItemMap.svelte';
+	import Reveal from '#lib/ui/Reveal.svelte';
+	import SpoilerToggle from '#lib/ui/SpoilerToggle.svelte';
 	import { itemPoints } from '#lib/ui/art.ts';
 	import { to } from '#lib/ui/nav.ts';
 
 	const item = $derived(ITEM_BY_ID.get(page.params.id ?? ''));
-	let reveal = $state(false);
-	$effect(() => {
+	// Every spoiler field has its own switch. They all start closed and close again on another item.
+	let nameOpen = $state(false);
+	let guideLevel = $state<SpoilerLevel>(0);
+	let missOpen = $state(false);
+	let reqOpen = $state(false);
+	let moreOpen = $state(false);
+	$effect.pre(() => {
 		void page.params.id;
-		reveal = false;
+		nameOpen = missOpen = reqOpen = moreOpen = false;
+		guideLevel = 0;
 	});
 
 	const lvl = $derived(item ? app.level(item.id) : 0);
 	const max = $derived(item ? maxLevel(item) : 1);
 	const status = $derived(item ? itemStatus(app.profile, item) : 'locked');
-	const known = $derived(item ? reveal || revealed(item, app.settings.spoiler, lvl > 0) : false);
-	const spoilerLevel = $derived(reveal ? 2 : app.settings.spoiler);
-	const guide = $derived(item ? guideText(item, spoilerLevel) : { text: '', kind: 'none' as const });
+	const hidden = $derived(item ? !revealed(item, spoil.level, lvl > 0) : false);
+	const known = $derived(item ? nameOpen || !hidden : false);
+	const guide = $derived(item ? guideText(item, guideLevel) : { text: '', kind: 'none' as const });
+	const moreLevel = $derived<SpoilerLevel>(moreOpen ? 2 : spoil.level);
 	const area = $derived(item ? AREA_BY_ID.get(item.area) : undefined);
 	const cat = $derived(item ? CATEGORY_BY_ID.get(item.category) : undefined);
 	const missing = $derived(item ? missingReqs(item.requires, app.profile) : []);
@@ -42,7 +52,7 @@
 	$effect(() => {
 		note = item ? (app.profile.notes[item.id] ?? '') : '';
 	});
-	const name = (id: string) => displayName(ITEM_BY_ID.get(id)!, spoilerLevel, app.profile);
+	const name = (id: string) => displayName(ITEM_BY_ID.get(id)!, spoil.level, app.profile);
 	const costText = $derived.by(() => {
 		const c = item?.cost;
 		if (!c) return '';
@@ -51,13 +61,13 @@
 	const statusClass = $derived(status === 'done' ? 'done' : status === 'available' || status === 'partial' ? '' : status === 'uncertain' ? 'warn' : status === 'locked' ? '' : 'danger');
 </script>
 
-<TopBar title={item ? (known ? item.name : displayName(item, app.settings.spoiler, app.profile)) : 'Not found'} back={cat ? to.category(cat.id) : to.checklist()} />
+<TopBar title={item ? (known ? item.name : displayName(item, spoil.level, app.profile)) : 'Not found'} back={cat ? to.category(cat.id) : to.checklist()} />
 
 <main class="page stack">
 	{#if item && cat && area}
 		<section class="card hero">
 			<div class="row">
-				<span class="art"><Picture {item} size={54} /></span>
+				<span class="art"><Picture {item} size={54} show={known} /></span>
 				<div class="grow">
 					<div class="muted small">{cat.name}{item.group ? ` · ${item.group}` : ''}</div>
 					<a class="small" href={to.area(area.id)}>{area.name}{known && item.place ? ` · ${item.place}` : ''}</a>
@@ -82,8 +92,8 @@
 			<div class="row actions">
 				<button class="chip" aria-pressed={fav} onclick={() => app.toggleList('favorites', item!.id)}><Icon name={fav ? 'star-filled' : 'star'} size={16} />Favourite</button>
 				<button class="chip" aria-pressed={later} onclick={() => app.toggleList('later', item!.id)}><Icon name={later ? 'bookmark-filled' : 'bookmark'} size={16} />Later</button>
-				{#if !known}
-					<button class="chip" onclick={() => (reveal = true)}><Icon name="eye" size={16} />Reveal</button>
+				{#if hidden}
+					<Reveal bind:open={nameOpen} show="Show name" hide="Hide name" />
 				{/if}
 			</div>
 		</section>
@@ -93,7 +103,13 @@
 		{/if}
 
 		{#if item.missable && status !== 'done'}
-			<div class="card note warn"><Icon name="warning" size={18} /><span>{known ? item.missable : 'This can be missed. Reveal details to see how.'}</span></div>
+			<div class="card note warn">
+				<Icon name="warning" size={18} />
+				<div class="grow stack-s">
+					<span>{missOpen ? item.missable : 'This can be missed.'}</span>
+					<Reveal bind:open={missOpen} show="Show how" hide="Hide" />
+				</div>
+			</div>
 		{/if}
 
 		{#if known && (item.charm || item.boss || item.journal || item.essence || costText)}
@@ -103,7 +119,7 @@
 					<div class="col"><span class="k">Effect</span><span>{item.charm.effect}</span></div>
 				{/if}
 				{#if item.boss}
-					<div class="col"><span class="k">Start the fight</span><span>{spoilerLevel === 2 ? item.boss.encounter : 'Reveal or switch to Full guide to see how to start the fight.'}</span></div>
+					<div class="col"><span class="k">Start the fight</span><span>{guideLevel === 2 ? item.boss.encounter : 'Switch the guide below to Full guide to see how the fight starts.'}</span></div>
 				{/if}
 				{#if item.journal}
 					<div><span class="k">Hunter's notes</span><span>{item.journal.kills > 1 ? `${item.journal.kills} kills` : 'Complete on first kill'}{item.journal.required ? '' : ' · optional'}</span></div>
@@ -114,15 +130,14 @@
 			</section>
 		{/if}
 
-		<section class="card">
+		<section class="card stack-s">
 			<h2>{guide.kind === 'full' ? 'How to get it' : guide.kind === 'hint' ? 'Hint' : 'Where'}</h2>
+			<SpoilerToggle bind:level={guideLevel} label="Guide" />
 			<p>{guide.text}</p>
-			{#if guide.kind !== 'full'}
-				<button class="btn" onclick={() => (reveal = true)}><Icon name="eye" size={18} />Show full guide</button>
-			{/if}
+			{#if guideLevel < 2 && itemPoints(item).length}<p class="tiny faint">Full guide also shows the spot on the map.</p>{/if}
 		</section>
 
-		{#if known && itemPoints(item).length}
+		{#if guideLevel === 2 && itemPoints(item).length}
 			<section class="stack">
 				<h2>On the map</h2>
 				<ItemMap items={[item]} zoomTo showAll card={false} label={`Map showing where ${known ? item.name : 'this'} is`} />
@@ -131,16 +146,19 @@
 
 		{#if missing.length || areaMissing.length || item.reqNote}
 			<section class="card">
-				<h2>Requirements</h2>
+				<div class="row head">
+					<h2 class="grow">Requirements</h2>
+					{#if missing.length || areaMissing.length}<Reveal bind:open={reqOpen} show="Show names" hide="Hide names" />{/if}
+				</div>
 				{#if missing.length}
 					<p class="small muted">Still needed{item.approx ? ' (estimate)' : ''}:</p>
-					<Missing list={missing} />
+					<Missing list={missing} level={reqOpen ? 2 : undefined} />
 				{:else if item.requires}
 					<p class="small done-text"><Icon name="check" size={14} /> Item requirements met.</p>
 				{/if}
 				{#if areaMissing.length}
 					<p class="small muted">Usual way into {area.name}:</p>
-					<Missing list={areaMissing} />
+					<Missing list={areaMissing} level={reqOpen ? 2 : undefined} />
 				{/if}
 				{#if item.reqNote && known}<p class="small">{item.reqNote}</p>{/if}
 				<p class="tiny faint">Access is guidance from the dataset. Skips and alternative routes exist.</p>
@@ -149,13 +167,16 @@
 
 		{#if comp.length || achs.length || choice || pnrs.length}
 			<section class="card stack">
+				{#if achs.length || choice || pnrs.length}
+					<div class="row head"><span class="grow small muted">Achievements and warnings tied to this.</span><Reveal bind:open={moreOpen} show="Show details" hide="Hide details" /></div>
+				{/if}
 				{#if comp.length}
 					<div>
 						<h3>Completion</h3>
 						{#each comp as c (c.id)}
 							<p class="small">
 								<span class="badge gold">{c.percent}%</span>
-								{c.label}{c.rule.kind === 'count' ? ' – counts as part of a set' : ''}{c.rule.kind === 'any' ? ' – shared with alternatives, counts once' : ''}
+								{known ? c.label : 'Counts towards completion'}{c.rule.kind === 'count' ? ' – counts as part of a set' : ''}{c.rule.kind === 'any' ? ' – shared with alternatives, counts once' : ''}
 							</p>
 						{/each}
 					</div>
@@ -164,21 +185,22 @@
 					<div>
 						<h3>Achievements</h3>
 						{#each achs as a (a.id)}
-							<a class="small block-link" href={to.achievement(a.id)}><Icon name="trophy" size={14} /> {achievementName(a, spoilerLevel, !!app.profile.achievements[a.id])}</a>
+							<a class="small block-link" href={to.achievement(a.id)}><Icon name="trophy" size={14} /> {achievementName(a, moreLevel, !!app.profile.achievements[a.id])}</a>
 						{/each}
 					</div>
 				{/if}
 				{#if choice}
 					<div>
 						<h3>Exclusive choice</h3>
-						<p class="small">{spoilerLevel === 2 ? choice.description : choice.safeWarning}</p>
-						<a class="small" href={to.choices()}>All choices and warnings</a>
+						<p class="small">{moreLevel === 2 ? choice.description : choice.safeWarning}</p>
+						<a class="small" href={to.choice(choice.id)}>About this choice</a>
 					</div>
 				{/if}
 				{#each pnrs as p (p.id)}
 					<div>
 						<h3>Point of no return</h3>
-						<p class="small">{spoilerLevel === 2 ? p.description : p.safeWarning}</p>
+						<p class="small">{moreLevel === 2 ? p.description : p.safeWarning}</p>
+						<a class="small" href={to.choice(p.id)}>About this warning</a>
 					</div>
 				{/each}
 			</section>
@@ -242,6 +264,17 @@
 	.grow {
 		flex: 1;
 		min-width: 0;
+	}
+	.stack-s {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		align-items: flex-start;
+	}
+	.head {
+		align-items: center;
+		gap: 8px;
+		margin-bottom: 4px;
 	}
 	.mark {
 		min-height: 54px;

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import SpoilerToggle from '#lib/ui/SpoilerToggle.svelte';
+	import { spoil } from '#lib/ui/spoil.svelte.ts';
 	import { onMount } from 'svelte';
 	import { ITEM_BY_ID, ACHIEVEMENT_BY_ID, AREA_BY_ID } from '#lib/data/index.ts';
 	import type { AreaId } from '#lib/data/types.ts';
@@ -20,7 +22,7 @@
 	$effect(() => {
 		sessionStorage.setItem(KEY, q);
 	});
-	const hits = $derived(search(q, app.settings.spoiler, app.profile));
+	const hits = $derived(search(q, spoil.level, app.profile));
 	const areas = $derived(hits.filter((h) => h.kind === 'area'));
 	const achs = $derived(hits.filter((h) => h.kind === 'achievement'));
 	const items = $derived(hits.filter((h) => h.kind === 'item'));
@@ -29,6 +31,7 @@
 <TopBar title="Search" back={to.home()} />
 
 <main class="page stack">
+	<div><SpoilerToggle bind:level={spoil.level} /></div>
 	<div class="search-box">
 		<Icon name="search" size={20} />
 		<input bind:this={input} type="search" bind:value={q} placeholder="Charms, bosses, areas, achievements…" aria-label="Search" autocomplete="off" enterkeyhint="search" />
@@ -36,14 +39,14 @@
 	</div>
 
 	{#if q && hits.length === 0}
-		<div class="card empty">No matches. Try another spelling or a nickname.{app.settings.spoiler < 2 ? ' Some spoilers are hidden at your spoiler level.' : ''}</div>
+		<div class="card empty">No matches. Try another spelling or a nickname.{spoil.level < 2 ? ' Some names are hidden: switch to Full guide above to search them too.' : ''}</div>
 	{/if}
 
 	{#if areas.length}
 		<div class="list">
 			{#each areas as h (h.id)}
 				{@const a = AREA_BY_ID.get(h.id as AreaId)!}
-				<a class="link-row" href={to.area(h.id)}><Icon name="map" size={18} /><span class="grow">{revealed(a, app.settings.spoiler) ? a.name : h.name}</span><span class="small muted">Area</span></a>
+				<a class="link-row" href={to.area(h.id)}><Icon name="map" size={18} /><span class="grow">{revealed(a, spoil.level) ? a.name : h.name}</span><span class="small muted">Area</span></a>
 			{/each}
 		</div>
 	{/if}

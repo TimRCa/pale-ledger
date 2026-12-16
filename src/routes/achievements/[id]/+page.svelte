@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { spoil } from '#lib/ui/spoil.svelte.ts';
 	import { page } from '$app/state';
 	import { ACHIEVEMENT_BY_ID, ITEM_BY_ID, CHOICES } from '#lib/data/index.ts';
 	import { app } from '#lib/store/app.svelte.ts';
@@ -6,13 +7,24 @@
 	import { achievementName, displayName, revealed } from '#lib/logic/guide.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
+	import Reveal from '#lib/ui/Reveal.svelte';
+	import SpoilerToggle from '#lib/ui/SpoilerToggle.svelte';
+	import type { SpoilerLevel } from '#lib/logic/progress.ts';
 	import { to } from '#lib/ui/nav.ts';
 
 	const a = $derived(ACHIEVEMENT_BY_ID.get(page.params.id ?? ''));
-	let reveal = $state(false);
+	// Name and guide have their own switches; both close again on another achievement.
+	let nameOpen = $state(false);
+	let howLevel = $state<SpoilerLevel>(0);
+	$effect.pre(() => {
+		void page.params.id;
+		nameOpen = false;
+		howLevel = 0;
+	});
 	const unlocked = $derived(a ? !!app.profile.achievements[a.id] : false);
-	const shown = $derived(a ? reveal || revealed(a, app.settings.spoiler, unlocked) : false);
-	const level = $derived(reveal ? 2 : app.settings.spoiler);
+	const hidden = $derived(a ? !revealed(a, spoil.level, unlocked) : false);
+	const shown = $derived(a ? nameOpen || !hidden : false);
+	const level = $derived<SpoilerLevel>(nameOpen ? 2 : spoil.level);
 	const status = $derived(a ? achievementStatus(a, app.profile) : 'locked');
 	const prog = $derived(a ? achievementProgress(a, app.profile) : undefined);
 	const owners = $derived(a ? (globalAchievements(app.profiles).get(a.id) ?? []) : []);
@@ -39,16 +51,16 @@
 			<button class="btn block" class:primary={!unlocked} onclick={() => app.setAchievement(a!.id, !unlocked, a!.name)}>
 				<Icon name={unlocked ? 'undo' : 'check'} />{unlocked ? 'Remove confirmation' : 'Confirm unlocked'}
 			</button>
-			{#if !shown}<button class="btn" onclick={() => (reveal = true)}><Icon name="eye" size={18} />Reveal</button>{/if}
+			{#if hidden}<Reveal bind:open={nameOpen} show="Show name" hide="Hide name" />{/if}
 		</section>
 
 		{#if RUN[a.run]}<div class="card small"><Icon name="info" size={16} /> {RUN[a.run]}</div>{/if}
 		{#if a.missable && shown}<div class="card small warn"><Icon name="warning" size={16} /> {a.missable}</div>{/if}
 
-		<section class="card">
+		<section class="card how">
 			<h2>How</h2>
-			<p>{level === 2 ? a.how : a.hint}</p>
-			{#if level < 2}<button class="btn" onclick={() => (reveal = true)}>Show full guide</button>{/if}
+			<SpoilerToggle bind:level={howLevel} label="Guide" />
+			<p>{howLevel === 2 ? a.how : howLevel === 1 ? a.hint : 'Spoiler-free: choose Hint or Full guide to see how.'}</p>
 		</section>
 
 		{#if a.related.length && shown}
@@ -77,7 +89,7 @@
 						Use another profile for the other side.
 					</p>
 				{/if}
-				{#if choice}<a class="small" href={to.choices()}>About this choice</a>{/if}
+				{#if choice}<a class="small" href={to.choice(choice.id)}>About this choice</a>{/if}
 			</section>
 		{/if}
 
@@ -117,5 +129,11 @@
 	}
 	.badge {
 		align-self: flex-start;
+	}
+	.how {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		align-items: flex-start;
 	}
 </style>

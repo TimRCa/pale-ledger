@@ -117,3 +117,41 @@ test('works offline after the first visit', async ({ page, context }) => {
 	await expect(page.getByRole('heading', { name: 'Grubsong' })).toBeVisible();
 	await context.setOffline(false);
 });
+
+test('spoiler switches open and close per field and reset on a new page', async ({ page }) => {
+	await ready(page, '/item/charm-lifeblood-core');
+	await expect(page.getByRole('heading', { level: 1 })).not.toContainText('Lifeblood Core');
+	await page.getByRole('button', { name: 'Show name', exact: true }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toContainText('Lifeblood Core');
+	await page.getByRole('button', { name: 'Hide name', exact: true }).click();
+	await expect(page.getByRole('heading', { level: 1 })).not.toContainText('Lifeblood Core');
+
+	const guide = page.getByRole('radiogroup', { name: 'Guide' });
+	await expect(guide.getByRole('radio', { name: 'Spoiler-free' })).toHaveAttribute('aria-checked', 'true');
+	await guide.getByRole('radio', { name: 'Full guide' }).click();
+	await expect(page.getByRole('heading', { name: 'How to get it' })).toBeVisible();
+	await guide.getByRole('radio', { name: 'Spoiler-free' }).click();
+	await expect(page.getByRole('heading', { name: 'Where' })).toBeVisible();
+
+	await ready(page, '/checklist/charm');
+	const list = page.getByRole('radiogroup', { name: 'Spoilers' });
+	await list.getByRole('radio', { name: 'Full guide' }).click();
+	await expect(page.getByText('Lifeblood Core').first()).toBeVisible();
+	await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Areas' }).click();
+	await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Checklist' }).click();
+	await page.getByRole('link', { name: /Charms/ }).first().click();
+	await expect(page.getByRole('radiogroup', { name: 'Spoilers' }).getByRole('radio', { name: 'Spoiler-free' })).toHaveAttribute('aria-checked', 'true');
+	await expect(page.getByText('Lifeblood Core')).toHaveCount(0);
+});
+
+test('a warning link opens that warning on the choices page', async ({ page }) => {
+	await ready(page, '/more/choices?focus=zote-fate');
+	const card = page.locator('#c-zote-fate');
+	await expect(card).toHaveClass(/focus/);
+	await expect(card).toBeInViewport();
+	await expect(card).not.toContainText("Zote's fate");
+	await card.getByRole('button', { name: 'Show details' }).click();
+	await expect(card).toContainText("Zote's fate");
+	await card.getByRole('button', { name: 'Hide details' }).click();
+	await expect(card).not.toContainText("Zote's fate");
+});

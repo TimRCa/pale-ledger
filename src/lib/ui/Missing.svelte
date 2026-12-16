@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { spoil } from './spoil.svelte.ts';
 	import { ITEM_BY_ID, CATEGORY_BY_ID } from '#lib/data/index.ts';
 	import type { Missing } from '#lib/logic/evaluate.ts';
 	import { app } from '#lib/store/app.svelte.ts';
@@ -6,7 +7,11 @@
 	import { to } from './nav.ts';
 	import Self from './Missing.svelte';
 
-	let { list }: { list: Missing[] } = $props();
+	import type { SpoilerLevel } from '#lib/logic/progress.ts';
+
+	/** `level` overrides the page's spoiler level, e.g. when the reader chose to show names here. */
+	let { list, level }: { list: Missing[]; level?: SpoilerLevel } = $props();
+	const lv = $derived(level ?? spoil.level);
 </script>
 
 <ul class="missing">
@@ -14,12 +19,12 @@
 		<li>
 			{#if m.kind === 'item'}
 				{@const it = ITEM_BY_ID.get(m.id)}
-				{#if it}<a href={to.item(it.id)}>{displayName(it, app.settings.spoiler, app.profile)}</a>{/if}
+				{#if it}<a href={to.item(it.id)}>{displayName(it, lv, app.profile)}</a>{/if}
 			{:else if m.kind === 'count'}
 				{m.need} {CATEGORY_BY_ID.get(m.category)!.name.toLowerCase()} (you have {m.have})
 			{:else}
 				<span class="muted">One of:</span>
-				<Self list={m.options} />
+				<Self list={m.options} {level} />
 			{/if}
 		</li>
 	{/each}

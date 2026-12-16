@@ -1,4 +1,6 @@
 <script lang="ts">
+	import SpoilerToggle from '#lib/ui/SpoilerToggle.svelte';
+	import { spoil } from '#lib/ui/spoil.svelte.ts';
 	import { CATEGORY_BY_ID, AREA_BY_ID } from '#lib/data/index.ts';
 	import { app } from '#lib/store/app.svelte.ts';
 	import { completion, completionByCategory, achievementSummary, everything, globalAchievements } from '#lib/logic/evaluate.ts';
@@ -55,16 +57,18 @@
 		</div>
 	{/if}
 
+	<div><SpoilerToggle bind:level={spoil.level} /></div>
+
 	{#if warns.length}
 		<div class="section-title"><span>Before you continue</span></div>
 		<div class="list">
 			{#each warns as w (w.pnr?.id ?? w.choice?.id)}
-				<a class="link-row" href={to.choices()}>
+				<a class="link-row" href={to.choice(w.pnr?.id ?? w.choice!.id)}>
 					<span class="warn-ico"><Icon name="warning" /></span>
 					<span class="grow">
-						<span>{app.settings.spoiler === 2 ? (w.pnr?.title ?? w.choice?.title) : (w.pnr?.safeWarning ?? w.choice?.safeWarning)}</span>
+						<span>{spoil.level === 2 ? (w.pnr?.title ?? w.choice?.title) : (w.pnr?.safeWarning ?? w.choice?.safeWarning)}</span>
 						{#if w.pending.length}
-							<span class="muted small" style="display:block">Do first: {w.pending.map((i) => displayName(i, app.settings.spoiler, app.profile)).join(', ')}</span>
+							<span class="muted small" style="display:block">Do first: {w.pending.map((i) => displayName(i, spoil.level, app.profile)).join(', ')}</span>
 						{/if}
 					</span>
 					<Icon name="chevron" size={18} />

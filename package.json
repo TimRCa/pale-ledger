@@ -15,7 +15,7 @@
 		"test:e2e": "playwright test --trace off",
 		"verify:links": "node scripts/verify-links.mjs",
 		"icons": "node scripts/make-icons.mjs",
-		"art": "node scripts/fetch-art.mjs && node --import ./scripts/ts-register.mjs scripts/fetch-boss-art.mjs"
+		"art": "node scripts/fetch-art.mjs && node --import ./scripts/ts-register.mjs scripts/fetch-wiki-art.mjs"
 	},
 	"devDependencies": {
 		"@playwright/test": "1.63.0",

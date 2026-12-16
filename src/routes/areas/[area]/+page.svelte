@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { spoil } from '#lib/ui/spoil.svelte.ts';
 	import { page } from '$app/state';
 	import { AREA_BY_ID, ITEMS_BY_AREA, POINTS_OF_NO_RETURN, CHOICES, ITEM_BY_ID } from '#lib/data/index.ts';
 	import type { AreaId } from '#lib/data/types.ts';
@@ -16,7 +17,7 @@
 	const area = $derived(AREA_BY_ID.get(page.params.area as AreaId));
 	const items = $derived(area ? (ITEMS_BY_AREA.get(area.id) ?? []) : []);
 	const t = $derived(tally(app.profile, items));
-	const known = $derived(area ? revealed(area, app.settings.spoiler, t.done > 0) : false);
+	const known = $derived(area ? revealed(area, spoil.level, t.done > 0) : false);
 	const open = $derived(area ? reqMet(area.requires, app.profile) : true);
 	const ids = $derived(new Set(items.map((i) => i.id)));
 	const pnrs = $derived(
@@ -58,10 +59,10 @@
 			<div class="section-title"><span>Mind before going further</span></div>
 			<div class="list">
 				{#each pnrs as p (p.id)}
-					<a class="link-row" href={to.choices()}><Icon name="warning" size={18} /><span class="grow small">{app.settings.spoiler === 2 ? p.description : p.safeWarning}</span></a>
+					<a class="link-row" href={to.choice(p.id)}><Icon name="warning" size={18} /><span class="grow small">{spoil.level === 2 ? p.description : p.safeWarning}</span></a>
 				{/each}
 				{#each choices as c (c.id)}
-					<a class="link-row" href={to.choices()}><Icon name="fork" size={18} /><span class="grow small">{app.settings.spoiler === 2 ? c.title : c.safeWarning}</span></a>
+					<a class="link-row" href={to.choice(c.id)}><Icon name="fork" size={18} /><span class="grow small">{spoil.level === 2 ? c.title : c.safeWarning}</span></a>
 				{/each}
 			</div>
 		{/if}

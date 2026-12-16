@@ -212,18 +212,18 @@ describe('bundled artwork', () => {
 	});
 });
 
-import { ITEM_ART } from '../../src/lib/data/boss-art.ts';
+import { ITEM_ART, CATEGORY_WIKI_ART } from '../../src/lib/data/wiki-art.ts';
 import { completion, completionByCategory } from '../../src/lib/logic/evaluate.ts';
 import { createProfile } from '../../src/lib/logic/progress.ts';
-describe('boss pictures', () => {
+describe('wiki pictures', () => {
 	it('has a file for every boss picture and only for real items', () => {
 		const ids = new Set(ITEMS.map((i) => i.id));
 		expect(Object.keys(ITEM_ART).filter((id) => !ids.has(id))).toEqual([]);
-		const missing = [...new Set(Object.values(ITEM_ART))].filter((n) => !existsSync(new URL(`../../static/art/bosses/${n}.webp`, import.meta.url)));
+		const missing = [...new Set([...Object.values(ITEM_ART), ...Object.values(CATEGORY_WIKI_ART)])].filter((n) => !existsSync(new URL(`../../static/art/wiki/${n}.webp`, import.meta.url)));
 		expect(missing).toEqual([]);
 	});
-	it('covers every boss and Warrior Dream', () => {
-		expect(ITEMS.filter((i) => (i.category === 'boss' || i.category === 'warrior') && !ITEM_ART[i.id]).map((i) => i.id)).toEqual([]);
+	it('covers every boss, Warrior Dream, Hall of Gods statue and Hunter\'s Journal entry', () => {
+		expect(ITEMS.filter((i) => ['boss', 'warrior', 'hall-of-gods', 'journal'].includes(i.category) && !ITEM_ART[i.id]).map((i) => i.id)).toEqual([]);
 	});
 });
 describe('one list per item', () => {

@@ -4,7 +4,7 @@
  */
 import { asset } from '$app/paths';
 import { MARKER_POS, MARKER_ICON, MAP_SIZE } from '#lib/data/art.ts';
-import { ITEM_ART } from '#lib/data/boss-art.ts';
+import { ITEM_ART, CATEGORY_WIKI_ART } from '#lib/data/wiki-art.ts';
 import type { CategoryId, ItemDef } from '#lib/data/types.ts';
 
 export { MAP_SIZE };
@@ -38,21 +38,29 @@ const CATEGORY_PICTURE: Partial<Record<CategoryId, string>> = {
 	secret: 'lore'
 };
 
+/** Category pictures that show one particular item (Mothwing Cloak, Great Slash, Dream Nail): not used for hidden items. */
+const SPECIFIC = new Set(['ability', 'ability-great-slash', 'dreamer-dream-nail']);
+
 type Asset = Parameters<typeof asset>[0];
 const icon = (name: string) => asset(`art/icons/${name}.webp` as Asset);
+const wiki = (name: string) => asset(`art/wiki/${name}.webp` as Asset);
 
 /**
- * Picture for an item: its boss picture, else its own icon (from its first map marker that has one), else its category's,
- * else none. With `own = false` (item not revealed at the spoiler level) only the category picture.
+ * Picture for an item: its wiki picture (bosses, journal, …), else its own icon (from its first map marker that has one), else its category's,
+ * else the category's wiki picture, else none. With `own = false` (item not revealed at the spoiler level) only the category picture.
  */
 export function itemPicture(item: ItemDef, own = true): string | undefined {
 	if (own) {
-		if (ITEM_ART[item.id]) return asset(`art/bosses/${ITEM_ART[item.id]}.webp` as Asset);
+		if (ITEM_ART[item.id]) return wiki(ITEM_ART[item.id]);
 		const n = (item.markers ?? []).map((m) => MARKER_ICON[m]).find(Boolean);
 		if (n) return icon(n);
 	}
 	const c = CATEGORY_PICTURE[item.category];
-	return c ? icon(c) : undefined;
+	// A category picture that is also one item's own picture would give a hidden item away (or mislabel it): use the line icon.
+	if (c && !(own === false && SPECIFIC.has(c))) return icon(c);
+	if (c) return undefined;
+	const w = CATEGORY_WIKI_ART[item.category];
+	return w ? wiki(w) : undefined;
 }
 
 /** Map positions of an item (one per map marker that exists). */

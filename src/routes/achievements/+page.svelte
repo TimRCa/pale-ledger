@@ -1,4 +1,6 @@
 <script lang="ts">
+	import SpoilerToggle from '#lib/ui/SpoilerToggle.svelte';
+	import { spoil } from '#lib/ui/spoil.svelte.ts';
 	import { app } from '#lib/store/app.svelte.ts';
 	import { achievementSummary, achievementProgress, globalAchievements, completion, ACHIEVEMENT_STATUS_LABEL, type AchievementStatus } from '#lib/logic/evaluate.ts';
 	import { achievementName, revealed } from '#lib/logic/guide.ts';
@@ -43,6 +45,7 @@
 <TopBar title="Achievements" />
 
 <main class="page">
+	<div class="spoil-row"><SpoilerToggle bind:level={spoil.level} /></div>
 	<div class="card head">
 		<div><strong class="big">{sum.unlocked}</strong><span class="muted"> / 63 on {app.profile.name}</span></div>
 		{#if app.profiles.length > 1}<div class="small muted">{glob.size} / 63 across all {app.profiles.length} profiles</div>{/if}
@@ -63,14 +66,14 @@
 				{@const unlocked = status === 'unlocked'}
 				{@const prog = achievementProgress(a, app.profile, pct)}
 				{@const others = (glob.get(a.id) ?? []).filter((n) => n !== app.profile.name)}
-				{@const shown = revealed(a, app.settings.spoiler, unlocked)}
+				{@const shown = revealed(a, spoil.level, unlocked)}
 				<div class="ach" class:dim={status === 'missed'}>
-					<button class="check" class:on={unlocked} aria-pressed={unlocked} aria-label={`${unlocked ? 'Unconfirm' : 'Confirm'} ${achievementName(a, app.settings.spoiler, unlocked)}`} onclick={() => app.setAchievement(a.id, !unlocked, a.name)}>
+					<button class="check" class:on={unlocked} aria-pressed={unlocked} aria-label={`${unlocked ? 'Unconfirm' : 'Confirm'} ${achievementName(a, spoil.level, unlocked)}`} onclick={() => app.setAchievement(a.id, !unlocked, a.name)}>
 						{#if unlocked}<Icon name="check" />{/if}
 					</button>
 					<a class="main" href={to.achievement(a.id)}>
 						<span class="text">
-							<span class="name">{achievementName(a, app.settings.spoiler, unlocked)}</span>
+							<span class="name">{achievementName(a, spoil.level, unlocked)}</span>
 							<span class="sub">{shown ? a.condition : a.hint}</span>
 							{#if prog && !unlocked && prog.done > 0}
 								<span class="mini"><span class="bar"><span style:width="{(prog.done / prog.total) * 100}%"></span></span><span class="tiny muted">{prog.done}/{prog.total}</span></span>
@@ -91,6 +94,9 @@
 </main>
 
 <style>
+	.spoil-row {
+		margin-bottom: 10px;
+	}
 	.head {
 		display: flex;
 		flex-direction: column;

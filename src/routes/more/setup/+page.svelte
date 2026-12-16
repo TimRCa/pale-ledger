@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { spoil } from '#lib/ui/spoil.svelte.ts';
 	import { ITEMS } from '#lib/data/index.ts';
 	import type { CategoryId, ItemDef } from '#lib/data/types.ts';
 	import { app } from '#lib/store/app.svelte.ts';
@@ -7,6 +8,8 @@
 	import { revealed } from '#lib/logic/guide.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
+	import Picture from '#lib/ui/Picture.svelte';
+	import SpoilerToggle from '#lib/ui/SpoilerToggle.svelte';
 	import { to } from '#lib/ui/nav.ts';
 	import { goto } from '$app/navigation';
 
@@ -20,14 +23,12 @@
 	];
 
 	let step = $state(0);
-	let showAll = $state(false);
 	const s = $derived(STEPS[step]);
 	const groups = $derived(
 		s
 			? s.cats.map((c) => ({ c, items: ITEMS.filter((i) => i.category === c && (!s.filter || s.filter(i))) }))
 			: []
 	);
-	const level = $derived(showAll ? 2 : Math.max(app.settings.spoiler, 1));
 	const pct = $derived(completion(app.profile).percent);
 	const flip = (i: ItemDef) => app.setLevel(i.id, app.level(i.id) >= maxLevel(i) ? 0 : maxLevel(i), { silent: true });
 	function finish() {
@@ -51,9 +52,10 @@
 		<div>
 			<h2>{s.title}</h2>
 			<p class="small muted">{s.text}</p>
-			{#if level < 2}
-				<button class="chip" onclick={() => (showAll = true)}><Icon name="eye" size={14} />Show all names (spoilers)</button>
-			{/if}
+			<div class="spoil-row">
+				<SpoilerToggle bind:level={spoil.level} label="Names" />
+				{#if spoil.level < 2}<p class="tiny faint">Hidden names show as ???. Hint and Full guide show more of them.</p>{/if}
+			</div>
 		</div>
 		{#each groups as g (g.c)}
 			{#if g.items.length}
@@ -62,8 +64,8 @@
 					{#each g.items as i (i.id)}
 						{@const on = app.level(i.id) >= maxLevel(i)}
 						<button class="tile" class:on aria-pressed={on} onclick={() => flip(i)}>
-							{#if on}<Icon name="check" size={16} />{/if}
-							<span>{revealed(i, level as 0 | 1 | 2, on) ? i.name : '???'}</span>
+							<span class="pic"><Picture item={i} size={30} />{#if on}<span class="check"><Icon name="check" size={12} /></span>{/if}</span>
+							<span>{revealed(i, spoil.level, on) ? i.name : '???'}</span>
 						</button>
 					{/each}
 				</div>
@@ -122,9 +124,32 @@
 		background: color-mix(in srgb, var(--done) 22%, var(--surface));
 		border-color: var(--done);
 	}
-	.tile :global(svg) {
-		color: var(--done);
-		flex: 0 0 auto;
+	.pic {
+		position: relative;
+		flex: 0 0 32px;
+		width: 32px;
+		height: 32px;
+		display: grid;
+		place-items: center;
+		color: var(--muted);
+	}
+	.check {
+		position: absolute;
+		right: -5px;
+		bottom: -5px;
+		width: 18px;
+		height: 18px;
+		border-radius: 50%;
+		display: grid;
+		place-items: center;
+		background: var(--done);
+		color: #06140e;
+	}
+	.spoil-row {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		margin-top: 8px;
 	}
 	.nav {
 		position: sticky;

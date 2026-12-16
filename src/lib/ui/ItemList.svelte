@@ -7,6 +7,8 @@
 	import ItemRow from './ItemRow.svelte';
 	import ItemCard from './ItemCard.svelte';
 	import Icon from './Icon.svelte';
+	import SpoilerToggle from './SpoilerToggle.svelte';
+	import { spoil } from './spoil.svelte.ts';
 
 	let {
 		items,
@@ -60,6 +62,7 @@
 				<button class="chip" aria-pressed={app.settings.filter === f.id} onclick={() => app.updateSettings({ filter: f.id })}>{f.label}</button>
 			{/each}
 		</div>
+		<div class="spoil-row"><SpoilerToggle bind:level={spoil.level} /></div>
 		<div class="row tools">
 			<span class="muted small">{total.done} / {total.total} done</span>
 			<span class="grow"></span>
@@ -99,6 +102,9 @@
 {/if}
 
 <style>
+	.spoil-row {
+		margin: 2px 0 4px;
+	}
 	.controls {
 		position: sticky;
 		top: calc(var(--top-h) + var(--safe-t));

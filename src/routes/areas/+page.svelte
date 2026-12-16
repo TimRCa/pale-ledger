@@ -1,4 +1,6 @@
 <script lang="ts">
+	import SpoilerToggle from '#lib/ui/SpoilerToggle.svelte';
+	import { spoil } from '#lib/ui/spoil.svelte.ts';
 	import { AREAS, ITEMS, ITEMS_BY_AREA, CATEGORY_BY_ID } from '#lib/data/index.ts';
 	import type { AreaDef, CategoryId } from '#lib/data/types.ts';
 	import { app } from '#lib/store/app.svelte.ts';
@@ -21,12 +23,13 @@
 		}).filter((r) => r.t.total > 0)
 	);
 	const mapItems = $derived(ITEMS.filter((i) => cats.length === 0 || cats.includes(i.category)));
-	const name = (a: AreaDef, done: number) => (revealed(a, app.settings.spoiler, done > 0) ? a.name : 'Undiscovered area');
+	const name = (a: AreaDef, done: number) => (revealed(a, spoil.level, done > 0) ? a.name : 'Undiscovered area');
 </script>
 
 <TopBar title="Areas" />
 
 <main class="page stack">
+	<div><SpoilerToggle bind:level={spoil.level} /></div>
 	<div class="chips" role="group" aria-label="Show categories on the map">
 		<button class="chip" aria-pressed={cats.length === 0} onclick={() => (cats = [])}>Everything</button>
 		{#each FILTER_CATS as c (c)}

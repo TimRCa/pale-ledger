@@ -30,6 +30,7 @@ export interface Profile {
 export type SpoilerLevel = 0 | 1 | 2;
 
 export interface Settings {
+	/** No longer used: pages always open spoiler-free (lib/ui/spoil.svelte.ts). Kept so old backups load. */
 	spoiler: SpoilerLevel;
 	view: 'list' | 'grid';
 	onlyCompletion: boolean;
@@ -41,7 +42,7 @@ export interface Settings {
 export type StatusFilter = 'all' | 'missing' | 'done' | 'available' | 'unavailable';
 
 export const DEFAULT_SETTINGS: Settings = {
-	spoiler: 1,
+	spoiler: 0,
 	view: 'list',
 	onlyCompletion: false,
 	groupBy: 'category',

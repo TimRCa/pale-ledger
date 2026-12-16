@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { spoil } from './spoil.svelte.ts';
 	import type { ItemDef } from '#lib/data/types.ts';
 	import { AREA_BY_ID, CATEGORY_BY_ID } from '#lib/data/index.ts';
 	import { app } from '#lib/store/app.svelte.ts';
@@ -13,8 +14,8 @@
 
 	const lvl = $derived(app.level(item.id));
 	const max = $derived(maxLevel(item));
-	const name = $derived(displayName(item, app.settings.spoiler, app.profile));
-	const show = $derived(revealed(item, app.settings.spoiler, lvl > 0));
+	const name = $derived(displayName(item, spoil.level, app.profile));
+	const show = $derived(revealed(item, spoil.level, lvl > 0));
 	const subtitle = $derived(sub ?? [AREA_BY_ID.get(item.area)?.name, show ? item.place : undefined].filter(Boolean).join(' · '));
 	const fav = $derived(app.profile.favorites.includes(item.id));
 	const dim = $derived(status === 'excluded' || status === 'missed');

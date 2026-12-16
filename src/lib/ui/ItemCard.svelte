@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { spoil } from './spoil.svelte.ts';
 	import type { ItemDef } from '#lib/data/types.ts';
 	import { CATEGORY_BY_ID } from '#lib/data/index.ts';
 	import { app } from '#lib/store/app.svelte.ts';
@@ -12,7 +13,7 @@
 	let { item, status, points }: { item: ItemDef; status: ItemStatus; points?: number } = $props();
 	const lvl = $derived(app.level(item.id));
 	const max = $derived(maxLevel(item));
-	const name = $derived(displayName(item, app.settings.spoiler, app.profile));
+	const name = $derived(displayName(item, spoil.level, app.profile));
 </script>
 
 <div class="card-item" class:done={lvl >= max} class:dim={status === 'excluded' || status === 'missed'} class:locked={status === 'locked'}>

@@ -1,16 +1,10 @@
 <script lang="ts">
 	import { app } from '#lib/store/app.svelte.ts';
 	import { install } from '#lib/ui/install.svelte.ts';
-	import type { SpoilerLevel } from '#lib/logic/progress.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { to } from '#lib/ui/nav.ts';
 
-	const SPOILERS: { v: SpoilerLevel; label: string; text: string }[] = [
-		{ v: 0, label: 'Spoiler-free', text: 'Hides names of things you have not found and only says which area they are in.' },
-		{ v: 1, label: 'Hints', text: 'Shows names and short hints. Full guides stay behind a tap.' },
-		{ v: 2, label: 'Full guide', text: 'Shows everything: exact locations, requirements and story outcomes.' }
-	];
 	const menu = [
 		{ href: to.profiles(), icon: 'user', label: 'Profiles', sub: 'Switch or add playthroughs' },
 		{ href: to.setup(), icon: 'wand', label: 'Quick setup', sub: 'Mark what you already have' },
@@ -31,13 +25,12 @@
 	{/if}
 
 	<section class="card stack">
-		<h2>Spoiler level</h2>
-		<div class="seg3" role="radiogroup" aria-label="Spoiler level">
-			{#each SPOILERS as s (s.v)}
-				<button role="radio" aria-checked={app.settings.spoiler === s.v} onclick={() => app.updateSettings({ spoiler: s.v })}>{s.label}</button>
-			{/each}
-		</div>
-		<p class="small muted">{SPOILERS[app.settings.spoiler].text} Warnings about irreversible choices are always shown, worded without spoilers.</p>
+		<h2>Spoilers</h2>
+		<p class="small muted">
+			Every page opens spoiler-free: things you have not found are unnamed and only their area is shown. Use the
+			<strong>Spoiler-free · Hint · Full guide</strong> switch on a page, or the Show buttons on a detail page, to see more. Leaving the page hides it again.
+			Warnings about irreversible choices are always shown, worded without spoilers.
+		</p>
 	</section>
 
 	<section class="card stack">
@@ -67,26 +60,6 @@
 </main>
 
 <style>
-	.seg3 {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		background: var(--surface-2);
-		border: 1px solid var(--line);
-		border-radius: var(--radius-sm);
-		padding: 3px;
-		gap: 3px;
-	}
-	.seg3 button {
-		min-height: 44px;
-		border-radius: 8px;
-		font-size: 0.85rem;
-		color: var(--muted);
-	}
-	.seg3 button[aria-checked='true'] {
-		background: var(--accent);
-		color: #0b0f17;
-		font-weight: 650;
-	}
 	.between {
 		justify-content: space-between;
 		flex-wrap: wrap;

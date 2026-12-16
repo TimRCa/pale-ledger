@@ -1,4 +1,6 @@
 <script lang="ts">
+	import SpoilerToggle from '#lib/ui/SpoilerToggle.svelte';
+	import { spoil } from '#lib/ui/spoil.svelte.ts';
 	import { CATEGORIES, AREAS, ITEMS_BY_CATEGORY, ITEMS_BY_AREA } from '#lib/data/index.ts';
 	import { app } from '#lib/store/app.svelte.ts';
 	import { tally, COMPLETION_ITEM_IDS } from '#lib/logic/evaluate.ts';
@@ -18,6 +20,7 @@
 <TopBar title="Checklist" />
 
 <main class="page">
+	<div class="spoil-row"><SpoilerToggle bind:level={spoil.level} /></div>
 	<div class="row seg-row">
 		<div class="seg" role="tablist" aria-label="Group by">
 			<button role="tab" aria-selected={app.settings.groupBy === 'category'} onclick={() => app.updateSettings({ groupBy: 'category' })}>By category</button>
@@ -42,7 +45,7 @@
 				<a class="link-row" href={to.area(a.id)}>
 					<span class="ico" class:complete={t.done === t.total}><Icon name="map" /></span>
 					<span class="grow">
-						<span class="row between"><span>{revealed(a, app.settings.spoiler, t.done > 0) ? a.name : 'Undiscovered area'}</span><span class="muted small">{t.done}/{t.total}</span></span>
+						<span class="row between"><span>{revealed(a, spoil.level, t.done > 0) ? a.name : 'Undiscovered area'}</span><span class="muted small">{t.done}/{t.total}</span></span>
 						<span class="bar"><span style:width="{(t.done / t.total) * 100}%"></span></span>
 					</span>
 				</a>
@@ -52,6 +55,9 @@
 </main>
 
 <style>
+	.spoil-row {
+		margin-bottom: 10px;
+	}
 	.seg-row {
 		justify-content: space-between;
 		margin-bottom: 12px;
