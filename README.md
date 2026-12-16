@@ -1,0 +1,201 @@
+# Pale Ledger
+
+An unofficial, offline companion app and progress tracker for **Hollow Knight** (the original game, with Hidden Dreams, The Grimm Troupe, Lifeblood and Godmaster). It is built for playing on a console with your phone beside you: you mark what you have done, and the app shows what is missing, where it is and how to get it.
+
+- Installable PWA (Android first, works on desktop), fully offline after the first visit.
+- No account, server, ads, tracking or payments. Progress stays in IndexedDB on the device.
+- Three separate goals: **Pure Completion (112%)**, **all 63 achievements**, and **Everything**.
+- Several save profiles (Main, Steel Soul, Speedrun, Alternate achievements), JSON backup and restore.
+
+Not affiliated with or endorsed by Team Cherry. No game art, sprites, music or maps are bundled; all icons and the area map are original.
+
+---
+
+## Contents
+
+1. [Development](#development)
+2. [Build and hosting](#build-and-hosting)
+3. [Installing on Android](#installing-on-android)
+4. [Backup and moving to a new phone](#backup-and-moving-to-a-new-phone)
+5. [Tests](#tests)
+6. [How it is built](#how-it-is-built)
+7. [Data, rules and scope](#data-rules-and-scope)
+8. [Sources and licences](#sources-and-licences)
+9. [Updating the dataset](#updating-the-dataset)
+
+---
+
+## Development
+
+Requirements: Node.js 22 or newer.
+
+```sh
+npm install
+npm run dev          # http://localhost:5173
+npm run check        # svelte-check + TypeScript
+npm test             # unit tests (Vitest)
+```
+
+The service worker is only active in the production build. To try offline mode, use `npm run build && npm run preview` (http://localhost:4173).
+
+> SvelteKit 3 removed the `$lib` alias. This project uses Node subpath imports instead: `#lib/...` is declared in `package.json` → `imports`, and imports name the file with its extension, e.g. `import { app } from '#lib/store/app.svelte.ts'`.
+
+## Build and hosting
+
+```sh
+npm run build        # static site in build/
+```
+
+`build/` is a plain static single-page app (SvelteKit `adapter-static` with an `index.html` fallback) and can be served by any static host. Requirements:
+
+- **HTTPS** (needed for installation and the service worker; `localhost` is exempt).
+- **SPA fallback**: unknown paths must serve `index.html`. Most hosts do this when configured as an SPA. Without it, deep links such as `/item/charm-grubsong` only work after the app is installed or has been opened once (the service worker then serves the shell).
+
+### Hosting in a sub-folder (e.g. GitHub Pages)
+
+Set `BASE_PATH` at build time to the folder the site lives in:
+
+```sh
+BASE_PATH=/pale-ledger npm run build
+```
+
+For GitHub Pages this repository includes `.github/workflows/pages.yml`. On every push to `main` it installs, runs the unit tests, builds with `BASE_PATH=/<repository name>`, copies `index.html` to `404.html` (so deep links fall back to the app) and publishes. One-time setup: repository **Settings → Pages → Source: GitHub Actions**. The site is then at `https://<owner>.github.io/<repository name>/`.
+
+Netlify, Cloudflare Pages and Vercel work at the root with no `BASE_PATH`; configure them as an SPA (Netlify: `_redirects` with `/* /index.html 200`).
+
+### Updates
+
+Each build gets a new version. The service worker precaches the new files, takes over, and the app says "App updated. Your progress is untouched." Progress lives in IndexedDB, which the service worker never touches, and stored profiles are migrated on load (unknown ids are kept, renamed ids are mapped through `ID_ALIASES`), so updates never lose progress.
+
+## Installing on Android
+
+1. Open the site in **Chrome**.
+2. Use **Install app** on the More screen when offered, or Chrome's menu **⋮ → Install app** (on some versions **Add to Home screen**).
+3. Start it from the home screen. It opens full screen like a normal app and works without a connection.
+
+Desktop Chrome and Edge show an install icon in the address bar. On iPhone, use Safari → Share → Add to Home Screen.
+
+The app asks the browser for persistent storage so Android does not clear your progress when space runs low. The More → Backup screen shows whether that was granted; make regular backups anyway.
+
+## Backup and moving to a new phone
+
+More → **Backup**:
+
+- **Download backup (.json)** saves every profile, note, favourite and setting to a file. On phones that support it, **Share backup…** sends the file to Drive, mail, etc.
+- **Choose backup file** reads a backup and shows what it contains, then:
+  - **Merge** adds the backup's profiles and keeps the newer copy of any profile on both sides.
+  - **Replace all** swaps every profile on this device for the backup.
+
+Backups are plain JSON (`"format": "pale-ledger-backup"`, with a schema number). Older backups are migrated on import; a backup from a newer app version is refused instead of being half-read.
+
+## Tests
+
+```sh
+npm test                 # unit tests: data integrity, rules, logic, storage
+npm run test:e2e         # end-to-end in Chromium (builds and serves the app)
+npm run verify:links     # checks map deep links against the live site
+```
+
+**Unit tests** (`tests/unit`):
+
+- Data: unique ids, no broken references, every requirement, choice, completion rule and achievement points at a real element.
+- Rules: the completion table adds up to exactly 112; there are exactly 63 achievements; 46 grubs, 16 mask shards, 9 vessel fragments, 6 Pale Ore, 40 charm slots, 3 Dreamers, 7 Warrior Dreams.
+- No double counting: charm variants share one slot; masks and vessels only count in full; only Pantheons 1–4 count; the Grimm outcome counts once.
+- Multi-profile achievement totals; Steel Soul and speedrun achievements are kept to their own runs.
+- Backup round-trip without data loss; persistence across reload; a profile stored by an older version (old schema, unknown ids) loads without losing anything (IndexedDB via `fake-indexeddb`).
+- Every map marker id exists in the snapshot of the interactive map (`tests/fixtures/imap-marker-ids.json`).
+
+**End-to-end tests** (`tests/e2e`) run against the production build on three devices: Pixel 7 (Android), a 360 px wide small phone, and desktop. They cover every screen rendering without errors or sideways scrolling, the bottom navigation, one-tap toggle with undo, persistence across reload, live search, backup export and import into an empty browser, and **offline mode** (service worker installed, network cut, reload and navigate, open a page never visited online).
+
+The Playwright version is pinned to the one installed in the development container. Elsewhere run `npx playwright install chromium` once.
+
+**Link check.** `npm run verify:links` downloads the interactive map's public marker list and compares it with the snapshot, and requests every area page. `-- --update` refreshes the snapshot; then run `npm test` to see if any dataset marker disappeared. `-- --wiki` also requests every wiki page, but hollowknight.wiki blocks automated requests (HTTP 403), so those results are informational only: **wiki links are built from page titles and have not been machine-verified.** Behind an HTTP proxy, run with `NODE_USE_ENV_PROXY=1`.
+
+## How it is built
+
+SvelteKit 3 + Svelte 5 + TypeScript, static output. Three strictly separate layers:
+
+```
+src/lib/data/      Game data: what exists. Versioned, stable ids, no logic.
+  types.ts           Shapes of every record
+  items/*.ts         731 elements (abilities, charms, bosses, journal, Godhome, …)
+  areas.ts           20 areas with map slugs and access requirements
+  categories.ts      32 categories
+  completion.ts      The 112% table
+  achievements.ts    63 achievements with machine-readable rules
+  choices.ts         Exclusive choices and points of no return
+  sources.ts         Source and licence for the data
+  meta.ts            DATA_VERSION, SCHEMA_VERSION, ID_ALIASES
+src/lib/logic/     Pure functions over (data, profile)
+  progress.ts        Profile and settings shapes
+  evaluate.ts        Status, requirements, completion %, achievements, Everything
+  guide.ts           Spoiler handling, search, warnings, suggestions, links
+src/lib/store/     User progress
+  db.ts              IndexedDB (idb), with an in-memory fallback
+  app.svelte.ts      Reactive app state, write queue, undo
+  backup.ts          Export / import / merge
+  migrate.ts         Schema and id migrations
+src/lib/ui/        Components (icons, rows, cards, map, nav)
+src/routes/        Screens
+src/service-worker Offline cache
+static/            Manifest and icons
+scripts/           Icon generator, link checker
+tests/             Unit, e2e, fixtures
+```
+
+Each element is defined once. Everything else refers to it by id: completion rules, achievement rules, choices, requirements and implications (`implies`: e.g. marking Kingsoul also marks both White Fragments).
+
+**Progression model.** `requires` is an and/or tree of ids. An element is *reachable now* when its requirements and its area's access requirements are met. Area routes and requirements marked `approx` are treated as guidance ("maybe reachable"), because skips and alternative routes exist. Choices (Grimm Troupe ending, Zote, the Nailsmith) exclude the other side once one is taken. Points of no return list what to finish first; Home warns about them without spoilers before they become reachable.
+
+**Spoilers.** Three levels (Spoiler-free, Hints, Full guide). Each element has a spoiler rank; hidden ones are shown as "Undiscovered charm" etc., and search only finds them when you type the start of their real name (at least 4 letters). Warnings about irreversible steps are always shown, worded without spoilers.
+
+## Data, rules and scope
+
+### Pure Completion (112%)
+
+The completion table (`completion.ts`) follows the game's own counter, 112% in total. Highlights:
+
+- 40 charm slots: charms 1–36 plus Grimmchild / Carefree Melody and the Grimm Troupe charms. Variants (Unbreakable charms, Kingsoul vs Void Heart, Grimmchild levels) never count twice.
+- Masks count per full mask (4 shards), vessels per full vessel (3 fragments). Grubs, Pale Ore and charm notches give nothing.
+- Pantheons 1–4 count; the Pantheon of Hallownest does not.
+- The Grimm Troupe outcome (Nightmare King or Banishment) counts once.
+- **Reaching 112% is not the Pure Completion achievement.** The achievement also requires finishing the game with 112%; the app shows both separately.
+
+### Achievements (63)
+
+All 63, with conditions, groups, missable and mutually exclusive ones marked, and the run type they need (normal save, Steel Soul, speedrun). The app suggests when one looks earned, but **you always confirm achievements yourself**, since the app cannot read your save. Totals across profiles count an achievement once.
+
+### Everything
+
+Everything the app tracks that is real, permanent progress, including what counts toward neither 112% nor achievements: grubs, Whispering Roots and essence, relics and Rancid Eggs, Geo chests, benches, trams, lifts and Stag Stations, maps and pins, keys, all Hunter's Journal entries (encountered and notes complete), Hall of Gods statues at Attuned, Ascended and Radiant, Pantheon bindings, White Palace and Path of Pain, secret rooms, one-time world events, optional NPC quests, the Delicate Flower deliveries and every ending.
+
+Not included: cut content, mods, repeatable actions (Geo rocks, farming, rematches), random events, the Steel Soul and speedrun goals (those are achievements) and Pantheon no-hit runs (listed for reference only). For an exclusive choice, both sides are listed until you choose; then only the side you took counts, so 100% is reachable on one save.
+
+### Accuracy
+
+Locations, requirements and conditions were cross-checked across the sources below. Where a requirement is not certain (alternative routes, skips, numbers that vary), it is flagged `approx` and shown as guidance with a note, rather than guessed. No coordinates are invented: exact positions are deep links to the interactive map, whose marker ids are verified by the link check.
+
+## Sources and licences
+
+Also listed in the app under More → About.
+
+| Source | Used for | Licence / reuse |
+| --- | --- | --- |
+| Hollow Knight (Team Cherry) | Names of places, items, characters, achievements | © Team Cherry. Names only, for identification. No assets. |
+| [hollowknight.wiki](https://hollowknight.wiki/) | Wiki links; reference for rules | Text CC BY-SA. Linked only; no text or images copied. |
+| [Steam achievement list](https://steamcommunity.com/stats/367520/achievements) | Achievement names and conditions | © Team Cherry / Valve. Short conditions quoted for identification. |
+| [Hollow Knight Interactive Map](https://hollowknightinteractivemap.com/) | Deep links to markers and area pages | No reuse licence stated. Links only. |
+| [ReznoRMichael completion check](https://github.com/ReznoRMichael/hollow-knight-completion-check) | Cross-checking completion, journal, Hall of Gods | GPL-3.0. Facts only, no code or text. |
+| [hk-steel-heart-tracker](https://github.com/E-Otgonbayar/hk-steel-heart-tracker) | Journal kill counts, requirement hints | MIT. Cross-checked; texts rewritten. |
+| [Achievement order randomizer](https://github.com/AlexKnauth/hollow_knight_achievement_order_randomizer) | Which achievements exclude each other | MIT. Facts only. |
+| hallownestcalculator.com, gamecompletion.net, guideforhollowknight.com, hollowsilk.gg, pindrop.gg | Inspiration and spot checks of scope | Nothing reused; their interfaces were not copied. |
+| Team Cherry FAQ on fan content | Basis for not bundling game art | — |
+
+All guide texts in the app are written from scratch and kept short. Images are not bundled; detail pages link to the wiki instead.
+
+## Updating the dataset
+
+1. Edit the relevant file in `src/lib/data/`. Keep ids stable: they are stored in users' progress and backups.
+2. If an id has to change, add `old → new` to `ID_ALIASES` in `meta.ts`; profiles and backups are migrated on load.
+3. Bump `DATA_VERSION` in `meta.ts`. Bump `SCHEMA_VERSION` only when the stored profile format changes, and add a step to `store/migrate.ts`.
+4. Run `npm test` (integrity and rule checks) and `npm run verify:links`.

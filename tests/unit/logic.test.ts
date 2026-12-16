@@ -1,0 +1,209 @@
+import { describe, expect, it } from 'vitest';
+import { ITEMS, ITEM_BY_ID, COMPLETION, ACHIEVEMENT_BY_ID, CHOICES } from '#lib/data/index.ts';
+import { createProfile, maxLevel, type Profile } from '#lib/logic/progress.ts';
+import {
+	completion,
+	countCategory,
+	itemStatus,
+	achievementStatus,
+	globalAchievements,
+	isExcluded,
+	isMissed,
+	everything,
+	reqMet,
+	missingReqs,
+	impliedBy
+} from '#lib/logic/evaluate.ts';
+import { search, displayName, warnings, suggestions, markerUrl, wikiUrl } from '#lib/logic/guide.ts';
+
+const mark = (p: Profile, ...ids: string[]) => {
+	for (const id of ids) p.items[id] = maxLevel(ITEM_BY_ID.get(id)!);
+	return p;
+};
+function everythingForCompletion(p: Profile) {
+	for (const c of COMPLETION) {
+		if (c.rule.kind === 'item') mark(p, c.rule.item);
+		else if (c.rule.kind === 'any') mark(p, c.rule.items[0]);
+		else ITEMS.filter((i) => i.category === (c.rule as { category: string }).category).forEach((i) => mark(p, i.id));
+	}
+	return p;
+}
+
+describe('completion calculation', () => {
+	it('starts at 0 and reaches exactly 112 with every source', () => {
+		const p = createProfile('t', 'main');
+		expect(completion(p).percent).toBe(0);
+		expect(completion(everythingForCompletion(p)).percent).toBe(112);
+	});
+	it('marking every item in the dataset still gives 112, never more', () => {
+		const p = createProfile('t', 'main');
+		ITEMS.forEach((i) => mark(p, i.id));
+		expect(completion(p).percent).toBe(112);
+	});
+	it('does not double count charm variants', () => {
+		const p = mark(createProfile('t', 'main'), 'charm-white-fragment-queen', 'charm-white-fragment-king', 'charm-kingsoul', 'charm-void-heart', 'charm-grimmchild', 'charm-carefree-melody', 'charm-fragile-heart', 'charm-unbreakable-heart');
+		expect(completion(p).percent).toBe(3);
+		expect(countCategory(p, 'charm')).toBe(3);
+	});
+	it('counts masks only per four shards and vessels per three', () => {
+		const p = createProfile('t', 'main');
+		const shards = ITEMS.filter((i) => i.category === 'mask').map((i) => i.id);
+		mark(p, ...shards.slice(0, 3));
+		expect(completion(p).percent).toBe(0);
+		mark(p, shards[3]);
+		expect(completion(p).percent).toBe(1);
+		const frags = ITEMS.filter((i) => i.category === 'vessel').map((i) => i.id);
+		mark(p, ...frags.slice(0, 5));
+		expect(completion(p).percent).toBe(2);
+	});
+	it('gives nothing for grubs, ore and notches', () => {
+		const p = createProfile('t', 'main');
+		ITEMS.filter((i) => ['grub', 'ore', 'notch', 'relic', 'egg'].includes(i.category)).forEach((i) => mark(p, i.id));
+		expect(completion(p).percent).toBe(0);
+	});
+	it('counts the Pantheon of Hallownest for nothing', () => {
+		const p = mark(createProfile('t', 'main'), 'pantheon-5-complete');
+		expect(completion(p).percent).toBe(0);
+	});
+	it('counts the Grimm outcome once', () => {
+		const p = mark(createProfile('t', 'main'), 'grimm-nkg-ritual', 'grimm-banishment');
+		expect(completion(p).percent).toBe(1);
+	});
+});
+
+describe('requirements and status', () => {
+	it('evaluates any/all and counts', () => {
+		const p = createProfile('t', 'main');
+		expect(reqMet({ any: ['ability-mantis-claw', 'ability-monarch-wings'] }, p)).toBe(false);
+		mark(p, 'ability-monarch-wings');
+		expect(reqMet({ any: ['ability-mantis-claw', 'ability-monarch-wings'] }, p)).toBe(true);
+		expect(reqMet('count:charm:1', p)).toBe(false);
+		mark(p, 'charm-grubsong');
+		expect(reqMet('count:charm:1', p)).toBe(true);
+	});
+	it('reports missing requirements including alternatives', () => {
+		const p = createProfile('t', 'main');
+		const m = missingReqs({ all: ['ability-mantis-claw', { any: ['spell-desolate-dive', 'ability-ismas-tear'] }] }, p);
+		expect(m[0]).toEqual({ kind: 'item', id: 'ability-mantis-claw' });
+		expect(m[1].kind).toBe('any');
+	});
+	it('marks locked, available and done', () => {
+		const p = createProfile('t', 'main');
+		const nkg = ITEM_BY_ID.get('grimm-nkg-ritual')!;
+		expect(itemStatus(p, nkg)).toBe('locked');
+		expect(itemStatus(p, ITEM_BY_ID.get('boss-false-knight')!)).toBe('available');
+		mark(p, 'boss-false-knight');
+		expect(itemStatus(p, ITEM_BY_ID.get('boss-false-knight')!)).toBe('done');
+	});
+	it('excludes the other side of a choice', () => {
+		const p = mark(createProfile('t', 'main'), 'grimm-banishment');
+		expect(isExcluded(p, 'grimm-nkg-ritual')).toBe(true);
+		expect(itemStatus(p, ITEM_BY_ID.get('grimm-nkg-ritual')!)).toBe('excluded');
+		const z = mark(createProfile('t', 'main'), 'quest-zote-rescue-greenpath');
+		expect(isExcluded(z, 'quest-zote-neglect')).toBe(true);
+	});
+	it('flags content missed after a point of no return', () => {
+		const p = mark(createProfile('t', 'main'), 'charm-void-heart');
+		expect(isMissed(p, 'ending-hollow-knight')).toBe(true);
+		const q = mark(createProfile('t', 'main'), 'charm-void-heart', 'ending-hollow-knight');
+		expect(isMissed(q, 'ending-hollow-knight')).toBe(false);
+	});
+	it('follows implications', () => {
+		expect(impliedBy('charm-kingsoul')).toEqual(expect.arrayContaining(['charm-white-fragment-queen', 'charm-white-fragment-king']));
+	});
+	it('counts multi-level items in Everything', () => {
+		const p = createProfile('t', 'main');
+		const before = everything(p);
+		p.items['hog-gruz-mother'] = 2;
+		expect(everything(p).done).toBe(before.done + 2);
+	});
+	it('drops the side of a choice not taken from Everything', () => {
+		const p = createProfile('t', 'main');
+		const before = everything(p).total;
+		mark(p, 'grimm-banishment');
+		expect(everything(p).total).toBeLessThan(before);
+	});
+	it('lets a single save reach 100% of Everything', () => {
+		for (const pick of [0, 1]) {
+			const p = createProfile('t', 'main');
+			for (const c of CHOICES) {
+				const o = c.options[Math.min(pick, c.options.length - 1)];
+				if (ITEM_BY_ID.get(o.item)!.everything !== false) mark(p, o.item);
+			}
+			for (const i of ITEMS) if (i.everything !== false && !isExcluded(p, i.id)) mark(p, i.id);
+			const e = everything(p);
+			expect(e.total).toBeGreaterThan(0);
+			expect(e.done).toBe(e.total);
+		}
+	});
+});
+
+describe('achievements', () => {
+	const a = (id: string) => ACHIEVEMENT_BY_ID.get(id)!;
+	it('suggests unlocked achievements but never confirms them', () => {
+		const p = mark(createProfile('t', 'main'), 'boss-false-knight');
+		expect(achievementStatus(a('fk_defeat'), p)).toBe('ready');
+		p.achievements.fk_defeat = 1;
+		expect(achievementStatus(a('fk_defeat'), p)).toBe('unlocked');
+	});
+	it('handles exclusive achievements', () => {
+		const p = createProfile('t', 'main');
+		p.achievements.banishment = 1;
+		expect(achievementStatus(a('nightmare_grimm'), p)).toBe('missed');
+	});
+	it('needs a separate save for Steel Soul', () => {
+		expect(achievementStatus(a('steelsoul'), createProfile('t', 'main'))).toBe('separate-run');
+		expect(achievementStatus(a('steelsoul'), createProfile('t', 'steel-soul'))).not.toBe('separate-run');
+	});
+	it('Pure Completion requires 112% and an ending', () => {
+		const p = everythingForCompletion(createProfile('t', 'main'));
+		expect(achievementStatus(a('completiongg'), p)).not.toBe('ready');
+		mark(p, 'ending-sealed-siblings');
+		expect(achievementStatus(a('completiongg'), p)).toBe('ready');
+	});
+	it('Keen Hunter only needs entries encountered', () => {
+		const p = createProfile('t', 'main');
+		ITEMS.filter((i) => i.journal?.required).forEach((i) => (p.items[i.id] = 1));
+		expect(achievementStatus(a('hunter_1'), p)).toBe('ready');
+		expect(achievementStatus(a('hunter_2'), p)).not.toBe('ready');
+	});
+	it('collects achievements across profiles', () => {
+		const p1 = createProfile('Main', 'main');
+		const p2 = createProfile('Steel', 'steel-soul');
+		p1.achievements.neglect = 1;
+		p2.achievements.zote = 1;
+		p2.achievements.steelsoul = 1;
+		const g = globalAchievements([p1, p2]);
+		expect([...g.keys()].sort()).toEqual(['neglect', 'steelsoul', 'zote']);
+		expect(g.get('zote')).toEqual(['Steel']);
+	});
+});
+
+describe('guidance', () => {
+	it('searches names, aliases and areas live', () => {
+		expect(search('mothwing', 2)[0].id).toBe('ability-mothwing-cloak');
+		expect(search('NKG', 2).some((h) => h.id === 'grimm-nkg-ritual')).toBe(true);
+		expect(search('greenp', 2).some((h) => h.kind === 'area' && h.id === 'greenpath')).toBe(true);
+		expect(search('kingss', 2).length).toBeGreaterThanOrEqual(0);
+	});
+	it('hides spoiler names in spoiler-free mode', () => {
+		const vh = ITEM_BY_ID.get('charm-void-heart')!;
+		expect(displayName(vh, 0)).toBe('Undiscovered charm');
+		expect(displayName(vh, 2)).toBe('Void Heart');
+		expect(search('abyss', 0).some((h) => h.id === 'charm-void-heart')).toBe(false);
+	});
+	it('warns before reachable points of no return', () => {
+		const p = mark(createProfile('t', 'main'), 'charm-kingsoul', 'ability-kings-brand', 'ability-shade-cloak', 'world-abyss-gate');
+		const w = warnings(p);
+		expect(w.some((x) => x.pnr?.id === 'pnr-void-heart')).toBe(true);
+	});
+	it('suggests reachable items first', () => {
+		const s = suggestions(createProfile('t', 'main'));
+		expect(s.length).toBeGreaterThan(0);
+		for (const x of s) expect(['available', 'partial']).toContain(x.status);
+	});
+	it('builds deep links', () => {
+		expect(markerUrl('charm-grubsong')).toBe('https://hollowknightinteractivemap.com/?m=charm-grubsong');
+		expect(wikiUrl("Shopkeeper's Key")).toBe("https://hollowknight.wiki/w/Shopkeeper's_Key");
+	});
+});

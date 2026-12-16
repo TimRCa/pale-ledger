@@ -1,0 +1,89 @@
+<script lang="ts">
+	import { CATEGORIES, AREAS, ITEMS_BY_CATEGORY, ITEMS_BY_AREA } from '#lib/data/index.ts';
+	import { app } from '#lib/store/app.svelte.ts';
+	import { tally, COMPLETION_ITEM_IDS } from '#lib/logic/evaluate.ts';
+	import { revealed } from '#lib/logic/guide.ts';
+	import TopBar from '#lib/ui/TopBar.svelte';
+	import Icon from '#lib/ui/Icon.svelte';
+	import { to } from '#lib/ui/nav.ts';
+	import type { ItemDef } from '#lib/data/types.ts';
+
+	const scope = (list: ItemDef[] = []) => (app.settings.onlyCompletion ? list.filter((i) => COMPLETION_ITEM_IDS.has(i.id)) : list);
+	const cats = $derived(CATEGORIES.map((c) => ({ c, t: tally(app.profile, scope(ITEMS_BY_CATEGORY.get(c.id))) })).filter((x) => x.t.total > 0));
+	const areas = $derived(
+		AREAS.map((a) => ({ a, t: tally(app.profile, scope(ITEMS_BY_AREA.get(a.id))) })).filter((x) => x.t.total > 0)
+	);
+</script>
+
+<TopBar title="Checklist" />
+
+<main class="page">
+	<div class="row seg-row">
+		<div class="seg" role="tablist" aria-label="Group by">
+			<button role="tab" aria-selected={app.settings.groupBy === 'category'} onclick={() => app.updateSettings({ groupBy: 'category' })}>By category</button>
+			<button role="tab" aria-selected={app.settings.groupBy === 'area'} onclick={() => app.updateSettings({ groupBy: 'area' })}>By area</button>
+		</div>
+		<button class="chip" aria-pressed={app.settings.onlyCompletion} onclick={() => app.updateSettings({ onlyCompletion: !app.settings.onlyCompletion })}>112% only</button>
+	</div>
+
+	<div class="list">
+		{#if app.settings.groupBy === 'category'}
+			{#each cats as { c, t } (c.id)}
+				<a class="link-row" href={to.category(c.id)}>
+					<span class="ico" class:complete={t.done === t.total}><Icon name={c.icon} /></span>
+					<span class="grow">
+						<span class="row between"><span>{c.name}</span><span class="muted small">{t.done}/{t.total}</span></span>
+						<span class="bar"><span style:width="{(t.done / t.total) * 100}%"></span></span>
+					</span>
+				</a>
+			{/each}
+		{:else}
+			{#each areas as { a, t } (a.id)}
+				<a class="link-row" href={to.area(a.id)}>
+					<span class="ico" class:complete={t.done === t.total}><Icon name="map" /></span>
+					<span class="grow">
+						<span class="row between"><span>{revealed(a, app.settings.spoiler, t.done > 0) ? a.name : 'Undiscovered area'}</span><span class="muted small">{t.done}/{t.total}</span></span>
+						<span class="bar"><span style:width="{(t.done / t.total) * 100}%"></span></span>
+					</span>
+				</a>
+			{/each}
+		{/if}
+	</div>
+</main>
+
+<style>
+	.seg-row {
+		justify-content: space-between;
+		margin-bottom: 12px;
+	}
+	.seg {
+		display: inline-flex;
+		background: var(--surface-2);
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		padding: 3px;
+	}
+	.seg button {
+		min-height: 38px;
+		padding: 0 14px;
+		border-radius: 999px;
+		font-size: 0.85rem;
+		color: var(--muted);
+	}
+	.seg button[aria-selected='true'] {
+		background: var(--accent);
+		color: #0b0f17;
+		font-weight: 650;
+	}
+	.ico {
+		color: var(--muted);
+		display: grid;
+	}
+	.ico.complete {
+		color: var(--done);
+	}
+	.between {
+		justify-content: space-between;
+		margin-bottom: 6px;
+	}
+</style>

@@ -1,0 +1,319 @@
+<script lang="ts">
+	import { page } from '$app/state';
+	import { ITEM_BY_ID, AREA_BY_ID, CATEGORY_BY_ID, ACHIEVEMENTS, CHOICES, POINTS_OF_NO_RETURN } from '#lib/data/index.ts';
+	import { app } from '#lib/store/app.svelte.ts';
+	import { maxLevel } from '#lib/logic/progress.ts';
+	import { itemStatus, missingReqs, completionFor, DEPENDENTS, STATUS_LABEL, impliedBy } from '#lib/logic/evaluate.ts';
+	import { displayName, revealed, guideText, markerUrl, itemWiki, wikiFileUrl, achievementName } from '#lib/logic/guide.ts';
+	import TopBar from '#lib/ui/TopBar.svelte';
+	import Missing from '#lib/ui/Missing.svelte';
+	import Icon from '#lib/ui/Icon.svelte';
+	import { to } from '#lib/ui/nav.ts';
+
+	const item = $derived(ITEM_BY_ID.get(page.params.id ?? ''));
+	let reveal = $state(false);
+	$effect(() => {
+		void page.params.id;
+		reveal = false;
+	});
+
+	const lvl = $derived(item ? app.level(item.id) : 0);
+	const max = $derived(item ? maxLevel(item) : 1);
+	const status = $derived(item ? itemStatus(app.profile, item) : 'locked');
+	const known = $derived(item ? reveal || revealed(item, app.settings.spoiler, lvl > 0) : false);
+	const spoilerLevel = $derived(reveal ? 2 : app.settings.spoiler);
+	const guide = $derived(item ? guideText(item, spoilerLevel) : { text: '', kind: 'none' as const });
+	const area = $derived(item ? AREA_BY_ID.get(item.area) : undefined);
+	const cat = $derived(item ? CATEGORY_BY_ID.get(item.category) : undefined);
+	const missing = $derived(item ? missingReqs(item.requires, app.profile) : []);
+	const areaMissing = $derived(area ? missingReqs(area.requires, app.profile) : []);
+	const comp = $derived(item ? completionFor(item.id) : []);
+	const achs = $derived(item ? ACHIEVEMENTS.filter((a) => a.related.includes(item.id) || (a.rule.kind === 'count' && a.rule.category === item.category)) : []);
+	const choice = $derived(item?.choice ? CHOICES.find((c) => c.id === item!.choice) : undefined);
+	const pnrs = $derived(item ? POINTS_OF_NO_RETURN.filter((p) => p.triggers.includes(item!.id) || p.doFirst.includes(item!.id)) : []);
+	const opens = $derived(item ? (DEPENDENTS.get(item.id) ?? []).map((id) => ITEM_BY_ID.get(id)!).slice(0, 12) : []);
+	const implied = $derived(item ? impliedBy(item.id).map((id) => ITEM_BY_ID.get(id)!) : []);
+	const fav = $derived(item ? app.profile.favorites.includes(item.id) : false);
+	const later = $derived(item ? app.profile.later.includes(item.id) : false);
+	let note = $state('');
+	$effect(() => {
+		note = item ? (app.profile.notes[item.id] ?? '') : '';
+	});
+	const name = (id: string) => displayName(ITEM_BY_ID.get(id)!, spoilerLevel, app.profile);
+	const costText = $derived.by(() => {
+		const c = item?.cost;
+		if (!c) return '';
+		return [c.geo && `${c.geo} Geo`, c.paleOre && `${c.paleOre} Pale Ore`, c.essence && `${c.essence} Essence`, c.grubs && `${c.grubs} Grubs`, c.note].filter(Boolean).join(' + ');
+	});
+	const statusClass = $derived(status === 'done' ? 'done' : status === 'available' || status === 'partial' ? '' : status === 'uncertain' ? 'warn' : status === 'locked' ? '' : 'danger');
+</script>
+
+<TopBar title={item ? (known ? item.name : displayName(item, app.settings.spoiler, app.profile)) : 'Not found'} back={cat ? to.category(cat.id) : to.checklist()} />
+
+<main class="page stack">
+	{#if item && cat && area}
+		<section class="card hero">
+			<div class="row">
+				<span class="art"><Icon name={cat.icon} size={30} /></span>
+				<div class="grow">
+					<div class="muted small">{cat.name}{item.group ? ` · ${item.group}` : ''}</div>
+					<a class="small" href={to.area(area.id)}>{area.name}{known && item.place ? ` · ${item.place}` : ''}</a>
+				</div>
+				<span class="badge {statusClass}">{STATUS_LABEL[status]}</span>
+			</div>
+
+			{#if max === 1}
+				<button class="btn block mark" class:primary={lvl === 0} onclick={() => app.toggle(item!.id)}>
+					<Icon name={lvl ? 'undo' : 'check'} />{lvl ? 'Mark as not done' : 'Mark as done'}
+				</button>
+			{:else}
+				<div class="levels" role="group" aria-label="Level">
+					{#each item.levels ?? [] as l, i (l)}
+						<button class="lv" class:on={lvl > i} aria-pressed={lvl > i} onclick={() => app.setLevel(item!.id, lvl === i + 1 ? i : i + 1)}>
+							<Icon name={lvl > i ? 'check' : 'minus'} size={16} />{l}
+						</button>
+					{/each}
+				</div>
+			{/if}
+
+			<div class="row actions">
+				<button class="chip" aria-pressed={fav} onclick={() => app.toggleList('favorites', item!.id)}><Icon name={fav ? 'star-filled' : 'star'} size={16} />Favourite</button>
+				<button class="chip" aria-pressed={later} onclick={() => app.toggleList('later', item!.id)}><Icon name={later ? 'bookmark-filled' : 'bookmark'} size={16} />Later</button>
+				{#if !known}
+					<button class="chip" onclick={() => (reveal = true)}><Icon name="eye" size={16} />Reveal</button>
+				{/if}
+			</div>
+		</section>
+
+		{#if known}
+			<p>{item.summary}</p>
+		{/if}
+
+		{#if item.missable && status !== 'done'}
+			<div class="card note warn"><Icon name="warning" size={18} /><span>{known ? item.missable : 'This can be missed. Reveal details to see how.'}</span></div>
+		{/if}
+
+		{#if known && (item.charm || item.boss || item.journal || item.essence || costText)}
+			<section class="card facts">
+				{#if item.charm}
+					<div><span class="k">Charm</span><span>#{item.charm.number} · {item.charm.notches} notch{item.charm.notches === 1 ? '' : 'es'}</span></div>
+					<div class="col"><span class="k">Effect</span><span>{item.charm.effect}</span></div>
+				{/if}
+				{#if item.boss}
+					<div class="col"><span class="k">Start the fight</span><span>{spoilerLevel === 2 ? item.boss.encounter : 'Reveal or switch to Full guide to see how to start the fight.'}</span></div>
+				{/if}
+				{#if item.journal}
+					<div><span class="k">Hunter's notes</span><span>{item.journal.kills > 1 ? `${item.journal.kills} kills` : 'Complete on first kill'}{item.journal.required ? '' : ' · optional'}</span></div>
+					{#if item.journal.note}<div class="col"><span class="k">Note</span><span class="small">{item.journal.note}</span></div>{/if}
+				{/if}
+				{#if item.essence}<div><span class="k">Essence</span><span>{item.essence}</span></div>{/if}
+				{#if costText}<div><span class="k">Price</span><span>{costText}</span></div>{/if}
+			</section>
+		{/if}
+
+		<section class="card">
+			<h2>{guide.kind === 'full' ? 'How to get it' : guide.kind === 'hint' ? 'Hint' : 'Where'}</h2>
+			<p>{guide.text}</p>
+			{#if guide.kind !== 'full'}
+				<button class="btn" onclick={() => (reveal = true)}><Icon name="eye" size={18} />Show full guide</button>
+			{/if}
+		</section>
+
+		{#if missing.length || areaMissing.length || item.reqNote}
+			<section class="card">
+				<h2>Requirements</h2>
+				{#if missing.length}
+					<p class="small muted">Still needed{item.approx ? ' (estimate)' : ''}:</p>
+					<Missing list={missing} />
+				{:else if item.requires}
+					<p class="small done-text"><Icon name="check" size={14} /> Item requirements met.</p>
+				{/if}
+				{#if areaMissing.length}
+					<p class="small muted">Usual way into {area.name}:</p>
+					<Missing list={areaMissing} />
+				{/if}
+				{#if item.reqNote && known}<p class="small">{item.reqNote}</p>{/if}
+				<p class="tiny faint">Access is guidance from the dataset. Skips and alternative routes exist.</p>
+			</section>
+		{/if}
+
+		{#if comp.length || achs.length || choice || pnrs.length}
+			<section class="card stack">
+				{#if comp.length}
+					<div>
+						<h3>Completion</h3>
+						{#each comp as c (c.id)}
+							<p class="small">
+								<span class="badge gold">{c.percent}%</span>
+								{c.label}{c.rule.kind === 'count' ? ' – counts as part of a set' : ''}{c.rule.kind === 'any' ? ' – shared with alternatives, counts once' : ''}
+							</p>
+						{/each}
+					</div>
+				{/if}
+				{#if achs.length}
+					<div>
+						<h3>Achievements</h3>
+						{#each achs as a (a.id)}
+							<a class="small block-link" href={to.achievement(a.id)}><Icon name="trophy" size={14} /> {achievementName(a, spoilerLevel, !!app.profile.achievements[a.id])}</a>
+						{/each}
+					</div>
+				{/if}
+				{#if choice}
+					<div>
+						<h3>Exclusive choice</h3>
+						<p class="small">{spoilerLevel === 2 ? choice.description : choice.safeWarning}</p>
+						<a class="small" href={to.choices()}>All choices and warnings</a>
+					</div>
+				{/if}
+				{#each pnrs as p (p.id)}
+					<div>
+						<h3>Point of no return</h3>
+						<p class="small">{spoilerLevel === 2 ? p.description : p.safeWarning}</p>
+					</div>
+				{/each}
+			</section>
+		{/if}
+
+		{#if (opens.length || implied.length) && known}
+			<section class="card">
+				{#if implied.length}
+					<h3>Marking this also marks</h3>
+					<p class="small">{implied.map((i) => name(i.id)).join(', ')}</p>
+				{/if}
+				{#if opens.length}
+					<h3>Helps unlock</h3>
+					<div class="links">
+						{#each opens as o (o.id)}<a class="chip" href={to.item(o.id)}>{name(o.id)}</a>{/each}
+					</div>
+				{/if}
+			</section>
+		{/if}
+
+		<section class="card stack">
+			<h2>Links</h2>
+			{#if item.markers?.length}
+				{#each item.markers as m, i (m)}
+					<a class="btn block" href={markerUrl(m)} target="_blank" rel="noopener"><Icon name="target" size={18} />Show on interactive map{item.markers.length > 1 ? ` (${i + 1})` : ''}<Icon name="external" size={14} /></a>
+				{/each}
+			{:else}
+				<a class="btn block" href={`https://hollowknightinteractivemap.com/areas/${area.mapSlug}`} target="_blank" rel="noopener"><Icon name="map" size={18} />{area.name} on the interactive map<Icon name="external" size={14} /></a>
+			{/if}
+			<a class="btn block" href={itemWiki(item)} target="_blank" rel="noopener"><Icon name="book" size={18} />Wiki page<Icon name="external" size={14} /></a>
+			{#if item.image && known}
+				<a class="btn block" href={wikiFileUrl(item.image)} target="_blank" rel="noopener"><Icon name="eye" size={18} />Picture on the wiki<Icon name="external" size={14} /></a>
+			{/if}
+		</section>
+
+		<section class="card stack">
+			<label for="note"><h2>Notes</h2></label>
+			<textarea id="note" bind:value={note} onblur={() => app.setNote(item!.id, note)} placeholder="Your own notes for this save"></textarea>
+		</section>
+	{:else}
+		<div class="card empty">This element does not exist (any more).</div>
+	{/if}
+</main>
+
+<style>
+	.hero {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+	.art {
+		width: 52px;
+		height: 52px;
+		border-radius: 14px;
+		display: grid;
+		place-items: center;
+		background: radial-gradient(circle at 50% 40%, var(--surface-3), var(--surface-2));
+		color: var(--accent);
+	}
+	.grow {
+		flex: 1;
+		min-width: 0;
+	}
+	.mark {
+		min-height: 54px;
+		font-size: 1.02rem;
+	}
+	.levels {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+		gap: 8px;
+	}
+	.lv {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 6px;
+		min-height: 50px;
+		border-radius: var(--radius-sm);
+		background: var(--surface-2);
+		border: 1px solid var(--line);
+		font-weight: 600;
+		font-size: 0.85rem;
+	}
+	.lv.on {
+		background: var(--done);
+		border-color: var(--done);
+		color: #06140e;
+	}
+	.actions {
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.note {
+		display: flex;
+		gap: 10px;
+		align-items: flex-start;
+	}
+	.note.warn {
+		border-color: color-mix(in srgb, var(--warn) 60%, var(--line));
+		color: var(--warn);
+	}
+	.facts {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+	.facts > div {
+		display: flex;
+		justify-content: space-between;
+		gap: 12px;
+	}
+	.facts > div.col {
+		flex-direction: column;
+		gap: 2px;
+	}
+	.k {
+		color: var(--muted);
+		font-size: 0.85rem;
+	}
+	h2 {
+		margin-bottom: 6px;
+	}
+	h3 {
+		margin: 4px 0;
+		color: var(--muted);
+		font-size: 0.8rem;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+	}
+	.done-text {
+		color: var(--done);
+	}
+	.block-link {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		min-height: 36px;
+	}
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.btn.block {
+		justify-content: flex-start;
+	}
+</style>

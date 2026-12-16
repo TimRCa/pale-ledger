@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="38%" r="70%">
+      <stop offset="0" stop-color="#1d2a47"/>
+      <stop offset="1" stop-color="#0b0f17"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#g)"/>
+  <!-- An open ledger with a check mark: original artwork -->
+  <path d="M256 150c-40-26-92-34-136-28v236c44-6 96 2 136 28 40-26 92-34 136-28V122c-44-6-96 2-136 28z" fill="none" stroke="#c6d3f0" stroke-width="18" stroke-linejoin="round"/>
+  <path d="M256 150v236" stroke="#c6d3f0" stroke-width="14"/>
+  <path d="M296 262l34 34 64-74" fill="none" stroke="#79c9a5" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M152 196h66M152 236h66M152 276h50" stroke="#6b7589" stroke-width="12" stroke-linecap="round"/>
+</svg>

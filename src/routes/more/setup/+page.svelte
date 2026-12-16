@@ -1,0 +1,147 @@
+<script lang="ts">
+	import { ITEMS } from '#lib/data/index.ts';
+	import type { CategoryId, ItemDef } from '#lib/data/types.ts';
+	import { app } from '#lib/store/app.svelte.ts';
+	import { maxLevel } from '#lib/logic/progress.ts';
+	import { completion } from '#lib/logic/evaluate.ts';
+	import { revealed } from '#lib/logic/guide.ts';
+	import TopBar from '#lib/ui/TopBar.svelte';
+	import Icon from '#lib/ui/Icon.svelte';
+	import { to } from '#lib/ui/nav.ts';
+	import { goto } from '$app/navigation';
+
+	const STEPS: { title: string; text: string; cats: CategoryId[]; filter?: (i: ItemDef) => boolean }[] = [
+		{ title: 'Abilities & spells', text: 'Tap everything you already have. Upgrades also mark what they build on.', cats: ['ability', 'spell', 'dream-nail', 'nail', 'nail-art'] },
+		{ title: 'Bosses & Dreamers', text: 'Bosses you have defeated, Warrior Dreams and Dreamers.', cats: ['boss', 'warrior', 'dreamer'] },
+		{ title: 'Charms', text: 'Charms you own. Unbreakable versions also mark the fragile ones.', cats: ['charm'] },
+		{ title: 'Masks, vessels & upgrades', text: 'Shards and fragments by where you got them, plus Pale Ore and notches.', cats: ['mask', 'vessel', 'ore', 'notch'] },
+		{ title: 'Travel, maps & keys', text: 'Stag Stations you have opened, maps you have bought and key items.', cats: ['stag', 'map', 'key'], filter: (i) => i.category !== 'map' || i.group === 'Area maps' || i.id === 'map-quill' },
+		{ title: 'Late game', text: 'Colosseum, Grimm Troupe, Pantheons, endings and story quests.', cats: ['colosseum', 'grimm', 'pantheon', 'ending', 'quest'], filter: (i) => i.category !== 'pantheon' || i.id.endsWith('-complete') }
+	];
+
+	let step = $state(0);
+	let showAll = $state(false);
+	const s = $derived(STEPS[step]);
+	const groups = $derived(
+		s
+			? s.cats.map((c) => ({ c, items: ITEMS.filter((i) => i.category === c && (!s.filter || s.filter(i))) }))
+			: []
+	);
+	const level = $derived(showAll ? 2 : Math.max(app.settings.spoiler, 1));
+	const pct = $derived(completion(app.profile).percent);
+	const flip = (i: ItemDef) => app.setLevel(i.id, app.level(i.id) >= maxLevel(i) ? 0 : maxLevel(i), { silent: true });
+	function finish() {
+		app.updateProfile(app.profile.id, { setupDone: true });
+		goto(to.home());
+	}
+	const groupName: Partial<Record<CategoryId, string>> = { 'dream-nail': 'Dream Nail', 'nail-art': 'Nail Arts', nail: 'Nail upgrades', ability: 'Abilities', spell: 'Spells' };
+</script>
+
+<TopBar title="Quick setup" back={to.more()} />
+
+<main class="page stack">
+	<div class="row">
+		<div class="dots" aria-label={`Step ${step + 1} of ${STEPS.length + 1}`}>
+			{#each [...STEPS, null] as _, i (i)}<span class:on={i <= step}></span>{/each}
+		</div>
+		<span class="badge gold">{pct}%</span>
+	</div>
+
+	{#if s}
+		<div>
+			<h2>{s.title}</h2>
+			<p class="small muted">{s.text}</p>
+			{#if level < 2}
+				<button class="chip" onclick={() => (showAll = true)}><Icon name="eye" size={14} />Show all names (spoilers)</button>
+			{/if}
+		</div>
+		{#each groups as g (g.c)}
+			{#if g.items.length}
+				<div class="section-title"><span>{groupName[g.c] ?? g.items[0].category.replace('-', ' ')}</span><span>{g.items.filter((i) => app.level(i.id) >= maxLevel(i)).length}/{g.items.length}</span></div>
+				<div class="tiles">
+					{#each g.items as i (i.id)}
+						{@const on = app.level(i.id) >= maxLevel(i)}
+						<button class="tile" class:on aria-pressed={on} onclick={() => flip(i)}>
+							{#if on}<Icon name="check" size={16} />{/if}
+							<span>{revealed(i, level as 0 | 1 | 2, on) ? i.name : '???'}</span>
+						</button>
+					{/each}
+				</div>
+			{/if}
+		{/each}
+		<div class="row nav">
+			<button class="btn" disabled={step === 0} onclick={() => (step -= 1)}>Back</button>
+			<button class="btn primary grow" onclick={() => (step += 1)}>Next</button>
+		</div>
+		<button class="btn block" onclick={finish}>Skip the rest</button>
+	{:else}
+		<div class="card stack">
+			<h2>Almost done</h2>
+			<p>Your profile is at <strong>{pct}%</strong>. Grubs, Whispering Roots, relics, benches and journal entries are quickest to mark from the Checklist or an area page.</p>
+			<p class="small muted">Achievements are never ticked automatically: open Achievements and confirm the ones the game already shows. Entries marked “Confirm” look earned.</p>
+			<button class="btn primary block" onclick={finish}>Finish</button>
+			<a class="btn block" href={to.achievements()}>Confirm achievements</a>
+		</div>
+	{/if}
+</main>
+
+<style>
+	.dots {
+		flex: 1;
+		display: flex;
+		gap: 6px;
+	}
+	.dots span {
+		flex: 1;
+		height: 4px;
+		border-radius: 4px;
+		background: var(--surface-3);
+	}
+	.dots span.on {
+		background: var(--accent);
+	}
+	.tiles {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+		gap: 8px;
+	}
+	.tile {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		min-height: 48px;
+		padding: 6px 10px;
+		text-align: left;
+		font-size: 0.85rem;
+		line-height: 1.2;
+		border-radius: var(--radius-sm);
+		background: var(--surface);
+		border: 1px solid var(--line);
+	}
+	.tile.on {
+		background: color-mix(in srgb, var(--done) 22%, var(--surface));
+		border-color: var(--done);
+	}
+	.tile :global(svg) {
+		color: var(--done);
+		flex: 0 0 auto;
+	}
+	.nav {
+		position: sticky;
+		bottom: calc(var(--nav-h) + var(--safe-b));
+		padding: 8px 0;
+		background: var(--bg);
+		box-shadow: 0 -12px 12px -4px var(--bg);
+		z-index: 2;
+	}
+	.nav .btn:disabled {
+		opacity: 1;
+		color: var(--faint);
+	}
+	.grow {
+		flex: 1;
+	}
+	h2 {
+		text-transform: none;
+	}
+</style>

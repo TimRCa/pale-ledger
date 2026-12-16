@@ -1,0 +1,83 @@
+/**
+ * User progress model. Kept separate from the game data: a profile only stores ids and numbers,
+ * so dataset updates never break saved progress.
+ */
+import type { ItemDef } from '#lib/data/types.ts';
+import { SCHEMA_VERSION } from '#lib/data/meta.ts';
+
+export type ProfileKind = 'main' | 'steel-soul' | 'speedrun' | 'alternate' | 'custom';
+
+export interface Profile {
+	id: string;
+	name: string;
+	kind: ProfileKind;
+	createdAt: number;
+	updatedAt: number;
+	/** Item id -> level reached (1 for single-step items, 1..n for multi-level items). Absent = 0. */
+	items: Record<string, number>;
+	/** Achievement id -> time it was confirmed by the player. */
+	achievements: Record<string, number>;
+	notes: Record<string, string>;
+	favorites: string[];
+	later: string[];
+	lastCategory?: string;
+	lastArea?: string;
+	/** Set once the player has finished or skipped Quick setup. */
+	setupDone?: boolean;
+	schema: number;
+}
+
+export type SpoilerLevel = 0 | 1 | 2;
+
+export interface Settings {
+	spoiler: SpoilerLevel;
+	view: 'list' | 'grid';
+	onlyCompletion: boolean;
+	groupBy: 'category' | 'area';
+	filter: StatusFilter;
+	showExcluded: boolean;
+}
+
+export type StatusFilter = 'all' | 'missing' | 'done' | 'available' | 'unavailable';
+
+export const DEFAULT_SETTINGS: Settings = {
+	spoiler: 1,
+	view: 'list',
+	onlyCompletion: false,
+	groupBy: 'category',
+	filter: 'all',
+	showExcluded: true
+};
+
+export const PROFILE_KINDS: { kind: ProfileKind; label: string; description: string }[] = [
+	{ kind: 'main', label: 'Main playthrough', description: 'Your main save, aiming for 112% and most achievements.' },
+	{ kind: 'steel-soul', label: 'Steel Soul', description: 'Permadeath save for Steel Soul and Steel Heart.' },
+	{ kind: 'speedrun', label: 'Speedrun', description: 'A timed run for Speedrun 1, Speedrun 2 and Speed Completion.' },
+	{ kind: 'alternate', label: 'Alternate achievements', description: 'A second save for the other side of exclusive choices (Neglect, Banishment, Purity…).' },
+	{ kind: 'custom', label: 'Custom', description: 'Any other save.' }
+];
+
+export function newId(): string {
+	if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
+	return `p-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+export function createProfile(name: string, kind: ProfileKind, now = Date.now()): Profile {
+	return { id: newId(), name, kind, createdAt: now, updatedAt: now, items: {}, achievements: {}, notes: {}, favorites: [], later: [], schema: SCHEMA_VERSION };
+}
+
+export const maxLevel = (item: ItemDef): number => item.levels?.length ?? 1;
+
+export function levelOf(p: Profile, id: string): number {
+	return p.items[id] ?? 0;
+}
+
+export function isDone(p: Profile, item: ItemDef): boolean {
+	return levelOf(p, item.id) >= maxLevel(item);
+}
+
+/** True when the item has reached at least `level` (defaults to fully done). */
+export function reached(p: Profile, item: ItemDef, level?: number): boolean {
+	const need = Math.min(level ?? maxLevel(item), maxLevel(item));
+	return levelOf(p, item.id) >= need;
+}

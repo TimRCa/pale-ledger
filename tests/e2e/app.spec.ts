@@ -1,0 +1,119 @@
+import { test, expect, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+
+const CHARM = 'Thorns of Agony';
+
+async function ready(page: Page, path = '/') {
+	await page.goto(path);
+	await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+}
+
+/** Resolves once the active profile in IndexedDB has the item marked. */
+async function storedLevel(page: Page, id: string) {
+	return page.evaluate(
+		(id) =>
+			new Promise<number>((resolve) => {
+				const r = indexedDB.open('pale-ledger');
+				r.onsuccess = () => {
+					const all = r.result.transaction('profiles').objectStore('profiles').getAll();
+					all.onsuccess = () => resolve(Math.max(0, ...all.result.map((p: { items: Record<string, number> }) => p.items[id] ?? 0)));
+				};
+			}),
+		id
+	);
+}
+
+async function markCharm(page: Page) {
+	await ready(page, '/checklist/charm');
+	const btn = page.getByRole('button', { name: `Mark ${CHARM}` });
+	await btn.click();
+	await expect(page.getByRole('button', { name: `Unmark ${CHARM}` })).toHaveAttribute('aria-pressed', 'true');
+}
+
+test('every main screen renders without errors or sideways scrolling', async ({ page }) => {
+	const errors: string[] = [];
+	page.on('pageerror', (e) => errors.push(String(e)));
+	page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+	for (const path of ['/', '/checklist', '/checklist/charm', '/checklist/journal', '/areas', '/areas/greenpath', '/achievements', '/achievements/grubsong', '/item/charm-grubsong', '/search', '/more', '/more/profiles', '/more/setup', '/more/completion', '/more/everything', '/more/choices', '/more/backup', '/more/saved', '/more/about']) {
+		await ready(page, path);
+		const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+		expect(overflow, `horizontal overflow on ${path}`).toBeLessThanOrEqual(0);
+	}
+	expect(errors).toEqual([]);
+});
+
+test('bottom navigation reaches all five tabs', async ({ page }) => {
+	await ready(page);
+	const nav = page.getByRole('navigation', { name: 'Main' });
+	for (const [label, url] of [['Checklist', /\/checklist$/], ['Areas', /\/areas$/], ['Achievements', /\/achievements$/], ['More', /\/more$/], ['Home', /\/$/]] as const) {
+		await nav.getByRole('link', { name: label }).click();
+		await expect(page).toHaveURL(url);
+	}
+});
+
+test('one-tap toggle, undo and persistence across reload', async ({ page }) => {
+	await markCharm(page);
+	await page.getByRole('button', { name: 'Undo' }).click();
+	await expect(page.getByRole('button', { name: `Mark ${CHARM}` })).toHaveAttribute('aria-pressed', 'false');
+
+	await page.getByRole('button', { name: `Mark ${CHARM}` }).click();
+	await expect.poll(() => storedLevel(page, 'charm-thorns-of-agony')).toBe(1);
+	await page.reload();
+	await expect(page.getByRole('button', { name: `Unmark ${CHARM}` })).toHaveAttribute('aria-pressed', 'true');
+
+	await ready(page, '/');
+	await expect(page.getByText('111% to go for 112%.')).toBeVisible();
+});
+
+test('live search finds items by name and alias', async ({ page }) => {
+	await ready(page, '/search');
+	await page.getByRole('searchbox', { name: 'Search' }).fill('thorns');
+	await expect(page.getByRole('link', { name: new RegExp(CHARM) }).first()).toBeVisible();
+});
+
+test('backup export and import restore progress on a fresh device', async ({ page, browser }, info) => {
+	await markCharm(page);
+	await ready(page, '/more/backup');
+	const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Download backup/ }).click()]);
+	const file = info.outputPath('backup.json');
+	await download.saveAs(file);
+	const backup = JSON.parse(await readFile(file, 'utf8'));
+	expect(backup.format).toBe('pale-ledger-backup');
+	expect(backup.profiles[0].items['charm-thorns-of-agony']).toBe(1);
+
+	// A brand-new browser context has empty storage, like a new phone.
+	const fresh = await browser.newContext({ ...info.project.use });
+	const other = await fresh.newPage();
+	other.on('dialog', (d) => d.accept());
+	await ready(other, '/checklist/charm');
+	await expect(other.getByRole('button', { name: `Mark ${CHARM}` })).toBeVisible();
+	await ready(other, '/more/backup');
+	await other.locator('#file').setInputFiles(file);
+	await other.getByRole('button', { name: 'Replace all' }).click();
+	await expect(other.getByText(/Imported 1 profile/)).toBeVisible();
+	await ready(other, '/checklist/charm');
+	await expect(other.getByRole('button', { name: `Unmark ${CHARM}` })).toBeVisible();
+	await fresh.close();
+});
+
+test('works offline after the first visit', async ({ page, context }) => {
+	await ready(page, '/');
+	await page.evaluate(async () => {
+		await navigator.serviceWorker.ready;
+	});
+	// Reload so the now-active service worker controls the page.
+	await page.reload();
+	await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+	await markCharm(page);
+	await expect.poll(() => storedLevel(page, 'charm-thorns-of-agony')).toBe(1);
+
+	await context.setOffline(true);
+	await page.reload();
+	await expect(page.getByRole('button', { name: `Unmark ${CHARM}` })).toBeVisible();
+	await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Achievements' }).click();
+	await expect(page).toHaveURL(/\/achievements$/);
+	// A deep link that was never opened online still loads from the cached shell.
+	await page.goto('/item/charm-grubsong');
+	await expect(page.getByRole('heading', { name: 'Grubsong' })).toBeVisible();
+	await context.setOffline(false);
+});
