@@ -49,7 +49,7 @@
 			</div>
 		{/if}
 		<a class="row between" href={to.tracker()}>
-			<span class="grow">What you track<br /><span class="small muted">{app.settings.focus.length ? app.settings.focus.map((c) => CATEGORY_BY_ID.get(c)!.name).join(', ') : 'Not chosen yet'}</span></span>
+			<span class="grow">What you track<br /><span class="small muted">{[...app.settings.focus.map((c) => CATEGORY_BY_ID.get(c)!.name), ...(app.settings.trackAchievements ? ['Achievements'] : [])].join(', ') || 'Not chosen yet'}</span></span>
 			<Icon name="chevron" size={18} />
 		</a>
 	</section>

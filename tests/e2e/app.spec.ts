@@ -97,6 +97,26 @@ test('tracker shows a chosen subset and marks from a tile', async ({ page }) => 
 	await expect(page.getByRole('button', { name: /^Tracked: Charms, Bosses/ })).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('achievements as tracker tiles: looks earned, confirm from the tile', async ({ page }) => {
+	await ready(page, '/item/boss-false-knight');
+	await page.getByRole('button', { name: 'Mark as done' }).click();
+	await ready(page, '/');
+	const earned = page.getByRole('region', { name: 'Looks earned' });
+	await expect(earned).toContainText('Falsehood');
+
+	await ready(page, '/tracker');
+	await page.getByRole('group', { name: 'Categories to track' }).getByRole('button', { name: 'Achievements' }).click();
+	await page.getByRole('button', { name: /^Track 1 category/ }).click();
+	const section = page.getByRole('region', { name: 'Achievements' });
+	await section.getByRole('button', { name: /^Falsehood: looks earned/ }).click();
+	await page.getByRole('dialog').getByRole('button', { name: 'Confirm unlocked' }).click();
+	await page.keyboard.press('Escape');
+	await expect(section.getByRole('button', { name: /^Falsehood: unlocked/ })).toBeVisible();
+	await ready(page, '/');
+	await expect(page.getByRole('region', { name: 'Looks earned' })).toHaveCount(0);
+	await expect(page.getByRole('button', { name: 'Tracked: Achievements' })).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('live search finds items by name and alias', async ({ page }) => {
 	await ready(page, '/search');
 	await page.getByRole('searchbox', { name: 'Search' }).fill('thorns');

@@ -3,7 +3,7 @@
 An unofficial, offline companion app and progress tracker for **Hollow Knight** (the original game, with Hidden Dreams, The Grimm Troupe, Lifeblood and Godmaster). It is built for playing on a console with your phone beside you: you mark what you have done, and the app shows what is missing, where it is and how to get it.
 
 - **Here** follows the area you are playing in: what is in reach there, hints you open step by step (closed → hint → full guide with the map), heads-up warnings, and where to go next.
-- **Tracker**: pick what you care about (e.g. only bosses and charms, or a preset) and see it together as a picture grid that lights up as you play.
+- **Tracker**: pick what you care about (e.g. only bosses and charms, achievements, or a preset) and see it together as a picture grid that lights up as you play.
 - Companion touches: "new paths" after an ability, a session recap ("Welcome back… last time"), and a keep-the-screen-on switch for playing with the phone beside the console.
 - Installable PWA (Android first, works on desktop), fully offline after the first visit.
 - No account, server, ads, tracking or payments. Progress stays in IndexedDB on the device.
@@ -168,10 +168,11 @@ Every page opens spoiler-free. Hint cards (Here, Tracker) have a ladder per card
 - **Heads-up**: points of no return and exclusive choices in this area, and any that are reachable elsewhere, always worded without spoilers.
 - **This session / Welcome back**: every single mark is logged (`profile.log`, last 300). Marks less than 90 minutes apart form a session; Here shows the current one, or a recap of the last one when you come back (what you found, where, and the % gained).
 - **New paths**: after a mark that opens things up (Mantis Claw, a key…), how many things came into reach and in which areas; tap an area to go there.
+- **Looks earned**: achievements whose conditions look met, with a Confirm button (the app cannot read your save).
 - **Where next** and **Worth a trip**: the areas with most in reach, and the best single things elsewhere.
 - **Screen on** keeps the phone awake while the app is open (Screen Wake Lock API, where supported).
 
-**Tracker** asks once what you want to follow: a preset (Bosses & charms, 112% essentials, Collector, Explorer, Hunter, Godhome) or your own mix of categories (`settings.focus`). It then shows the three goals, a count per tracked category, and every tracked item as a tile: lit when done, dim when not, darker with a lock when it needs something first, crossed out when a choice or point of no return took it away. Hidden items show only their category picture and "?". Tapping a tile opens the same hint card in a sheet. Filters: All, Missing, In reach, and only the area you are in. When something is tracked, Here shows only that too, with a switch to *Everything here*.
+**Tracker** asks once what you want to follow: a preset (Bosses & charms, 112% essentials, Collector, Explorer, Hunter, Godhome) or your own mix of categories (`settings.focus`). It then shows the three goals, a count per tracked category, and every tracked item as a tile: lit when done, dim when not, darker with a lock when it needs something first, crossed out when a choice or point of no return took it away. Hidden items show only their category picture and "?". Tapping a tile opens the same hint card in a sheet. **Achievements** can be tracked too (the *Achievement hunter* preset, or the Achievements chip): all 63 as tiles grouped like the game's list, with the picture of the boss or item they are about, a small progress bar for counted ones (grubs, charms…), gold when they look earned and lit once you confirm them; a person icon marks those that need another save (Steel Soul, speedrun). Tapping one opens an achievement card with the same spoiler ladder (condition → hint → full guide with the items it needs) and a Confirm button. With achievements tracked, Here shows what still helps toward an open achievement. Filters: All, Missing, In reach, and only the area you are in. When something is tracked, Here shows only that too, with a switch to *Everything here*.
 
 The logic lives in `src/lib/logic/companion.ts` (pure functions, unit tested in `tests/unit/companion.test.ts`).
 

@@ -2,15 +2,68 @@
  * Companion logic: what matters where the player is standing, what just opened up, what the
  * last session brought, and the preset groups for the Tracker. Pure functions over (data, profile).
  */
-import { AREAS, AREA_BY_ID, CATEGORIES, CHOICES, COMPLETION, ITEMS, ITEMS_BY_AREA, ITEM_BY_ID, POINTS_OF_NO_RETURN } from '#lib/data/index.ts';
-import type { AreaDef, AreaId, CategoryId, ChoiceDef, ItemDef, PointOfNoReturn } from '#lib/data/types.ts';
-import { choiceTaken, completion, completionCategory, itemStatus, reqMet, tally, type ItemStatus, type Tally } from './evaluate';
+import { ACHIEVEMENTS, AREAS, AREA_BY_ID, CATEGORIES, CHOICES, COMPLETION, ITEMS, ITEMS_BY_AREA, ITEM_BY_ID, POINTS_OF_NO_RETURN } from '#lib/data/index.ts';
+import type { AchievementDef, AreaDef, AreaId, CategoryId, ChoiceDef, ItemDef, PointOfNoReturn } from '#lib/data/types.ts';
+import { achievementStatus, choiceTaken, completion, completionCategory, itemStatus, reqMet, ruleItems, tally, type AchievementStatus, type ItemStatus, type Tally } from './evaluate';
 import { priority, revealed } from './guide';
 import { isDone, levelOf, type LogEntry, type Profile } from './progress';
 
 const isOpen = (s: ItemStatus) => s === 'available' || s === 'partial';
 const inArea = (item: ItemDef, area: string) => item.area === area || !!item.extraAreas?.includes(area as AreaId);
-const inFocus = (item: ItemDef, focus?: CategoryId[]) => !focus?.length || focus.includes(item.category);
+
+/* ------------------------------------------------------------------ what you track */
+
+/**
+ * What the player tracks: whole categories, plus (when achievements are tracked) every item that
+ * still helps toward an achievement this save can earn. Functions also take a plain category list.
+ */
+export interface Focus {
+	categories: CategoryId[];
+	items?: Set<string>;
+}
+type FocusArg = Focus | CategoryId[] | undefined;
+
+const norm = (f: FocusArg): Focus | undefined => (Array.isArray(f) ? (f.length ? { categories: f } : undefined) : f);
+/** Whether an item is in focus (everything is when nothing is tracked). */
+export const inFocus = (item: ItemDef, f: FocusArg): boolean => {
+	const x = norm(f);
+	return !x || x.categories.includes(item.category) || !!x.items?.has(item.id);
+};
+/** Tracked on purpose (its whole category), as opposed to everything. */
+const explicit = (item: ItemDef, f: FocusArg) => !!norm(f)?.categories.includes(item.category);
+
+/** Achievements still open on this save (not confirmed, not ruled out, not for another save). */
+const OPEN_ACH: AchievementStatus[] = ['ready', 'available', 'locked'];
+
+/** Items that still help toward an open achievement: its rule's items, or a whole category for "collect n" rules. */
+export function achievementItemIds(p: Profile): Set<string> {
+	const pct = completion(p).percent;
+	const out = new Set<string>();
+	for (const a of ACHIEVEMENTS) {
+		if (!OPEN_ACH.includes(achievementStatus(a, p, pct))) continue;
+		for (const id of [...ruleItems(a.rule), ...a.related]) out.add(id);
+		const counts = a.rule.kind === 'count' ? [a.rule] : a.rule.kind === 'and' ? a.rule.rules.filter((r) => r.kind === 'count') : [];
+		for (const r of counts) for (const i of ITEMS) if (i.category === (r as { category: CategoryId }).category) out.add(i.id);
+	}
+	return out;
+}
+
+/** The player's focus from their settings, or undefined when nothing is tracked. */
+export function makeFocus(p: Profile, categories: CategoryId[], achievements: boolean): Focus | undefined {
+	if (!categories.length && !achievements) return undefined;
+	return { categories, items: achievements ? achievementItemIds(p) : undefined };
+}
+
+/** Items an achievement is about (for its picture and "only this area"). */
+export function achievementItems(a: AchievementDef): ItemDef[] {
+	const ids = [...ruleItems(a.rule), ...a.related];
+	const list = ids.map((id) => ITEM_BY_ID.get(id)).filter((i): i is ItemDef => !!i);
+	if (a.rule.kind === 'count') {
+		const cat = a.rule.category;
+		list.push(...ITEMS.filter((i) => i.category === cat));
+	}
+	return [...new Set(list)];
+}
 
 /* ------------------------------------------------------------------ where you are */
 
@@ -35,7 +88,7 @@ export interface HereView {
 }
 
 /** Everything about one area for the Here screen, limited to the tracked categories when `focus` is given. */
-export function hereView(p: Profile, areaId: AreaId, focus?: CategoryId[]): HereView {
+export function hereView(p: Profile, areaId: AreaId, focus?: FocusArg): HereView {
 	const area = AREA_BY_ID.get(areaId) ?? AREAS[0];
 	const all = ITEMS_BY_AREA.get(area.id) ?? [];
 	const items = all.filter((i) => inFocus(i, focus));
@@ -44,7 +97,7 @@ export function hereView(p: Profile, areaId: AreaId, focus?: CategoryId[]): Here
 		const status = itemStatus(p, item);
 		if (status === 'done' || status === 'excluded' || status === 'missed') continue;
 		// Reference-only entries (hitless runs) only show up when their category is tracked on purpose.
-		if (item.everything === false && !focus?.includes(item.category)) continue;
+		if (item.everything === false && !explicit(item, focus)) continue;
 		rows.push({ item, status, ...priority(p, item) });
 	}
 	const byScore = (a: HereRow, b: HereRow) => b.score - a.score || a.item.name.localeCompare(b.item.name);
@@ -56,7 +109,7 @@ export function hereView(p: Profile, areaId: AreaId, focus?: CategoryId[]): Here
 		later: rows.filter((r) => r.status === 'locked').sort(byScore),
 		tally: tally(
 			p,
-			items.filter((i) => i.everything !== false || focus?.includes(i.category)).filter((i) => itemStatus(p, i) !== 'excluded')
+			items.filter((i) => i.everything !== false || explicit(i, focus)).filter((i) => itemStatus(p, i) !== 'excluded')
 		),
 		pnrs: POINTS_OF_NO_RETURN.filter((x) => !x.triggers.some((t) => levelOf(p, t) > 0) && [...x.triggers, ...x.doFirst].some((t) => ids.has(t))),
 		choices: CHOICES.filter((c) => choiceTaken(p, c.id) < 0 && (c.area === area.id || c.options.some((o) => ids.has(o.item))))
@@ -74,7 +127,7 @@ export interface AreaChoice {
 }
 
 /** Every area with what is left and reachable there, for the area picker and "where to next". */
-export function areaChoices(p: Profile, focus?: CategoryId[]): AreaChoice[] {
+export function areaChoices(p: Profile, focus?: FocusArg): AreaChoice[] {
 	const seen = new Map<string, number>();
 	for (const e of p.log ?? []) {
 		const it = ITEM_BY_ID.get(e.id);
@@ -94,7 +147,7 @@ export function areaKnown(area: AreaDef, level: 0 | 1 | 2, p: Profile): boolean 
 }
 
 /** Best areas to head to next: most reachable things left, excluding the current one. */
-export function whereNext(p: Profile, focus?: CategoryId[], limit = 3): AreaChoice[] {
+export function whereNext(p: Profile, focus?: FocusArg, limit = 3): AreaChoice[] {
 	return areaChoices(p, focus)
 		.filter((a) => a.area.id !== p.lastArea && a.reachable > 0)
 		.sort((a, b) => b.reachable - a.reachable)
@@ -211,6 +264,8 @@ export interface Preset {
 	name: string;
 	description: string;
 	categories: CategoryId[];
+	/** Also track the 63 achievements. */
+	achievements?: boolean;
 }
 
 /** Categories in checklist order. */
@@ -220,6 +275,7 @@ const COMPLETION_CATS = (): CategoryId[] => categoryOrder([...new Set(COMPLETION
 
 export const PRESETS: Preset[] = [
 	{ id: 'bosses-charms', name: 'Bosses & charms', description: 'Every fight and every charm.', categories: ['boss', 'warrior', 'dreamer', 'charm'] },
+	{ id: 'achievements', name: 'Achievement hunter', description: 'All 63 achievements, and on Here what still helps toward them.', categories: [], achievements: true },
 	{ id: 'completion', name: '112% essentials', description: 'Only what counts toward the completion percentage.', categories: COMPLETION_CATS() },
 	{ id: 'collector', name: 'Collector', description: 'Grubs, mask shards, vessels, ore, notches, roots, relics and eggs.', categories: ['grub', 'mask', 'vessel', 'ore', 'notch', 'root', 'relic', 'egg'] },
 	{ id: 'explorer', name: 'Explorer', description: 'Maps, benches, stags, trams, keys, secrets and chests.', categories: ['map', 'bench', 'stag', 'travel', 'key', 'secret', 'chest'] },

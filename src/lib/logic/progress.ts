@@ -51,6 +51,8 @@ export interface Settings {
 	showExcluded: boolean;
 	/** Categories the player chose to track (Tracker, and the filter on Here). Empty = not chosen yet. */
 	focus: CategoryId[];
+	/** Also track achievements (Tracker tiles, and on Here what still helps toward them). */
+	trackAchievements: boolean;
 	/** Here follows the area of whatever you mark. */
 	follow: boolean;
 	/** Ask the browser to keep the screen on while the app is open. */
@@ -67,6 +69,7 @@ export const DEFAULT_SETTINGS: Settings = {
 	filter: 'all',
 	showExcluded: true,
 	focus: [],
+	trackAchievements: false,
 	follow: true,
 	keepAwake: false
 };

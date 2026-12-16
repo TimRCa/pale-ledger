@@ -107,11 +107,12 @@ export function priority(p: Profile, item: ItemDef): { score: number; reasons: s
 }
 
 /** Ranked next steps: reachable, open items that matter most. */
-export function suggestions(p: Profile, opts: { area?: string; notArea?: string; categories?: CategoryId[]; limit?: number } = {}): Suggestion[] {
+export function suggestions(p: Profile, opts: { area?: string; notArea?: string; categories?: CategoryId[]; filter?: (item: ItemDef) => boolean; limit?: number } = {}): Suggestion[] {
 	const out: Suggestion[] = [];
 	for (const item of ITEMS) {
 		if (item.everything === false) continue;
 		if (opts.categories?.length && !opts.categories.includes(item.category)) continue;
+		if (opts.filter && !opts.filter(item)) continue;
 		const status = itemStatus(p, item);
 		if (status !== 'available' && status !== 'partial') continue;
 		const inArea = (a: string) => item.area === a || item.extraAreas?.includes(a as never);

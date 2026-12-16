@@ -263,7 +263,7 @@ export function everything(p: Profile): Tally & { byCategory: { id: CategoryId; 
 
 /* ------------------------------------------------------------------ achievements */
 
-function ruleItems(rule: AchievementRule): string[] {
+export function ruleItems(rule: AchievementRule): string[] {
 	switch (rule.kind) {
 		case 'item':
 			return [rule.item];

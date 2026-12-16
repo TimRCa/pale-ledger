@@ -1,12 +1,11 @@
 <script lang="ts">
 	import { app } from '#lib/store/app.svelte.ts';
-	import type { CategoryId } from '#lib/data/types.ts';
-	import { areaChoices, areaKnown, type AreaChoice } from '#lib/logic/companion.ts';
+	import { areaChoices, areaKnown, type AreaChoice, type Focus } from '#lib/logic/companion.ts';
 	import Sheet from './Sheet.svelte';
 	import Icon from './Icon.svelte';
 
 	/** "Where are you?": pick the area Here follows. Recent areas first, then what is reachable. */
-	let { open = $bindable(false), focus }: { open?: boolean; focus?: CategoryId[] } = $props();
+	let { open = $bindable(false), focus }: { open?: boolean; focus?: Focus } = $props();
 	let names = $state(false);
 
 	const all = $derived(open ? areaChoices(app.profile, focus) : []);

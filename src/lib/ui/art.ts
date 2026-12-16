@@ -5,7 +5,8 @@
 import { asset } from '$app/paths';
 import { MARKER_POS, MARKER_ICON, MAP_SIZE } from '#lib/data/art.ts';
 import { ITEM_ART, CATEGORY_WIKI_ART } from '#lib/data/wiki-art.ts';
-import type { CategoryId, ItemDef } from '#lib/data/types.ts';
+import type { AchievementDef, CategoryId, ItemDef } from '#lib/data/types.ts';
+import { achievementItems } from '#lib/logic/companion.ts';
 
 export { MAP_SIZE };
 
@@ -69,3 +70,13 @@ export function itemPoints(item: ItemDef): [number, number][] {
 }
 
 export const mapImage = { half: asset('art/map-half.webp' as Asset), full: asset('art/map-full.webp' as Asset) };
+
+/**
+ * Picture for an achievement: the picture of the item it is about (the category picture for
+ * "collect n" achievements), or none for playthrough goals. `own = false` keeps it generic.
+ */
+export function achievementPicture(a: AchievementDef, own = true): string | undefined {
+	const first = achievementItems(a)[0];
+	if (!first) return undefined;
+	return itemPicture(first, own && a.rule.kind !== 'count');
+}

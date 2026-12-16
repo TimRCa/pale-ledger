@@ -3,7 +3,9 @@
 	import type { AreaId } from '#lib/data/types.ts';
 	import { app } from '#lib/store/app.svelte.ts';
 	import { warnings, displayName, suggestions } from '#lib/logic/guide.ts';
-	import { hereView, currentArea, areaKnown, latestSession, recentUnlocks, whereNext } from '#lib/logic/companion.ts';
+	import { hereView, currentArea, areaKnown, latestSession, recentUnlocks, whereNext, makeFocus, inFocus } from '#lib/logic/companion.ts';
+	import { achievementSummary } from '#lib/logic/evaluate.ts';
+	import { achievementName } from '#lib/logic/guide.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import HintCard from '#lib/ui/HintCard.svelte';
 	import AreaPicker from '#lib/ui/AreaPicker.svelte';
@@ -23,7 +25,11 @@
 
 	const p = $derived(app.profile);
 	const focus = $derived(app.settings.focus);
-	const tracked = $derived(focus.length > 0 && scope === 'tracked' ? focus : undefined);
+	const trackAch = $derived(app.settings.trackAchievements);
+	const tracking = $derived(focus.length > 0 || trackAch);
+	const trackLabel = $derived([...focus.map((c) => CATEGORY_BY_ID.get(c)!.name), ...(trackAch ? ['Achievements'] : [])].join(', '));
+	const tracked = $derived(scope === 'tracked' ? makeFocus(p, focus, trackAch) : undefined);
+	const ready = $derived(achievementSummary(p).list.filter((x) => x.status === 'ready'));
 	const areaId = $derived(currentArea(p));
 	const view = $derived(hereView(p, areaId, tracked));
 	const known = $derived(nameArea || areaKnown(view.area, 0, p));
@@ -31,8 +37,8 @@
 	const sess = $derived(latestSession(p));
 	// What the latest mark opened up, limited to what you track.
 	const unlock = $derived.by(() => {
-		const u = sess?.ongoing ? recentUnlocks(p, sess.session.entries, 3).find((x) => x.opened.some((i) => !tracked || tracked.includes(i.category))) : undefined;
-		return u && { ...u, opened: u.opened.filter((i) => !tracked || tracked.includes(i.category)) };
+		const u = sess?.ongoing ? recentUnlocks(p, sess.session.entries, 3).find((x) => x.opened.some((i) => inFocus(i, tracked))) : undefined;
+		return u && { ...u, opened: u.opened.filter((i) => inFocus(i, tracked)) };
 	});
 	const unlockAreas = $derived.by(() => {
 		if (!unlock) return [];
@@ -42,7 +48,7 @@
 	});
 	const areaWarnIds = $derived(new Set([...view.pnrs.map((x) => x.id), ...view.choices.map((x) => x.id)]));
 	const globalWarns = $derived(warnings(p).filter((w) => !areaWarnIds.has(w.pnr?.id ?? w.choice!.id)));
-	const elsewhere = $derived(suggestions(p, { notArea: areaId, categories: tracked, limit: 3 }));
+	const elsewhere = $derived(suggestions(p, { notArea: areaId, filter: (i) => inFocus(i, tracked), limit: 3 }));
 	const next = $derived(whereNext(p, tracked));
 	const left = $derived(view.tally.total - view.tally.done);
 
@@ -172,9 +178,27 @@
 		</div>
 	{/if}
 
-	{#if focus.length}
+	{#if ready.length}
+		<section class="card ready-card" aria-label="Looks earned">
+			<div class="row">
+				<span class="spark"><Icon name="trophy" size={22} /></span>
+				<span class="grow"><strong>Looks earned</strong><br /><span class="small muted">The app cannot read your save: confirm what the game gave you.</span></span>
+			</div>
+			<div class="list">
+				{#each ready.slice(0, 4) as { a } (a.id)}
+					<div class="link-row">
+						<a class="grow" href={to.achievement(a.id)}>{achievementName(a, 0, false)}<span class="tiny muted" style="display:block">{a.group}</span></a>
+						<button class="chip" onclick={() => app.setAchievement(a.id, true, a.name)}><Icon name="check" size={16} />Confirm</button>
+					</div>
+				{/each}
+			</div>
+			{#if ready.length > 4}<a class="small" href={to.tracker()}>{ready.length - 4} more in the Tracker</a>{/if}
+		</section>
+	{/if}
+
+	{#if tracking}
 		<div class="chips" role="group" aria-label="What to show here">
-			<button class="chip" aria-pressed={scope === 'tracked'} onclick={() => (scope = 'tracked')}>Tracked: {focus.map((c) => CATEGORY_BY_ID.get(c)!.name).join(', ')}</button>
+			<button class="chip" aria-pressed={scope === 'tracked'} onclick={() => (scope = 'tracked')}>Tracked: {trackLabel}</button>
 			<button class="chip" aria-pressed={scope === 'all'} onclick={() => (scope = 'all')}>Everything here</button>
 		</div>
 	{:else}
@@ -328,6 +352,15 @@
 		background:
 			radial-gradient(100% 120% at 0% 0%, color-mix(in srgb, var(--gold) 12%, transparent), transparent 60%),
 			var(--surface);
+	}
+	.ready-card {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		border-color: color-mix(in srgb, var(--gold) 45%, var(--line));
+	}
+	.ready-card .link-row a {
+		color: var(--text);
 	}
 	.spark {
 		color: var(--gold);

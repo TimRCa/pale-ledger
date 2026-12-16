@@ -1,16 +1,18 @@
 <script lang="ts">
 	import { spoil } from '#lib/ui/spoil.svelte.ts';
-	import { CATEGORIES, CATEGORY_BY_ID, AREA_BY_ID, ITEM_BY_ID } from '#lib/data/index.ts';
-	import type { CategoryId, ItemDef } from '#lib/data/types.ts';
+	import { CATEGORIES, CATEGORY_BY_ID, AREA_BY_ID, ITEM_BY_ID, ACHIEVEMENT_BY_ID } from '#lib/data/index.ts';
+	import type { AchievementDef, CategoryId, ItemDef } from '#lib/data/types.ts';
 	import { app } from '#lib/store/app.svelte.ts';
 	import { maxLevel } from '#lib/logic/progress.ts';
-	import { completion, achievementSummary, everything, itemStatus, tally, matchesFilter, type ItemStatus } from '#lib/logic/evaluate.ts';
-	import { displayName, revealed } from '#lib/logic/guide.ts';
-	import { PRESETS, categoryOrder, trackerItems, currentArea, areaKnown } from '#lib/logic/companion.ts';
+	import { completion, achievementSummary, everything, itemStatus, tally, matchesFilter, achievementProgress, ACHIEVEMENT_STATUS_LABEL, type ItemStatus, type AchievementStatus } from '#lib/logic/evaluate.ts';
+	import { displayName, revealed, achievementName } from '#lib/logic/guide.ts';
+	import { PRESETS, categoryOrder, trackerItems, currentArea, areaKnown, achievementItems, type Preset } from '#lib/logic/companion.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import Progress from '#lib/ui/Progress.svelte';
 	import SpoilerToggle from '#lib/ui/SpoilerToggle.svelte';
 	import HintCard from '#lib/ui/HintCard.svelte';
+	import AchievementCard from '#lib/ui/AchievementCard.svelte';
+	import { achievementPicture } from '#lib/ui/art.ts';
 	import Sheet from '#lib/ui/Sheet.svelte';
 	import Picture from '#lib/ui/Picture.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
@@ -27,11 +29,13 @@
 	let filter = $state<Filter>('all');
 	let onlyHere = $state(false);
 	let openId = $state<string | null>(null);
+	let openAch = $state<string | null>(null);
 	let sheetOpen = $state(false);
 
 	const p = $derived(app.profile);
 	const focus = $derived(categoryOrder(app.settings.focus));
-	const choosing = $derived(editing || focus.length === 0);
+	const trackAch = $derived(app.settings.trackAchievements);
+	const choosing = $derived(editing || (focus.length === 0 && !trackAch));
 	const comp = $derived(completion(p));
 	const ach = $derived(achievementSummary(p));
 	const every = $derived(everything(p));
@@ -48,22 +52,51 @@
 			return { cat: CATEGORY_BY_ID.get(c)!, tiles, t: tally(p, all.filter((i) => itemStatus(p, i) !== 'excluded')) };
 		})
 	);
-	const shown = $derived(sections.reduce((s, x) => s + x.tiles.length, 0));
+	/** Achievement tiles, grouped as in the game's list. */
+	const achSection = $derived.by(() => {
+		if (!trackAch) return undefined;
+		const tiles = ach.list
+			.filter(({ a }) => !onlyHere || achievementItems(a).some((i) => i.area === here.id || i.extraAreas?.includes(here.id)))
+			.filter(({ status }) => achMatches(status, filter));
+		const groups = [...new Set(tiles.map((t) => t.a.group))].map((g) => ({ group: g, tiles: tiles.filter((t) => t.a.group === g) }));
+		return { groups, count: tiles.length, done: ach.unlocked, total: ach.total };
+	});
+	const shown = $derived(sections.reduce((s, x) => s + x.tiles.length, 0) + (achSection?.count ?? 0));
 	const openItem = $derived(openId ? ITEM_BY_ID.get(openId) : undefined);
+	const openAchievement = $derived(openAch ? ACHIEVEMENT_BY_ID.get(openAch) : undefined);
 
-	function setFocus(cats: CategoryId[]) {
+	function achMatches(s: AchievementStatus, f: Filter) {
+		if (f === 'missing') return s !== 'unlocked';
+		if (f === 'available') return s === 'ready' || s === 'available';
+		return true;
+	}
+
+	function setFocus(cats: CategoryId[], achievements = trackAch) {
 		// Stay in the chooser until the player confirms, even on the very first pick.
 		editing = true;
-		app.updateSettings({ focus: categoryOrder(cats) });
+		app.updateSettings({ focus: categoryOrder(cats), trackAchievements: achievements });
 	}
+	const pickPreset = (pr: Preset) => setFocus(pr.categories, !!pr.achievements);
 	function toggleCat(c: CategoryId) {
 		setFocus(focus.includes(c) ? focus.filter((x) => x !== c) : [...focus, c]);
 	}
-	const samePreset = (cats: CategoryId[]) => cats.length === focus.length && cats.every((c) => focus.includes(c));
+	const samePreset = (pr: Preset) => !!pr.achievements === trackAch && pr.categories.length === focus.length && pr.categories.every((c) => focus.includes(c));
+	const chosen = $derived(focus.length + (trackAch ? 1 : 0));
 	function open(item: ItemDef) {
 		openId = item.id;
+		openAch = null;
 		sheetOpen = true;
 	}
+	function openA(a: AchievementDef) {
+		openAch = a.id;
+		openId = null;
+		sheetOpen = true;
+	}
+	const achKnown = (a: AchievementDef) => revealed(a, spoil.level, !!p.achievements[a.id]);
+	const achPic = (a: AchievementDef) => {
+		const first = achievementItems(a)[0];
+		return achievementPicture(a, achKnown(a) && (!first || revealed(first, spoil.level, app.level(first.id) > 0)));
+	};
 	const tileLabel = (item: ItemDef, s: ItemStatus) => {
 		const name = displayName(item, spoil.level, p);
 		const lvl = app.level(item.id);
@@ -93,21 +126,22 @@
 			</div>
 			<div class="presets">
 				{#each PRESETS as pr (pr.id)}
-					<button class="preset" aria-pressed={samePreset(pr.categories)} onclick={() => setFocus(pr.categories)}>
-						<span class="icons">{#each pr.categories.slice(0, 4) as c (c)}<Icon name={CATEGORY_BY_ID.get(c)!.icon} size={18} />{/each}</span>
+					<button class="preset" aria-pressed={samePreset(pr)} onclick={() => pickPreset(pr)}>
+						<span class="icons">{#if pr.achievements}<Icon name="trophy" size={18} />{/if}{#each pr.categories.slice(0, 4) as c (c)}<Icon name={CATEGORY_BY_ID.get(c)!.icon} size={18} />{/each}</span>
 						<strong>{pr.name}</strong>
 						<span class="tiny muted">{pr.description}</span>
 					</button>
 				{/each}
 			</div>
-			<div class="section-title"><span>Or pick categories</span><span>{focus.length} chosen</span></div>
+			<div class="section-title"><span>Or pick categories</span><span>{chosen} chosen</span></div>
 			<div class="cats" role="group" aria-label="Categories to track">
+				<button class="chip" aria-pressed={trackAch} onclick={() => setFocus(focus, !trackAch)}><Icon name="trophy" size={16} />Achievements</button>
 				{#each CATEGORIES as c (c.id)}
 					<button class="chip" aria-pressed={focus.includes(c.id)} onclick={() => toggleCat(c.id)}><Icon name={c.icon} size={16} />{c.name}</button>
 				{/each}
 			</div>
-			{#if focus.length}
-				<button class="btn primary block" onclick={() => ((editing = false), scrollTo({ top: 0 }))}><Icon name="check" />Track {focus.length} categor{focus.length > 1 ? 'ies' : 'y'}</button>
+			{#if chosen}
+				<button class="btn primary block" onclick={() => ((editing = false), scrollTo({ top: 0 }))}><Icon name="check" />Track {chosen} categor{chosen > 1 ? 'ies' : 'y'}</button>
 			{/if}
 		</section>
 	{:else}
@@ -119,6 +153,13 @@
 					<span class="bar"><span style:width="{s.t.total ? (s.t.done / s.t.total) * 100 : 0}%"></span></span>
 				</a>
 			{/each}
+			{#if achSection}
+				<a class="stat" href="#cat-achievements">
+					<span class="stat-top"><Icon name="trophy" size={18} /><span class="stat-name">Achievements</span></span>
+					<span class="stat-num">{achSection.done}<span class="faint">/{achSection.total}</span></span>
+					<span class="bar"><span style:width="{(achSection.done / achSection.total) * 100}%"></span></span>
+				</a>
+			{/if}
 		</section>
 
 		<div class="controls">
@@ -161,13 +202,47 @@
 				</section>
 			{/if}
 		{/each}
+
+		{#if achSection?.count}
+			<section id="cat-achievements" class="cat" aria-label="Achievements">
+				<div class="section-title"><span>Achievements</span><span>{achSection.done}/{achSection.total}</span></div>
+				{#each achSection.groups as g (g.group)}
+					<div class="group-name tiny">{g.group}</div>
+					<div class="tiles">
+						{#each g.tiles as t (t.a.id)}
+							{@const known = achKnown(t.a)}
+							{@const pic = achPic(t.a)}
+							{@const prog = t.status === 'unlocked' ? undefined : achievementProgress(t.a, p)}
+							<button
+								class="tile ach {t.status}"
+								class:full={t.status === 'unlocked'}
+								class:hidden={!known}
+								aria-label={`${achievementName(t.a, spoil.level, t.status === 'unlocked')}: ${ACHIEVEMENT_STATUS_LABEL[t.status].toLowerCase()}`}
+								onclick={() => openA(t.a)}
+							>
+								<span class="pic">{#if pic}<img src={pic} alt="" width="44" height="44" />{:else}<Icon name="trophy" size={30} />{/if}</span>
+								{#if t.status === 'unlocked'}<span class="tick gold"><Icon name="check" size={12} /></span>
+								{:else if t.status === 'ready'}<span class="tick ready">!</span>
+								{:else if t.status === 'locked'}<span class="lock"><Icon name="lock" size={12} /></span>
+								{:else if t.status === 'separate-run'}<span class="lock" title="Needs another save"><Icon name="user" size={12} /></span>{/if}
+								<span class="label">{known ? t.a.name : '?'}</span>
+								{#if prog && prog.done > 0}<span class="mini"><span style:width="{(prog.done / prog.total) * 100}%"></span></span>{/if}
+							</button>
+						{/each}
+					</div>
+				{/each}
+			</section>
+		{/if}
 	{/if}
 </main>
 
-<Sheet bind:open={sheetOpen} title={openItem ? CATEGORY_BY_ID.get(openItem.category)!.name : ''}>
+<Sheet bind:open={sheetOpen} title={openItem ? CATEGORY_BY_ID.get(openItem.category)!.name : openAchievement ? 'Achievement' : ''}>
 	{#if openItem}
 		<HintCard item={openItem} flat showArea />
 		<a class="btn block details" href={to.item(openItem.id)}>All details<Icon name="chevron" size={16} /></a>
+	{:else if openAchievement}
+		<AchievementCard a={openAchievement} flat />
+		<a class="btn block details" href={to.achievement(openAchievement.id)}>All details<Icon name="chevron" size={16} /></a>
 	{/if}
 </Sheet>
 
@@ -378,6 +453,60 @@
 		top: 5px;
 		left: 7px;
 		color: var(--faint);
+	}
+	.group-name {
+		margin: 10px 2px 6px;
+		color: var(--faint);
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+	}
+	.tile.ach .pic {
+		color: var(--faint);
+	}
+	/* Achievements stay dark until confirmed, so the trophy wall fills in as you confirm. */
+	.tile.ach:not(.full):not(.ready) .pic {
+		filter: grayscale(0.9) brightness(0.55);
+	}
+	.tile.ach.full .pic {
+		color: var(--gold);
+	}
+	.tile.ach.full {
+		border-color: color-mix(in srgb, var(--gold) 55%, var(--line));
+		background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--gold) 14%, var(--surface)), var(--surface) 70%);
+	}
+	.tile.ready {
+		border-color: color-mix(in srgb, var(--gold) 70%, var(--line));
+		box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 30%, transparent), 0 0 14px color-mix(in srgb, var(--gold) 20%, transparent);
+	}
+	.tile.ready .pic {
+		filter: none;
+	}
+	.tile.separate-run {
+		opacity: 0.55;
+	}
+	.tick.gold {
+		background: var(--gold);
+		color: #1b1406;
+	}
+	.tick.ready {
+		background: var(--gold);
+		color: #1b1406;
+		font-size: 0.72rem;
+	}
+	.mini {
+		position: absolute;
+		left: 10px;
+		right: 10px;
+		bottom: 4px;
+		height: 3px;
+		border-radius: 3px;
+		background: var(--surface-3);
+		overflow: hidden;
+	}
+	.mini > span {
+		display: block;
+		height: 100%;
+		background: var(--accent);
 	}
 	.details {
 		margin-top: 12px;

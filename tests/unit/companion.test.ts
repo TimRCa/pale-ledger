@@ -1,9 +1,9 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it, beforeEach } from 'vitest';
 import { IDBFactory } from 'fake-indexeddb';
-import { ITEM_BY_ID, CATEGORY_BY_ID, AREAS } from '#lib/data/index.ts';
+import { ITEM_BY_ID, CATEGORY_BY_ID, AREAS, ACHIEVEMENT_BY_ID } from '#lib/data/index.ts';
 import { createProfile, maxLevel, type Profile } from '#lib/logic/progress.ts';
-import { hereView, opensUp, sessions, latestSession, recentUnlocks, PRESETS, followArea, currentArea, areaChoices, whereNext, trackerItems, SESSION_GAP } from '#lib/logic/companion.ts';
+import { makeFocus, achievementItemIds, achievementItems, inFocus, hereView, opensUp, sessions, latestSession, recentUnlocks, PRESETS, followArea, currentArea, areaChoices, whereNext, trackerItems, SESSION_GAP } from '#lib/logic/companion.ts';
 import { migrateProfile, migrateSettings } from '#lib/store/migrate.ts';
 import { openStore } from '#lib/store/db.ts';
 import { app } from '#lib/store/app.svelte.ts';
@@ -114,6 +114,34 @@ describe('tracker presets', () => {
 	});
 });
 
+describe('tracking achievements', () => {
+	it('focuses on items that still help toward an open achievement', () => {
+		const p = createProfile('t', 'main');
+		const ids = achievementItemIds(p);
+		expect(ids.has('boss-false-knight')).toBe(true); // Falsehood
+		expect(ids.has('grub-crossroads-acid') || [...ids].some((id) => id.startsWith('grub-'))).toBe(true); // count rule: grubs
+		const f = makeFocus(p, [], true)!;
+		expect(inFocus(ITEM_BY_ID.get('boss-false-knight')!, f)).toBe(true);
+		for (const r of hereView(p, 'forgotten-crossroads', f).reachable) expect(ids.has(r.item.id)).toBe(true);
+	});
+	it('drops an achievement once it is confirmed', () => {
+		const p = createProfile('t', 'main');
+		const a = ACHIEVEMENT_BY_ID.get('fk_defeat') ?? [...ACHIEVEMENT_BY_ID.values()].find((x) => x.rule.kind === 'item' && x.rule.item === 'boss-false-knight')!;
+		const only = (q: Profile) => [...achievementItemIds(q)].filter((id) => id === 'boss-false-knight').length;
+		expect(only(p)).toBe(1);
+		p.achievements[a.id] = 1;
+		// Still listed if another open achievement needs it, otherwise gone.
+		const others = [...ACHIEVEMENT_BY_ID.values()].some((x) => x.id !== a.id && [...achievementItems(x)].some((i) => i.id === 'boss-false-knight'));
+		expect(only(p)).toBe(others ? 1 : 0);
+	});
+	it('tracks nothing when nothing is chosen', () => {
+		expect(makeFocus(createProfile('t', 'main'), [], false)).toBeUndefined();
+	});
+	it('every achievement has an item picture source or is a playthrough goal', () => {
+		for (const a of ACHIEVEMENT_BY_ID.values()) if (!achievementItems(a).length) expect(['completion', 'manual', 'and', 'any'].includes(a.rule.kind)).toBe(true);
+	});
+});
+
 describe('stored companion state', () => {
 	it('migrates the log and the new settings safely', () => {
 		const m = migrateProfile({ name: 'x', log: [{ id: 'b', level: 1, at: 5 }, { id: 'a', level: 1, at: 2 }, { id: 3 }, { id: 'c', level: 0, at: 1 }] });
@@ -126,6 +154,8 @@ describe('stored companion state', () => {
 		expect(s.focus).toEqual(['charm', 'boss']);
 		expect(s.follow).toBe(false);
 		expect(s.keepAwake).toBe(false);
+		expect(s.trackAchievements).toBe(false);
+		expect(migrateSettings({ trackAchievements: true }).trackAchievements).toBe(true);
 		expect(migrateSettings({}).follow).toBe(true);
 	});
 	it('logs marks, follows the area, and forgets a mark on undo', async () => {

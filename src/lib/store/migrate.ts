@@ -81,6 +81,7 @@ export function migrateSettings(raw: unknown): Settings {
 		filter: ['all', 'missing', 'done', 'available', 'unavailable'].includes(r.filter as string) ? (r.filter as Settings['filter']) : 'all',
 		showExcluded: r.showExcluded !== false,
 		focus: Array.isArray(r.focus) ? [...new Set(r.focus.filter((c): c is CategoryId => typeof c === 'string' && CATEGORY_BY_ID.has(c as CategoryId)))] : [],
+		trackAchievements: r.trackAchievements === true,
 		follow: r.follow !== false,
 		keepAwake: r.keepAwake === true
 	};
