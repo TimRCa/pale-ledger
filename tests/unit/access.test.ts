@@ -43,7 +43,7 @@ const FACTS: Fact[] = [
 		items: LEG_EATER,
 		notWith: [[]],
 		with: ['ability-mothwing-cloak'],
-		source: 'Randomizer shop logic, Leg_Eater: needs a movement ability from the Fungal Wastes.'
+		source: 'Wiki, Fungal Wastes: going further in than Queen\'s Station needs the Mothwing Cloak.'
 	},
 	{
 		items: ['key-world-sense'],
@@ -71,8 +71,9 @@ const FACTS: Fact[] = [
 	},
 	{
 		items: ['boss-uumuu', 'hj-charged-lumafly'],
-		notWith: [[], ['ability-mothwing-cloak', 'ability-mantis-claw', 'ability-crystal-heart']],
-		source: "Wiki, Fog Canyon: the Teacher's Archives need the Shade Cloak or Isma's Tear."
+		notWith: [[], ['ability-mantis-claw']],
+		with: ['ability-mothwing-cloak'],
+		source: "Wiki, Fog Canyon: the Archives are behind a Shade Gate, or through the Crossroads passage with Crystal Heart, Mothwing Cloak, Monarch Wings or Isma's Tear."
 	},
 	{
 		items: ['hj-goam'],
@@ -98,12 +99,58 @@ const FACTS: Fact[] = [
 	{
 		items: ['dn-dream-nail'],
 		notWith: [[]],
-		source: 'Randomizer: the Resting Grounds need movement, the Lantern or the Tram Pass.'
+		source: 'Wiki, Resting Grounds: every way in needs something (Tram Pass, the Blue Lake path, the City lift or a drop from Crystal Peak).'
 	},
 	{
 		items: ['hog-sisters-of-battle', 'hog-winged-nosk'],
 		notWith: [['key-godtuner', 'boss-mantis-lords', 'boss-nosk']],
 		source: 'Wiki: these statues unlock by reaching them in the Pantheon of Hallownest.'
+	},
+	{
+		items: ['art-cyclone-slash', 'charm-jonis-blessing'],
+		notWith: [[], ['ability-mothwing-cloak']],
+		source: 'Wiki, Howling Cliffs: all three ways in need the Mantis Claw.'
+	},
+	{
+		items: ['stag-queens-gardens'],
+		notWith: [[], ['ability-mantis-claw', 'ability-mothwing-cloak']],
+		with: ['ability-ismas-tear'],
+		source: "Wiki, Queen's Gardens: entered from Fog Canyon with the Shade Cloak or Isma's Tear."
+	},
+	{
+		items: ['mask-hive'],
+		notWith: [['ability-mantis-claw', 'ability-monarch-wings']],
+		with: ['key-tram-pass', 'ability-mantis-claw'],
+		source: "Wiki, Hive: reached by tram to Kingdom's Edge (Tram Pass)."
+	},
+	{
+		items: ['hj-wingmould'],
+		notWith: [['dn-awoken-dream-nail', 'ability-mantis-claw', 'ability-mothwing-cloak', 'ability-crystal-heart']],
+		with: ['dn-awoken-dream-nail', 'ability-monarch-wings'],
+		source: 'Wiki, White Palace: the Palace Grounds need the Monarch Wings.'
+	},
+	{
+		items: ['boss-grey-prince-zote'],
+		notWith: [['boss-zote-colosseum', 'quest-rescue-bretta', 'dn-dream-nail']],
+		source: "Wiki, Grey Prince Zote: Bretta's basement only opens with the Monarch Wings."
+	},
+	{
+		items: ['boss-nosk'],
+		notWith: [['ability-mantis-claw']],
+		with: ['ability-mantis-claw', 'ability-monarch-wings'],
+		source: 'Wiki, Nosk: the hidden room needs the Monarch Wings or Crystal Heart.'
+	},
+	{
+		items: ['grub-peak-spikes'],
+		notWith: [['key-lumafly-lantern']],
+		with: ['key-lumafly-lantern', 'ability-mothwing-cloak'],
+		source: 'Wiki, Grub table #22: Mothwing Cloak.'
+	},
+	{
+		items: ['grub-waterways-east'],
+		notWith: [['ability-ismas-tear', 'ability-mantis-claw', 'key-simple-key-sly']],
+		with: ['key-tram-pass', 'ability-crystal-heart', 'ability-monarch-wings'],
+		source: "Wiki, Grub table #26: Crystal Heart and Monarch Wings, from the Kingdom's Edge side."
 	}
 ];
 

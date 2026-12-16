@@ -10,26 +10,25 @@ export const COLOSSEUM_ITEMS: ItemDef[] = [
 
 /* ------------------------------------------------------------------ Grimm Troupe */
 
-/** `route` is what this one flame needs on top of the tier's requirement (Randomizer logic). */
-type FlameRow = [slug: string, area: AreaId, where: string, marker: string, route?: Req];
+type FlameRow = [slug: string, area: AreaId, where: string, marker: string];
 const NOVICE: FlameRow[] = [
 	['greenpath', 'greenpath', 'in an open chamber in central Greenpath', 'lore-grimmkin-novice-greenpath'],
-	['crystal-peak', 'crystal-peak', 'on the west edge of Crystal Peak', 'lore-grimmkin-novice-crystal-peak', 'ability-crystal-heart'],
-	['city', 'city-of-tears', 'in the north-west City of Tears', 'lore-grimmkin-novice-city', { any: ['ability-mantis-claw', 'ability-crystal-heart', 'spell-desolate-dive'] }]
+	['crystal-peak', 'crystal-peak', 'on the west edge of Crystal Peak', 'lore-grimmkin-novice-crystal-peak'],
+	['city', 'city-of-tears', 'in the north-west City of Tears', 'lore-grimmkin-novice-city']
 ];
 const MASTER: FlameRow[] = [
 	['kings-pass', 'kings-pass', 'in King\'s Pass, above the entrance path', 'lore-grimmkin-master-kings-pass'],
-	['resting-grounds', 'resting-grounds', 'in the Resting Grounds, west of the dream altar', 'lore-grimmkin-master-resting-grounds', { any: ['ability-crystal-heart', 'ability-monarch-wings', 'ability-ismas-tear', 'spell-desolate-dive', 'key-tram-pass', 'key-simple-key-sly', 'key-simple-key-city', 'key-simple-key-basin', 'key-simple-key-lurker'] }],
+	['resting-grounds', 'resting-grounds', 'in the Resting Grounds, west of the dream altar', 'lore-grimmkin-master-resting-grounds'],
 	['kingdoms-edge', 'kingdoms-edge', 'above the ash fields of Kingdom\'s Edge', 'lore-grimmkin-master-kingdoms-edge']
 ];
 const NIGHTMARE: FlameRow[] = [
-	['fungal-core', 'fungal-wastes', 'in the Fungal Core below the Fungal Wastes', 'lore-grimmkin-nightmare-fungal', 'ability-monarch-wings'],
+	['fungal-core', 'fungal-wastes', 'in the Fungal Core below the Fungal Wastes', 'lore-grimmkin-nightmare-fungal'],
 	['waterways', 'royal-waterways', 'where the Royal Waterways meet the Ancient Basin', 'lore-grimmkin-nightmare-waterways'],
 	['hive', 'the-hive', 'on the west side of the Hive', 'lore-grimmkin-nightmare-hive']
 ];
 
 function flames(rows: FlameRow[], tier: 'Novice' | 'Master' | 'Nightmare', requires: Req): ItemDef[] {
-	return rows.map(([slug, area, where, marker, route]) => ({
+	return rows.map(([slug, area, where, marker]) => ({
 		id: `grimm-flame-${tier.toLowerCase()}-${slug}`,
 		name: `Grimmkin ${tier} flame (${slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())})`,
 		category: 'grimm',
@@ -37,7 +36,7 @@ function flames(rows: FlameRow[], tier: 'Novice' | 'Master' | 'Nightmare', requi
 		area,
 		summary: `One of three Grimmkin ${tier} flames for the Grimmchild.`,
 		how: `With the Grimmchild equipped, find the Grimmkin ${tier} ${where} (its flame shows on your map). Defeat it to absorb the flame.`,
-		requires: route ? { all: [requires, route] } : requires,
+		requires,
 		pack: 'grimm-troupe',
 		markers: [marker],
 		wiki: `Grimmkin_${tier}`,
