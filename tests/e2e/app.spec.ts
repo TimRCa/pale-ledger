@@ -160,6 +160,18 @@ test('reset progress starts a profile over and can be undone', async ({ page }) 
 	await expect.poll(() => storedLevel(page, 'charm-thorns-of-agony')).toBe(1);
 });
 
+test('new paths after a mark says what opened up and can be closed', async ({ page }) => {
+	await ready(page, '/item/ability-mantis-claw');
+	await page.getByRole('button', { name: 'Mark as done' }).click();
+	await ready(page, '/');
+	const card = page.getByRole('region', { name: 'New paths' });
+	await expect(card).toContainText('Mantis Claw opened new paths');
+	await card.getByRole('button', { name: 'Hide new paths' }).click();
+	await expect(card).toHaveCount(0);
+	await ready(page, '/');
+	await expect(page.getByText(/opened new paths/)).toHaveCount(0);
+});
+
 test('after a boss, Here asks about its reward without naming it', async ({ page }) => {
 	await ready(page, '/item/boss-mantis-lords');
 	await page.getByRole('button', { name: 'Mark as done' }).click();
@@ -251,6 +263,20 @@ test('spoiler switches open and close per field and reset on a new page', async 
 	await page.getByRole('link', { name: /Charms/ }).first().click();
 	await expect(page.getByRole('radiogroup', { name: 'Spoilers' }).getByRole('radio', { name: 'Spoiler-free' })).toHaveAttribute('aria-checked', 'true');
 	await expect(page.getByText('Lifeblood Core')).toHaveCount(0);
+});
+
+test('warnings open hint and full guide in place', async ({ page }) => {
+	await ready(page, '/areas/greenpath');
+	const card = page.getByRole('article', { name: 'A choice with consequences' }).filter({ hasText: 'boastful knight' });
+	await expect(card).not.toContainText("Zote's fate");
+	await card.getByRole('button', { name: /^Hint:/ }).click();
+	const open = page.getByRole('article', { name: "Zote's fate" });
+	await expect(open).toBeVisible();
+	await open.getByRole('button', { name: /^Full guide:/ }).click();
+	await expect(open.locator('.option')).toHaveCount(2);
+	await open.getByRole('button', { name: /^Hide:/ }).click();
+	await expect(card).toBeVisible();
+	await expect(page).toHaveURL(/areas\/greenpath/);
 });
 
 test('a warning link opens that warning on the choices page', async ({ page }) => {

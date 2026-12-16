@@ -3,9 +3,10 @@
 	import type { AreaId } from '#lib/data/types.ts';
 	import { app } from '#lib/store/app.svelte.ts';
 	import { warnings, displayName, suggestions } from '#lib/logic/guide.ts';
-	import { hereView, currentArea, areaKnown, latestSession, recentUnlocks, recentFollowUps, whereNext, makeFocus, inFocus } from '#lib/logic/companion.ts';
+	import { hereView, currentArea, areaKnown, latestSession, newPaths, recentFollowUps, whereNext, makeFocus, inFocus } from '#lib/logic/companion.ts';
 	import FollowUps from '#lib/ui/FollowUps.svelte';
 	import TrackScope from '#lib/ui/TrackScope.svelte';
+	import WarningCard from '#lib/ui/WarningCard.svelte';
 	import { trackView } from '#lib/ui/track.svelte.ts';
 	import { achievementSummary } from '#lib/logic/evaluate.ts';
 	import { achievementName } from '#lib/logic/guide.ts';
@@ -38,10 +39,7 @@
 	const areaName = $derived(known ? view.area.name : 'Undiscovered area');
 	const sess = $derived(latestSession(p));
 	// What the latest mark opened up, limited to what you track.
-	const unlock = $derived.by(() => {
-		const u = sess?.ongoing ? recentUnlocks(p, sess.session.entries, 3).find((x) => x.opened.some((i) => inFocus(i, tracked))) : undefined;
-		return u && { ...u, opened: u.opened.filter((i) => inFocus(i, tracked)) };
-	});
+	const unlock = $derived(sess?.ongoing ? newPaths(p, sess.session.entries, tracked) : undefined);
 	// "Did you also get…?" after the fights of this session.
 	const missed = $derived(sess?.ongoing ? recentFollowUps(p, sess.session.entries, 2, tracked) : []);
 	const unlockAreas = $derived.by(() => {
@@ -151,38 +149,31 @@
 			<div class="row">
 				<span class="spark"><Icon name="sparkle" size={22} /></span>
 				<div class="grow">
-					<strong>New paths</strong>
-					<div class="small muted">{unlock.item.name} put {unlock.opened.length} thing{unlock.opened.length > 1 ? 's' : ''} in reach{unlockAreas.some(([a]) => a === areaId) ? `, ${unlockAreas.find(([a]) => a === areaId)![1]} of them here` : ''}.</div>
+					<strong>{unlock.item.name} opened new paths</strong>
+					<div class="small muted">
+						{unlock.opened.length} {tracked ? 'tracked ' : ''}thing{unlock.opened.length > 1 ? 's are' : ' is'} now in reach{unlockAreas.some(([a]) => a === areaId) ? `, ${unlockAreas.find(([a]) => a === areaId)![1]} of them here` : ''}.
+					</div>
 				</div>
+				<button class="close" aria-label="Hide new paths" onclick={() => app.dismissFollowUp(unlock.item.id, `paths@${unlock.at}`)}><Icon name="x" size={18} /></button>
 			</div>
 			<div class="chips wrap">
 				{#each unlockAreas.slice(0, 5) as [a, n] (a)}
-					<button class="chip" aria-pressed={a === areaId} onclick={() => app.setHere(a)}>{areaLabel(a)} · {n}</button>
+					<button class="chip" aria-pressed={a === areaId} aria-label={a === areaId ? `${areaLabel(a)}: ${n}, you are here` : `Go to ${areaLabel(a)}: ${n}`} onclick={() => app.setHere(a)}>
+						{#if a === areaId}<Icon name="pin" size={15} />{:else}<Icon name="chevron" size={15} />{/if}{areaLabel(a)} · {n}
+					</button>
 				{/each}
 				{#if unlockAreas.length > 5}<span class="tiny muted more-areas">+{unlockAreas.length - 5} more areas</span>{/if}
 			</div>
+			<div class="tiny faint">Tap an area to see what is in reach there.</div>
 		</section>
 	{/if}
 
 	{#if view.pnrs.length || view.choices.length || globalWarns.length}
 		<div class="section-title"><span>Heads-up</span></div>
 		<div class="list">
-			{#each view.pnrs as x (x.id)}
-				<a class="link-row" href={to.choice(x.id)}><span class="warn-ico"><Icon name="warning" /></span><span class="grow small">{x.safeWarning}</span><Icon name="chevron" size={16} /></a>
-			{/each}
-			{#each view.choices as c (c.id)}
-				<a class="link-row" href={to.choice(c.id)}><span class="warn-ico"><Icon name="fork" /></span><span class="grow small">{c.safeWarning}</span><Icon name="chevron" size={16} /></a>
-			{/each}
-			{#each globalWarns as w (w.pnr?.id ?? w.choice?.id)}
-				<a class="link-row" href={to.choice(w.pnr?.id ?? w.choice!.id)}>
-					<span class="warn-ico"><Icon name="warning" /></span>
-					<span class="grow small">
-						{w.pnr?.safeWarning ?? w.choice?.safeWarning}
-						{#if w.pending.length}<span class="muted" style="display:block">Do first: {w.pending.map((i) => displayName(i, 0, p)).join(', ')}</span>{/if}
-					</span>
-					<Icon name="chevron" size={16} />
-				</a>
-			{/each}
+			{#each view.pnrs as x (x.id)}<WarningCard pnr={x} />{/each}
+			{#each view.choices as c (c.id)}<WarningCard choice={c} />{/each}
+			{#each globalWarns as w (w.pnr?.id ?? w.choice?.id)}<WarningCard pnr={w.pnr} choice={w.choice} />{/each}
 		</div>
 	{/if}
 
@@ -367,6 +358,18 @@
 	.ready-card .link-row a {
 		color: var(--text);
 	}
+	.unlock .close {
+		width: var(--tap);
+		height: var(--tap);
+		display: grid;
+		place-items: center;
+		margin: -10px -10px 0 0;
+		align-self: flex-start;
+		color: var(--muted);
+	}
+	.unlock .chip :global(svg) {
+		flex: 0 0 auto;
+	}
 	.spark {
 		color: var(--gold);
 		display: grid;
@@ -377,10 +380,6 @@
 	}
 	.more-areas {
 		align-self: center;
-	}
-	.warn-ico {
-		color: var(--warn);
-		display: grid;
 	}
 	.group-head {
 		width: 100%;

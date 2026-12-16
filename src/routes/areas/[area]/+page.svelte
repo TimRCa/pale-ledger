@@ -14,6 +14,7 @@
 	import Icon from '#lib/ui/Icon.svelte';
 	import { to } from '#lib/ui/nav.ts';
 	import TrackScope from '#lib/ui/TrackScope.svelte';
+	import WarningCard from '#lib/ui/WarningCard.svelte';
 	import { listFocus, focusItems } from '#lib/ui/track.svelte.ts';
 
 	const area = $derived(AREA_BY_ID.get(page.params.area as AreaId));
@@ -62,12 +63,8 @@
 		{#if pnrs.length || choices.length}
 			<div class="section-title"><span>Mind before going further</span></div>
 			<div class="list">
-				{#each pnrs as p (p.id)}
-					<a class="link-row" href={to.choice(p.id)}><Icon name="warning" size={18} /><span class="grow small">{spoil.level === 2 ? p.description : p.safeWarning}</span></a>
-				{/each}
-				{#each choices as c (c.id)}
-					<a class="link-row" href={to.choice(c.id)}><Icon name="fork" size={18} /><span class="grow small">{spoil.level === 2 ? c.title : c.safeWarning}</span></a>
-				{/each}
+				{#each pnrs as p (p.id)}<WarningCard pnr={p} level={spoil.level} />{/each}
+				{#each choices as c (c.id)}<WarningCard choice={c} level={spoil.level} />{/each}
 			</div>
 		{/if}
 

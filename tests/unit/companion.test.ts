@@ -3,7 +3,7 @@ import { describe, expect, it, beforeEach } from 'vitest';
 import { IDBFactory } from 'fake-indexeddb';
 import { ITEM_BY_ID, CATEGORY_BY_ID, AREAS, ACHIEVEMENT_BY_ID } from '#lib/data/index.ts';
 import { createProfile, maxLevel, type Profile } from '#lib/logic/progress.ts';
-import { followUps, recentFollowUps, makeFocus, achievementItemIds, achievementItems, inFocus, hereView, opensUp, sessions, latestSession, recentUnlocks, PRESETS, followArea, currentArea, areaChoices, whereNext, trackerItems, SESSION_GAP } from '#lib/logic/companion.ts';
+import { followUps, recentFollowUps, makeFocus, achievementItemIds, achievementItems, inFocus, hereView, opensUp, sessions, latestSession, recentUnlocks, newPaths, pathsKey, PATHS_TIME, PRESETS, followArea, currentArea, areaChoices, whereNext, trackerItems, SESSION_GAP } from '#lib/logic/companion.ts';
 import { migrateProfile, migrateSettings } from '#lib/store/migrate.ts';
 import { openStore } from '#lib/store/db.ts';
 import { app } from '#lib/store/app.svelte.ts';
@@ -78,6 +78,32 @@ describe('what opens up', () => {
 		expect(opened.some((i) => i.id === 'ability-mantis-claw')).toBe(false);
 		p.log = [{ id: 'ability-mantis-claw', level: 1, at: 10 }];
 		expect(recentUnlocks(p, p.log)[0].item.id).toBe('ability-mantis-claw');
+	});
+});
+
+describe('new paths card', () => {
+	const setup = () => {
+		const p = mark(createProfile('t', 'main'), 'ability-mothwing-cloak', 'ability-mantis-claw');
+		const log = [{ id: 'ability-mantis-claw', level: 1, at: 1000 }];
+		p.log = log;
+		return { p, log };
+	};
+	it('shows the latest mark that opened something, only with tracked things', () => {
+		const { p, log } = setup();
+		const u = newPaths(p, log, undefined, 2000)!;
+		expect(u.item.id).toBe('ability-mantis-claw');
+		const charms = newPaths(p, log, makeFocus(p, ['charm'], false), 2000);
+		if (charms) expect(charms.opened.every((i) => i.category === 'charm')).toBe(true);
+		expect(newPaths(p, log, { categories: ['ending'] }, 2000)).toBeUndefined();
+	});
+	it('goes away after a while, after three newer marks, or when closed', () => {
+		const { p, log } = setup();
+		expect(newPaths(p, log, undefined, 1000 + PATHS_TIME + 1)).toBeUndefined();
+		const later = [...log, ...['grub-1', 'grub-2', 'grub-3'].map((id, n) => ({ id, level: 1, at: 1100 + n }))];
+		expect(newPaths(p, later, undefined, 2000)).toBeUndefined();
+		p.dismissed = [pathsKey(newPaths(p, log, undefined, 2000)!)];
+		expect(newPaths(p, log, undefined, 2000)).toBeUndefined();
+		expect(newPaths(p, [{ id: 'ability-mantis-claw', level: 1, at: 1500 }], undefined, 2000)).toBeDefined(); // a new mark shows again
 	});
 });
 

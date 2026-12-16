@@ -254,10 +254,10 @@ export interface Unlock {
 }
 
 /** The latest marks that opened something up (newest first), from the given log entries. */
-export function recentUnlocks(p: Profile, entries: LogEntry[], limit = 2): Unlock[] {
+export function recentUnlocks(p: Profile, entries: LogEntry[], limit = 2, window = 12): Unlock[] {
 	const out: Unlock[] = [];
 	const seen = new Set<string>();
-	for (const e of [...entries].reverse().slice(0, 12)) {
+	for (const e of [...entries].reverse().slice(0, window)) {
 		if (seen.has(e.id)) continue;
 		seen.add(e.id);
 		const item = ITEM_BY_ID.get(e.id);
@@ -267,6 +267,23 @@ export function recentUnlocks(p: Profile, entries: LogEntry[], limit = 2): Unloc
 		if (out.length >= limit) break;
 	}
 	return out;
+}
+
+/** How long "new paths" stays on Here: until this many newer marks, or this long after the mark. */
+export const PATHS_MARKS = 3;
+export const PATHS_TIME = 30 * 60 * 1000;
+
+/** Key in profile.dismissed for a "new paths" card the player closed (per mark, so a later mark shows again). */
+export const pathsKey = (u: Unlock): string => `${u.item.id}>paths@${u.at}`;
+
+/**
+ * The "new paths" card for Here: the newest of the last few marks that opened something up,
+ * limited to the focus, unless it is older than PATHS_TIME or the player closed it.
+ */
+export function newPaths(p: Profile, entries: LogEntry[], focus?: Focus, now = Date.now()): Unlock | undefined {
+	const u = recentUnlocks(p, entries, PATHS_MARKS, PATHS_MARKS).find((x) => x.opened.some((i) => inFocus(i, focus)));
+	if (!u || now - u.at > PATHS_TIME || p.dismissed?.includes(pathsKey(u))) return undefined;
+	return { ...u, opened: u.opened.filter((i) => inFocus(i, focus)) };
 }
 
 /* ------------------------------------------------------------------ sessions */
