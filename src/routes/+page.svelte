@@ -3,7 +3,8 @@
 	import type { AreaId } from '#lib/data/types.ts';
 	import { app } from '#lib/store/app.svelte.ts';
 	import { warnings, displayName, suggestions } from '#lib/logic/guide.ts';
-	import { hereView, currentArea, areaKnown, latestSession, recentUnlocks, whereNext, makeFocus, inFocus } from '#lib/logic/companion.ts';
+	import { hereView, currentArea, areaKnown, latestSession, recentUnlocks, recentFollowUps, whereNext, makeFocus, inFocus } from '#lib/logic/companion.ts';
+	import FollowUps from '#lib/ui/FollowUps.svelte';
 	import { achievementSummary } from '#lib/logic/evaluate.ts';
 	import { achievementName } from '#lib/logic/guide.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
@@ -40,6 +41,8 @@
 		const u = sess?.ongoing ? recentUnlocks(p, sess.session.entries, 3).find((x) => x.opened.some((i) => inFocus(i, tracked))) : undefined;
 		return u && { ...u, opened: u.opened.filter((i) => inFocus(i, tracked)) };
 	});
+	// "Did you also get…?" after the fights of this session.
+	const missed = $derived(sess?.ongoing ? recentFollowUps(p, sess.session.entries) : []);
 	const unlockAreas = $derived.by(() => {
 		if (!unlock) return [];
 		const m = new Map<AreaId, number>();
@@ -137,6 +140,10 @@
 			{/if}
 		</section>
 	{/if}
+
+	{#each missed as m (m.source.id)}
+		<FollowUps source={m.source} items={m.items} title={`After ${m.source.name}: did you also get…?`} />
+	{/each}
 
 	{#if unlock}
 		<section class="card unlock" aria-label="New paths">

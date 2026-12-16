@@ -3,7 +3,7 @@ import { describe, expect, it, beforeEach } from 'vitest';
 import { IDBFactory } from 'fake-indexeddb';
 import { ITEM_BY_ID, CATEGORY_BY_ID, AREAS, ACHIEVEMENT_BY_ID } from '#lib/data/index.ts';
 import { createProfile, maxLevel, type Profile } from '#lib/logic/progress.ts';
-import { makeFocus, achievementItemIds, achievementItems, inFocus, hereView, opensUp, sessions, latestSession, recentUnlocks, PRESETS, followArea, currentArea, areaChoices, whereNext, trackerItems, SESSION_GAP } from '#lib/logic/companion.ts';
+import { followUps, recentFollowUps, makeFocus, achievementItemIds, achievementItems, inFocus, hereView, opensUp, sessions, latestSession, recentUnlocks, PRESETS, followArea, currentArea, areaChoices, whereNext, trackerItems, SESSION_GAP } from '#lib/logic/companion.ts';
 import { migrateProfile, migrateSettings } from '#lib/store/migrate.ts';
 import { openStore } from '#lib/store/db.ts';
 import { app } from '#lib/store/app.svelte.ts';
@@ -142,6 +142,51 @@ describe('tracking achievements', () => {
 	});
 });
 
+describe('you might have missed', () => {
+	it('after a fight: its reward first, then what it opened in the same area', () => {
+		const p = mark(createProfile('t', 'main'), 'boss-mantis-lords');
+		const f = followUps(p, 'boss-mantis-lords');
+		expect(f[0]).toMatchObject({ kind: 'reward' });
+		expect(f[0].item.id).toBe('charm-mark-of-pride');
+		expect(f.length).toBeLessThanOrEqual(3);
+		for (const x of f.slice(1)) {
+			expect(x.kind).toBe('nearby');
+			expect(x.item.area).toBe('fungal-wastes');
+		}
+	});
+	it('nothing before the fight is marked, nothing done, nothing waved off', () => {
+		const p = createProfile('t', 'main');
+		expect(followUps(p, 'boss-mantis-lords')).toEqual([]);
+		mark(p, 'boss-mantis-lords', 'charm-mark-of-pride');
+		expect(followUps(p, 'boss-mantis-lords').map((x) => x.item.id)).not.toContain('charm-mark-of-pride');
+		const first = followUps(p, 'boss-mantis-lords')[0].item.id;
+		p.dismissed = [`boss-mantis-lords>${first}`];
+		expect(followUps(p, 'boss-mantis-lords').map((x) => x.item.id)).not.toContain(first);
+	});
+	it('never suggests endings, other fights, journal entries or one side of a choice', () => {
+		const p = createProfile('t', 'main');
+		for (const i of ITEM_BY_ID.values()) if (['boss', 'warrior', 'dreamer', 'colosseum', 'grimm'].includes(i.category)) mark(p, i.id);
+		for (const i of ITEM_BY_ID.values())
+			for (const f of followUps(p, i.id, 99)) {
+				expect(['ending', 'boss', 'warrior', 'journal', 'hall-of-gods', 'pantheon', 'colosseum', 'dreamer']).not.toContain(f.item.category);
+				expect(f.item.choice).toBeUndefined();
+			}
+		expect(followUps(p, 'boss-hollow-knight')).toEqual([]);
+	});
+	it('only abilities and other non-fights give no follow-ups', () => {
+		const p = mark(createProfile('t', 'main'), 'ability-mothwing-cloak');
+		expect(followUps(p, 'ability-mothwing-cloak')).toEqual([]);
+	});
+	it('collects them from the session, newest fight first', () => {
+		const p = mark(createProfile('t', 'main'), 'boss-mantis-lords', 'boss-dung-defender');
+		p.log = [
+			{ id: 'boss-mantis-lords', level: 1, at: 1 },
+			{ id: 'boss-dung-defender', level: 1, at: 2 }
+		];
+		expect(recentFollowUps(p, p.log).map((x) => x.source.id)).toEqual(['boss-dung-defender', 'boss-mantis-lords']);
+	});
+});
+
 describe('reset progress', () => {
 	it('clears the progress of one profile, keeps notes unless asked, and undoes in one step', async () => {
 		await app.init(await openStore());
@@ -198,6 +243,7 @@ describe('stored companion state', () => {
 			{ id: 'b', level: 1, at: 5 }
 		]);
 		expect(migrateProfile({ name: 'x' }).log).toBeUndefined();
+		expect(migrateProfile({ name: 'x', dismissed: ['a>b', 'a>b', 'junk', 3] }).dismissed).toEqual(['a>b']);
 		const s = migrateSettings({ focus: ['charm', 'nope', 'charm', 'boss'], follow: false });
 		expect(s.focus).toEqual(['charm', 'boss']);
 		expect(s.follow).toBe(false);

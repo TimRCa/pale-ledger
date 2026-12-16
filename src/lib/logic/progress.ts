@@ -25,6 +25,8 @@ export interface Profile {
 	lastArea?: string;
 	/** Recent single marks, newest last (capped at LOG_MAX). Drives "this session", the recap and "new paths". */
 	log?: LogEntry[];
+	/** Follow-up suggestions the player waved off, as `source>item` (e.g. after a boss: its reward). */
+	dismissed?: string[];
 	/** Set once the player has finished or skipped Quick setup. */
 	setupDone?: boolean;
 	schema: number;

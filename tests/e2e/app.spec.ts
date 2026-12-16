@@ -143,6 +143,20 @@ test('reset progress starts a profile over and can be undone', async ({ page }) 
 	await expect.poll(() => storedLevel(page, 'charm-thorns-of-agony')).toBe(1);
 });
 
+test('after a boss, Here asks about its reward without naming it', async ({ page }) => {
+	await ready(page, '/item/boss-mantis-lords');
+	await page.getByRole('button', { name: 'Mark as done' }).click();
+	await ready(page, '/');
+	const box = page.getByRole('region', { name: /After Mantis Lords/ });
+	await expect(box).toContainText('A charm from this fight');
+	await expect(box).not.toContainText('Mark of Pride');
+	await box.getByRole('button', { name: 'Show names' }).click();
+	await expect(box).toContainText('Mark of Pride');
+	await box.getByRole('button', { name: 'Got Mark of Pride' }).click();
+	await expect.poll(() => storedLevel(page, 'charm-mark-of-pride')).toBe(1);
+	await expect(box).not.toContainText('Mark of Pride');
+});
+
 test('live search finds items by name and alias', async ({ page }) => {
 	await ready(page, '/search');
 	await page.getByRole('searchbox', { name: 'Search' }).fill('thorns');

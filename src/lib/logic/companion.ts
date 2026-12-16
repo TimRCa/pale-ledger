@@ -4,7 +4,7 @@
  */
 import { ACHIEVEMENTS, AREAS, AREA_BY_ID, CATEGORIES, CHOICES, COMPLETION, ITEMS, ITEMS_BY_AREA, ITEM_BY_ID, POINTS_OF_NO_RETURN } from '#lib/data/index.ts';
 import type { AchievementDef, AreaDef, AreaId, CategoryId, ChoiceDef, ItemDef, PointOfNoReturn } from '#lib/data/types.ts';
-import { achievementStatus, choiceTaken, completion, completionCategory, itemStatus, reqMet, ruleItems, tally, type AchievementStatus, type ItemStatus, type Tally } from './evaluate';
+import { DEPENDENTS, achievementStatus, choiceTaken, completion, completionCategory, itemStatus, reqMet, ruleItems, tally, type AchievementStatus, type ItemStatus, type Tally } from './evaluate';
 import { priority, revealed } from './guide';
 import { isDone, levelOf, type LogEntry, type Profile } from './progress';
 
@@ -165,6 +165,58 @@ export function currentArea(p: Profile): AreaId {
 /** The area to follow to after marking `item`: stay if the item also belongs to the current area. */
 export function followArea(item: ItemDef, current?: string): AreaId {
 	return current && inArea(item, current) ? (current as AreaId) : item.area;
+}
+
+/* ------------------------------------------------------------------ you might have missed */
+
+/** Marks that can have something to pick up right after them: fights. */
+const FOLLOW_SOURCES: CategoryId[] = ['boss', 'warrior', 'dreamer', 'colosseum', 'grimm'];
+/** Never suggested as a follow-up: they come with the fight itself, or are other fights and goals. */
+const NOT_FOLLOW_UPS: CategoryId[] = ['journal', 'boss', 'warrior', 'dreamer', 'ending', 'hall-of-gods', 'pantheon', 'colosseum'];
+
+export interface FollowUp {
+	item: ItemDef;
+	/** `reward`: only got by winning this fight. `nearby`: in the same area and needed this fight. */
+	kind: 'reward' | 'nearby';
+}
+
+/**
+ * "Did you also get…?" after a fight: its rewards, and things in the same area that needed the
+ * fight and are reachable now. Only open items, never ones the player waved off; at most `limit`.
+ */
+export function followUps(p: Profile, sourceId: string, limit = 3): FollowUp[] {
+	const src = ITEM_BY_ID.get(sourceId);
+	if (!src || !FOLLOW_SOURCES.includes(src.category) || levelOf(p, sourceId) === 0) return [];
+	const waved = new Set((p.dismissed ?? []).filter((k) => k.startsWith(`${sourceId}>`)).map((k) => k.slice(sourceId.length + 1)));
+	const open = (i: ItemDef) => {
+		// Choices are the player's call: never nudge toward one side.
+		if (isDone(p, i) || waved.has(i.id) || i.everything === false || i.choice || NOT_FOLLOW_UPS.includes(i.category)) return false;
+		const s = itemStatus(p, i);
+		return s !== 'excluded' && s !== 'missed';
+	};
+	const out: FollowUp[] = [];
+	for (const i of ITEMS) if (i.implies?.includes(sourceId) && open(i)) out.push({ item: i, kind: 'reward' });
+	for (const id of DEPENDENTS.get(sourceId) ?? []) {
+		const i = ITEM_BY_ID.get(id)!;
+		if (out.some((o) => o.item.id === id)) continue;
+		if (!inArea(i, src.area) && !(src.extraAreas ?? []).some((a) => inArea(i, a))) continue;
+		if (open(i) && isOpen(itemStatus(p, i))) out.push({ item: i, kind: 'nearby' });
+	}
+	return out.slice(0, limit);
+}
+
+/** Recent fights (newest first) from the given log entries that still have follow-ups. */
+export function recentFollowUps(p: Profile, entries: LogEntry[], sources = 2): { source: ItemDef; items: FollowUp[] }[] {
+	const out: { source: ItemDef; items: FollowUp[] }[] = [];
+	const seen = new Set<string>();
+	for (const e of [...entries].reverse()) {
+		if (seen.has(e.id)) continue;
+		seen.add(e.id);
+		const items = followUps(p, e.id);
+		if (items.length) out.push({ source: ITEM_BY_ID.get(e.id)!, items });
+		if (out.length >= sources) break;
+	}
+	return out;
 }
 
 /* ------------------------------------------------------------------ what just opened up */

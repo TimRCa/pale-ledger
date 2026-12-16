@@ -66,6 +66,7 @@ function buildProfile(raw: unknown): Profile {
 		lastCategory: typeof r.lastCategory === 'string' ? r.lastCategory : undefined,
 		lastArea: typeof r.lastArea === 'string' ? r.lastArea : undefined,
 		log: logList(r.log),
+		dismissed: Array.isArray(r.dismissed) ? [...new Set(r.dismissed.filter((x): x is string => typeof x === 'string' && x.includes('>')))] : undefined,
 		setupDone: r.setupDone === true ? true : undefined,
 		schema: SCHEMA_VERSION
 	};

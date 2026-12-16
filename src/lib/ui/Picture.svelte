@@ -8,8 +8,9 @@
 	import Icon from './Icon.svelte';
 
 	/** Item artwork, or the category's line icon when there is none. Unrevealed items only get the category picture. */
-	let { item, size = 32, show = false }: { item: ItemDef; size?: number; show?: boolean } = $props();
-	const own = $derived(show || revealed(item, spoil.level, app.level(item.id) > 0));
+	let { item, size = 32, show = false, generic = false }: { item: ItemDef; size?: number; show?: boolean; generic?: boolean } = $props();
+	// `generic`: only the category picture, even for a known item (when the name is withheld).
+	const own = $derived(!generic && (show || revealed(item, spoil.level, app.level(item.id) > 0)));
 	const src = $derived(itemPicture(item, own));
 	let failed = $state(false);
 </script>

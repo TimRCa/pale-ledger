@@ -24,7 +24,7 @@ interface UndoEntry {
 }
 
 /** The parts of a profile that "Reset progress" clears. */
-type ProgressPart = Pick<Profile, 'items' | 'achievements' | 'notes' | 'favorites' | 'later' | 'log' | 'lastArea' | 'lastCategory'>;
+type ProgressPart = Pick<Profile, 'items' | 'achievements' | 'notes' | 'favorites' | 'later' | 'log' | 'lastArea' | 'lastCategory' | 'dismissed'>;
 
 export interface ResetOptions {
 	/** Also clear notes, favourites and the Later list. */
@@ -120,6 +120,15 @@ class AppState {
 			const lower = new Map(changes.filter((c) => c.after < c.before).map((c) => [c.id, c.after]));
 			if (lower.size) p.log = p.log.filter((e) => !lower.has(e.id) || e.level <= lower.get(e.id)!);
 		}
+	}
+
+	/** Stop suggesting `item` as a follow-up of `source` on this profile. */
+	dismissFollowUp(source: string, item: string) {
+		const p = this.profile;
+		const key = `${source}>${item}`;
+		if (p.dismissed?.includes(key)) return;
+		p.dismissed = [...(p.dismissed ?? []), key];
+		this.persist(p);
 	}
 
 	/** Set where the player is now (Here screen). */
@@ -300,13 +309,15 @@ class AppState {
 			later: snap.later,
 			log: snap.log,
 			lastArea: snap.lastArea,
-			lastCategory: snap.lastCategory
+			lastCategory: snap.lastCategory,
+			dismissed: snap.dismissed
 		};
 		p.items = {};
 		p.achievements = {};
 		p.log = undefined;
 		p.lastArea = undefined;
 		p.lastCategory = undefined;
+		p.dismissed = undefined;
 		if (opts.notes) {
 			p.notes = {};
 			p.favorites = [];
