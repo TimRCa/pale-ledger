@@ -11,7 +11,7 @@
 	<section class="card stack">
 		<h2>Pale Ledger</h2>
 		<p class="small">An unofficial, offline companion and progress tracker for Hollow Knight with all four free content packs (Hidden Dreams, The Grimm Troupe, Lifeblood, Godmaster). No account, no ads, no tracking: your progress stays on this device.</p>
-		<p class="small muted">Not affiliated with or endorsed by Team Cherry. Hollow Knight and all related names are trademarks of Team Cherry. The world map is the Hollow Knight Wiki's “Updated_Map.png” as tiled by hollowknightinteractivemap.com, under CC BY-SA 3.0. Item pictures are small icons from the same sources (wiki image files showing Team Cherry's in-game art), used only to identify items. The interface icons are original. No sprites, music or other game files are included.</p>
+		<p class="small muted">Not affiliated with or endorsed by Team Cherry. Hollow Knight and all related names are trademarks of Team Cherry. The world map is the Hollow Knight Wiki's “Updated_Map.png” as tiled by hollowknightinteractivemap.com, under CC BY-SA 3.0. Item pictures are small icons from the same sources, and boss pictures come from the Hollow Knight Fandom wiki (CC BY-SA 3.0); all show Team Cherry's in-game art and are used only to identify items. The interface icons are original. No sprites, music or other game files are included.</p>
 		<p class="tiny faint">Dataset {DATA_VERSION} · {ITEMS.length} elements · {ACHIEVEMENTS.length} achievements</p>
 	</section>
 

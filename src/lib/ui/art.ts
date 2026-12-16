@@ -4,6 +4,7 @@
  */
 import { asset } from '$app/paths';
 import { MARKER_POS, MARKER_ICON, MAP_SIZE } from '#lib/data/art.ts';
+import { ITEM_ART } from '#lib/data/boss-art.ts';
 import type { CategoryId, ItemDef } from '#lib/data/types.ts';
 
 export { MAP_SIZE };
@@ -41,11 +42,12 @@ type Asset = Parameters<typeof asset>[0];
 const icon = (name: string) => asset(`art/icons/${name}.webp` as Asset);
 
 /**
- * Picture for an item: its own icon (from its first map marker that has one), else its category's,
+ * Picture for an item: its boss picture, else its own icon (from its first map marker that has one), else its category's,
  * else none. With `own = false` (item not revealed at the spoiler level) only the category picture.
  */
 export function itemPicture(item: ItemDef, own = true): string | undefined {
 	if (own) {
+		if (ITEM_ART[item.id]) return asset(`art/bosses/${ITEM_ART[item.id]}.webp` as Asset);
 		const n = (item.markers ?? []).map((m) => MARKER_ICON[m]).find(Boolean);
 		if (n) return icon(n);
 	}

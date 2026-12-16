@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { CATEGORY_BY_ID, AREA_BY_ID } from '#lib/data/index.ts';
 	import { app } from '#lib/store/app.svelte.ts';
-	import { completion, achievementSummary, everything, globalAchievements } from '#lib/logic/evaluate.ts';
+	import { completion, completionByCategory, achievementSummary, everything, globalAchievements } from '#lib/logic/evaluate.ts';
 	import { suggestions, warnings, displayName } from '#lib/logic/guide.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import Progress from '#lib/ui/Progress.svelte';
@@ -15,7 +15,7 @@
 	const every = $derived(everything(app.profile));
 	const next = $derived(suggestions(app.profile, { limit: 6 }));
 	const warns = $derived(warnings(app.profile));
-	const missingGroups = $derived(comp.groups.filter((g) => g.done < g.total).sort((a, b) => b.total - b.done - (a.total - a.done)));
+	const missingGroups = $derived(completionByCategory(comp).filter((g) => g.done < g.total).sort((a, b) => b.total - b.done - (a.total - a.done)));
 	const lastCat = $derived(app.profile.lastCategory ? CATEGORY_BY_ID.get(app.profile.lastCategory as never) : undefined);
 	const lastArea = $derived(app.profile.lastArea ? AREA_BY_ID.get(app.profile.lastArea as never) : undefined);
 	const ready = $derived(ach.list.filter((x) => x.status === 'ready').length);
@@ -87,9 +87,9 @@
 	{#if missingGroups.length}
 		<div class="section-title"><span>Missing for 112%</span><a href={to.completion()} class="tiny">Details</a></div>
 		<div class="list">
-			{#each missingGroups.slice(0, 6) as g (g.group)}
-				<a class="link-row" href={to.completion()}>
-					<span class="grow">{g.group}</span>
+			{#each missingGroups.slice(0, 6) as g (g.category)}
+				<a class="link-row" href={to.category(g.category)}>
+					<span class="grow">{g.name}</span>
 					<span class="badge gold">+{g.total - g.done}%</span>
 				</a>
 			{/each}

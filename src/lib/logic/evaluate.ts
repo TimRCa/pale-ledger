@@ -193,6 +193,25 @@ export function completion(p: Profile): CompletionResult {
 	return { percent: entries.reduce((s, e) => s + (e.done ? e.entry.percent : 0), 0), max: 112, entries, groups };
 }
 
+/** The checklist category a completion entry is tracked in (so every entry lives in exactly one list). */
+export function completionCategory(e: CompletionEntry): CategoryId {
+	if (e.rule.kind === 'count') return e.rule.category;
+	return ITEM_BY_ID.get(e.rule.kind === 'item' ? e.rule.item : e.rule.items[0])!.category;
+}
+
+/** Completion per checklist category, in checklist order: done and total percent. */
+export function completionByCategory(r: CompletionResult): { category: CategoryId; name: string; done: number; total: number }[] {
+	return CATEGORIES.map((c) => {
+		const list = r.entries.filter((x) => completionCategory(x.entry) === c.id);
+		return {
+			category: c.id,
+			name: c.name,
+			done: list.reduce((s, x) => s + (x.done ? x.entry.percent : 0), 0),
+			total: list.reduce((s, x) => s + x.entry.percent, 0)
+		};
+	}).filter((c) => c.total > 0);
+}
+
 /** Items that contribute directly or via a count to completion. */
 export const COMPLETION_ITEM_IDS: Set<string> = new Set(
 	COMPLETION.flatMap((c) =>

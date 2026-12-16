@@ -211,3 +211,25 @@ describe('bundled artwork', () => {
 		expect(used.filter((m) => !MARKER_POS[m])).toEqual([]);
 	});
 });
+
+import { ITEM_ART } from '../../src/lib/data/boss-art.ts';
+import { completion, completionByCategory } from '../../src/lib/logic/evaluate.ts';
+import { createProfile } from '../../src/lib/logic/progress.ts';
+describe('boss pictures', () => {
+	it('has a file for every boss picture and only for real items', () => {
+		const ids = new Set(ITEMS.map((i) => i.id));
+		expect(Object.keys(ITEM_ART).filter((id) => !ids.has(id))).toEqual([]);
+		const missing = [...new Set(Object.values(ITEM_ART))].filter((n) => !existsSync(new URL(`../../static/art/bosses/${n}.webp`, import.meta.url)));
+		expect(missing).toEqual([]);
+	});
+	it('covers every boss and Warrior Dream', () => {
+		expect(ITEMS.filter((i) => (i.category === 'boss' || i.category === 'warrior') && !ITEM_ART[i.id]).map((i) => i.id)).toEqual([]);
+	});
+});
+describe('one list per item', () => {
+	it('splits the 112% over checklist categories without losing any', () => {
+		const cats = completionByCategory(completion(createProfile('Test', 'main')));
+		expect(cats.reduce((s, c) => s + c.total, 0)).toBe(112);
+		expect(cats.find((c) => c.category === 'charm')?.total).toBe(40);
+	});
+});

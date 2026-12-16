@@ -9,7 +9,7 @@
 	import Picture from './Picture.svelte';
 	import { to } from './nav.ts';
 
-	let { item, status }: { item: ItemDef; status: ItemStatus } = $props();
+	let { item, status, points }: { item: ItemDef; status: ItemStatus; points?: number } = $props();
 	const lvl = $derived(app.level(item.id));
 	const max = $derived(maxLevel(item));
 	const name = $derived(displayName(item, app.settings.spoiler, app.profile));
@@ -19,6 +19,7 @@
 	<a class="art" href={to.item(item.id)} aria-label={`Open ${name}`}>
 		<Picture {item} size={56} />
 		{#if item.charm}<span class="num">#{item.charm.number}</span>{/if}
+		{#if points}<span class="pts" title="Counts toward 112%">{points}%</span>{/if}
 	</a>
 	<button class="label" onclick={() => app.toggle(item.id)} aria-pressed={lvl >= max} aria-label={`${lvl >= max ? 'Unmark' : 'Mark'} ${name}`}>
 		<span class="tick">{#if max > 1}{lvl}/{max}{:else if lvl >= max}<Icon name="check" size={14} />{/if}</span>
@@ -49,6 +50,22 @@
 		left: 8px;
 		font-size: 0.7rem;
 		color: var(--faint);
+	}
+	.pts {
+		position: absolute;
+		top: 6px;
+		right: 6px;
+		font-size: 0.66rem;
+		font-weight: 700;
+		line-height: 1;
+		padding: 3px 5px;
+		border-radius: 6px;
+		color: #1a1406;
+		background: var(--gold);
+	}
+	.done .pts {
+		background: var(--done);
+		color: #06140e;
 	}
 	.label {
 		display: flex;

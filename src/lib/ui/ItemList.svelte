@@ -85,7 +85,7 @@
 		{#if app.settings.view === 'grid'}
 			<div class="grid">
 				{#each g.list as r (r.item.id)}
-					<ItemCard item={r.item} status={r.status} />
+					<ItemCard item={r.item} status={r.status} points={points(r.item.id) || undefined} />
 				{/each}
 			</div>
 		{:else}
