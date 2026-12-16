@@ -47,7 +47,7 @@ export const RELIC_ITEMS: ItemDef[] = [
 		['resting-crypts', 'resting-grounds', 'Resting Grounds crypts', 'In the crypts east of the lift, behind several cracked walls.', 'spell-desolate-dive', 'seal-resting-catacombs'],
 		['city-kings-station', 'city-of-tears', "King's Station", 'In the King\'s Station Stag Station area, above the platform.', { any: ['ability-shade-cloak', 'ability-crystal-heart', 'ability-monarch-wings', 'key-tram-pass', 'key-simple-key-sly', 'key-simple-key-city', 'key-simple-key-basin', 'key-simple-key-lurker', { all: ['spell-desolate-dive', 'key-lumafly-lantern'] }] }, 'seal-city-kings-station'],
 		['grubfather', 'forgotten-crossroads', 'Grubfather', 'Grubfather reward for 23 Grubs.', 'count:grub:23', 'seal-grubfather', { cost: { grubs: 23 } }],
-		['fog-crossroads', 'fog-canyon', 'East Fog Canyon', 'In the north-east Fog Canyon room that connects to the Crossroads, hidden behind the left wall.', { any: ['ability-shade-cloak', 'ability-ismas-tear'] }, 'seal-fog-crossroads'],
+		['fog-crossroads', 'fog-canyon', 'East Fog Canyon', 'In the north-east Fog Canyon room that connects to the Crossroads, hidden behind the left wall.', { any: ['ability-shade-cloak', 'ability-ismas-tear'] }, 'seal-fog-crossroads', { approx: true, reqNote: 'Skilled players can also clear the acid from the Crossroads\' hidden passage with Crystal Heart, Mothwing Cloak or Monarch Wings.' }],
 		['fog-cocoon', 'fog-canyon', 'Lifeblood cocoon room', 'In the chamber with the Lifeblood cocoon north-east of the Overgrown Mound.', undefined, 'seal-fog-northeast'],
 		['gardens', 'queens-gardens', "Queen's Gardens", 'North-west of the Queen\'s Gardens Stag Station, past the thorns, on the way towards the White Lady.', { any: [{ all: ['ability-monarch-wings', { any: ['ability-crystal-heart', 'key-lumafly-lantern'] }] }, { all: ['ability-mantis-claw', 'ability-mothwing-cloak'] }] }, 'seal-gardens'],
 		['fungal-mantis', 'fungal-wastes', 'Mantis treasury', 'In the Mantis Lords\' reward room (after defeating them).', 'boss-mantis-lords', 'seal-fungal-mantis-village'],
@@ -70,7 +70,7 @@ export const RELIC_ITEMS: ItemDef[] = [
 		['shade-cloak', 'the-abyss', 'Shade Cloak room', 'West of the pedestal where the Shade Cloak is taken, at the far east of the Abyss.', { all: ['ability-kings-brand', 'ability-shade-cloak'] }, 'egg-abyss-shade-cloak', { spoiler: 2 }],
 		['seer', 'resting-grounds', 'Seer', 'Seer reward for 1200 Essence.', 'dn-dream-nail', 'egg-seer', { cost: { essence: 1200 }, spoiler: 1 }],
 		['birthplace', 'the-abyss', 'Birthplace', 'In the south of the Birthplace, which opens only while you carry Kingsoul.', 'charm-kingsoul', 'egg-abyss-birthplace', { spoiler: 2 }],
-		['lifeblood', 'the-abyss', 'Lifeblood Core chamber', 'In the chamber below the Lifeblood Core pedestal.', { all: ['ability-kings-brand', 'ability-crystal-heart'] }, 'egg-abyss-lifeblood', { spoiler: 2, missable: 'The Lifeblood Core room seals for good once you take the charm and leave. Take this egg first.' }]
+		['lifeblood', 'the-abyss', 'Lifeblood Core chamber', 'Behind the Lifeblood door in the west of the Abyss, in a secret path below the Lifeblood Core room. Getting there needs Crystal Heart.', { all: ['ability-kings-brand', 'ability-crystal-heart', { any: ['charm-lifeblood-heart', 'charm-jonis-blessing'] }] }, 'egg-abyss-lifeblood', { spoiler: 2, approx: true, reqNote: 'The door needs 14 Lifeblood masks (15 with Joni\'s Blessing).', missable: 'The Lifeblood Core room seals for good once you take the charm and leave. Take this egg first.' }]
 	])
 ];
 

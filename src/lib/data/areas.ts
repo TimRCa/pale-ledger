@@ -41,7 +41,9 @@ export const AREAS: AreaDef[] = [
 		name: 'Greenpath',
 		aliases: ['Lake of Unn', 'Stone Sanctuary'],
 		summary: 'Overgrown, mossy region west of the Crossroads.',
-		accessNote: 'West exit of the Forgotten Crossroads. No requirements.',
+		requires: { any: ['spell-vengeful-spirit', 'spell-desolate-dive'] },
+		accessNote:
+			'West exit of the Forgotten Crossroads, blocked by an Elder Baldur: kill it with a spell, usually Vengeful Spirit from the Ancestral Mound. Without one you can still come in the back way from Fog Canyon, through the Fungal Wastes and Queen\'s Station.',
 		mapSlug: 'greenpath',
 		wiki: 'Greenpath',
 		spoiler: 0
@@ -64,7 +66,7 @@ export const AREAS: AreaDef[] = [
 		aliases: ["Teacher's Archives", 'Overgrown Mound'],
 		summary: 'Misty, jellyfish-filled caverns between Greenpath, the Crossroads and the Fungal Wastes.',
 		accessNote:
-			'The western part opens from Greenpath and Queen\'s Station with no requirements. East of the acid, the Teacher\'s Archives need Isma\'s Tear (or the Shade Cloak).',
+			'The western part opens from Greenpath and Queen\'s Station with no requirements. The east part with the Teacher\'s Archives lies behind a Shade Gate (Shade Cloak) or across acid (Isma\'s Tear), either from a hidden passage in the Crossroads or from the Fungal Wastes near the Leg Eater. Skilled players can also clear the acid from the Crossroads\' hidden passage with Crystal Heart, Mothwing Cloak or Monarch Wings.',
 		mapSlug: 'fog-canyon',
 		wiki: 'Fog_Canyon',
 		spoiler: 0
