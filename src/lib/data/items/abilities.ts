@@ -15,21 +15,21 @@ export const ABILITY_ITEMS: ItemDef[] = [
 		summary: 'Lets you cling to walls and jump off them.',
 		how: 'Go through the Mantis Village in the south-west of the Fungal Wastes. The claw lies on a ledge in a side room above the village; Mantis Youths attack on the way.',
 		hint: 'A sharp claw lies forgotten near a village of warriors.',
-		requires: 'ability-mothwing-cloak', markers: ['ability-mantis-claw'], spoiler: 0
+		requires: { any: ['ability-mothwing-cloak', 'ability-monarch-wings'] }, markers: ['ability-mantis-claw'], spoiler: 0
 	},
 	{
 		id: 'ability-crystal-heart', name: 'Crystal Heart', aliases: ['Super dash', 'Superdash'], category: 'ability', area: 'crystal-peak',
 		summary: 'Charge up and launch into a long, fast super dash.',
 		how: 'In the east of Crystal Peak, ride and climb through the conveyor rooms to a chamber with a dead mining golem. Its crystal core is the Crystal Heart.',
 		hint: 'Something powerful beats deep inside the mines.',
-		requires: { all: ['ability-mantis-claw', 'ability-mothwing-cloak'] }, markers: ['ability-crystal-heart'], spoiler: 0
+		requires: { any: ['ability-monarch-wings', { all: ['ability-mantis-claw', 'ability-mothwing-cloak'] }] }, markers: ['ability-crystal-heart'], spoiler: 0
 	},
 	{
 		id: 'ability-monarch-wings', name: 'Monarch Wings', aliases: ['Double jump'], category: 'ability', area: 'ancient-basin',
 		summary: 'Lets you jump a second time in mid-air.',
 		how: 'Defeat Broken Vessel in the Ancient Basin. The wings are in the room past its arena.',
 		hint: 'Something light was dropped far below the rainy city.',
-		requires: { all: ['ability-mantis-claw', 'ability-crystal-heart'] }, implies: ['boss-broken-vessel'], markers: ['ability-monarch-wings'], spoiler: 1
+		requires: 'ability-crystal-heart', implies: ['boss-broken-vessel'], markers: ['ability-monarch-wings'], spoiler: 1
 	},
 	{
 		id: 'ability-ismas-tear', name: "Isma's Tear", aliases: ['Acid armour', 'Acid swim'], category: 'ability', area: 'royal-waterways', place: "Isma's Grove",
@@ -43,14 +43,14 @@ export const ABILITY_ITEMS: ItemDef[] = [
 		summary: 'Upgrades the dash: pass through enemies and black Shade Gates while invulnerable.',
 		how: 'In the far east of the Abyss. Use the Monarch Wings to climb the void-filled rooms; the cloak waits at a void fountain.',
 		hint: 'Guarded by a massive royal door behind the darkness.',
-		requires: { all: ['ability-kings-brand', 'ability-monarch-wings'] }, markers: ['ability-shade-cloak'], spoiler: 2
+		requires: 'ability-kings-brand', markers: ['ability-shade-cloak'], spoiler: 2
 	},
 	{
 		id: 'ability-kings-brand', name: "King's Brand", category: 'ability', area: 'kingdoms-edge', place: 'Cast-Off Shell',
 		summary: 'A royal mark that opens the way into the Abyss. Counts as equipment (2%).',
 		how: 'Defeat Hornet Sentinel in the far east of Kingdom\'s Edge, then continue into the Cast-Off Shell where the brand lies.',
 		hint: 'A mark of royalty waits at the edge of the world.',
-		requires: { all: ['ability-monarch-wings', 'ability-mantis-claw'] }, implies: ['boss-hornet-sentinel'], markers: ['key-kings-brand'], spoiler: 2
+		requires: 'ability-monarch-wings', implies: ['boss-hornet-sentinel'], markers: ['key-kings-brand'], spoiler: 2
 	},
 
 	// ── Spells (1% each) ──
@@ -66,21 +66,21 @@ export const ABILITY_ITEMS: ItemDef[] = [
 		summary: 'Upgrade of Vengeful Spirit: larger, stronger projectile.',
 		how: 'Use the Elegant Key on the locked door in the Soul Sanctum. Defeat the Soul Warrior behind it and take the spell.',
 		hint: 'Locked away in a sanctum of soul researchers.',
-		requires: { all: ['spell-vengeful-spirit', 'key-elegant-key', 'ability-mantis-claw'] }, markers: ['ability-shade-soul'], spoiler: 1
+		requires: { all: ['spell-vengeful-spirit', 'key-elegant-key', { any: ['ability-mantis-claw', 'ability-crystal-heart', { all: ['ability-mothwing-cloak', { any: ['key-lumafly-lantern', 'key-tram-pass'] }] }] }] }, markers: ['ability-shade-soul'], spoiler: 1
 	},
 	{
 		id: 'spell-desolate-dive', name: 'Desolate Dive', aliases: ['Dive', 'Quake'], category: 'spell', area: 'city-of-tears', place: 'Soul Sanctum',
 		summary: 'Slam downwards with soul; breaks weak floors.',
 		how: 'Defeat the Soul Master at the top of the Soul Sanctum. You fall through the floor and pick up the spell in the room below.',
 		hint: 'Held by the master of a soul sanctum.',
-		requires: 'ability-mantis-claw', implies: ['boss-soul-master'], markers: ['ability-desolate-dive'], spoiler: 1
+		requires: { any: ['ability-crystal-heart', 'ability-monarch-wings', { all: ['ability-mantis-claw', 'key-city-crest'] }, { all: ['ability-mothwing-cloak', 'key-tram-pass'] }] }, implies: ['boss-soul-master'], markers: ['ability-desolate-dive'], spoiler: 1
 	},
 	{
 		id: 'spell-descending-dark', name: 'Descending Dark', category: 'spell', area: 'crystal-peak', place: 'Crystallised Mound',
 		summary: 'Upgrade of Desolate Dive: a stronger, darker slam.',
 		how: 'Super dash and dive into the Crystallised Mound in the east of Crystal Peak (the room before it is dark). Break the crystal around the snail shaman remains to get the spell.',
 		hint: 'Sealed inside a mound of crystal.',
-		requires: { all: ['spell-desolate-dive', 'ability-crystal-heart', 'ability-mantis-claw'] }, markers: ['ability-descending-dark'], spoiler: 1
+		requires: { all: ['spell-desolate-dive', 'key-lumafly-lantern', { any: ['ability-crystal-heart', { all: ['ability-mothwing-cloak', 'ability-monarch-wings'] }] }] }, markers: ['ability-descending-dark'], spoiler: 1
 	},
 	{
 		id: 'spell-howling-wraiths', name: 'Howling Wraiths', aliases: ['Scream', 'Shriek'], category: 'spell', area: 'fog-canyon', place: 'Overgrown Mound',
@@ -94,7 +94,7 @@ export const ABILITY_ITEMS: ItemDef[] = [
 		summary: 'Upgrade of Howling Wraiths.',
 		how: 'In the south-west of the Abyss, cast Howling Wraiths at the shaman remains on the pedestal to receive the upgrade.',
 		hint: 'A shaman\'s voice echoes in the deepest dark.',
-		requires: { all: ['ability-kings-brand', 'spell-howling-wraiths', 'ability-monarch-wings'] }, markers: ['ability-abyss-shriek'], spoiler: 2
+		requires: { all: ['ability-kings-brand', 'spell-howling-wraiths'] }, markers: ['ability-abyss-shriek'], spoiler: 2
 	},
 
 	// ── Nail upgrades (1% each) ──
@@ -128,20 +128,20 @@ export const ABILITY_ITEMS: ItemDef[] = [
 		id: 'art-cyclone-slash', name: 'Cyclone Slash', category: 'nail-art', area: 'howling-cliffs', place: "Nailmaster Mato's hut",
 		summary: 'Spin attack hitting all around you.',
 		how: 'Talk to Nailmaster Mato in his hut in the east of the Howling Cliffs. He teaches it for free.',
-		requires: 'ability-mantis-claw', markers: ['ability-cyclone-slash', 'npc-nailmaster-mato'], spoiler: 0
+		markers: ['ability-cyclone-slash', 'npc-nailmaster-mato'], spoiler: 0
 	},
 	{
 		id: 'art-great-slash', name: 'Great Slash', category: 'nail-art', area: 'greenpath', place: "Nailmaster Sheo's hut",
 		summary: 'Charged, powerful forward slash.',
 		how: 'Reach Nailmaster Sheo\'s hut at the far west end of Greenpath, through a long spiked tunnel, and talk to him. Free.',
-		requires: { any: ['ability-crystal-heart', 'ability-monarch-wings'] }, reqNote: 'Crystal Heart is the intended way in; Monarch Wings also works.', approx: true,
+		requires: { any: [{ all: ['ability-mothwing-cloak', { any: ['ability-crystal-heart', 'ability-monarch-wings'] }] }, { all: ['ability-crystal-heart', 'ability-monarch-wings'] }] }, reqNote: 'The hut sits past a long gap: Mothwing Cloak with Crystal Heart or Monarch Wings, or both of those two together.',
 		markers: ['ability-great-slash', 'npc-nailmaster-sheo'], spoiler: 0
 	},
 	{
 		id: 'art-dash-slash', name: 'Dash Slash', category: 'nail-art', area: 'kingdoms-edge', place: "Nailmaster Oro's hut",
 		summary: 'Charged slash performed while dashing.',
 		how: 'Pay Nailmaster Oro 800 Geo at his hut in the south-east of Kingdom\'s Edge.',
-		requires: 'ability-mantis-claw', cost: { geo: 800 }, markers: ['ability-dash-slash', 'npc-nailmaster-oro'], spoiler: 1
+		cost: { geo: 800 }, markers: ['ability-dash-slash', 'npc-nailmaster-oro'], spoiler: 1
 	},
 
 	// ── Dream Nail & Seer (Essence) ──
@@ -150,7 +150,6 @@ export const ABILITY_ITEMS: ItemDef[] = [
 		summary: 'Cuts through the veil between dreams: collects Essence, reads thoughts and opens dream fights. 1% completion.',
 		how: 'Climb to the top of the Resting Grounds and strike the glowing altar. Survive the short dream sequence to receive the Dream Nail, then speak to the Seer nearby.',
 		hint: 'A weapon from the dream world, where souls rest peacefully.',
-		requires: 'ability-mantis-claw', reqNote: 'Most routes into the Resting Grounds need the Mantis Claw or Desolate Dive.', approx: true,
 		markers: ['dreamer-dream-nail'], spoiler: 0
 	},
 	{

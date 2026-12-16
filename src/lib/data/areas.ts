@@ -1,8 +1,10 @@
 import type { AreaDef } from './types';
+import { ANCIENT_BASIN, CITY_WEST, CRYSTAL_PEAK, HIVE, KINGDOMS_EDGE, KINGDOMS_EDGE_UPPER, PALACE_GROUNDS, QUEENS_GARDENS, RESTING_GROUNDS, WATERWAYS } from './routes';
 
 /**
  * Areas of Hallownest. `requires` is guidance only: most areas have several entrances, so
- * those requirements use `any`. Map positions come from item markers (see data/art.ts).
+ * those requirements use `any`. They follow the shared routes in routes.ts (Randomizer item
+ * logic without skips); items whose spot is harder to reach add their own requirement. Map positions come from item markers (see data/art.ts).
  */
 export const AREAS: AreaDef[] = [
 	{
@@ -49,9 +51,9 @@ export const AREAS: AreaDef[] = [
 		name: 'Howling Cliffs',
 		aliases: ['Cliffs', "Joni's Repose", 'Stag Nest'],
 		summary: 'Windswept cliffs in the far north-west, above Greenpath.',
-		requires: { any: ['ability-mothwing-cloak', 'ability-mantis-claw'] },
+		requires: 'ability-mantis-claw',
 		accessNote:
-			'Reached from the west of Dirtmouth or from Greenpath. Several parts need the Mothwing Cloak or Mantis Claw; the Stag Nest needs Monarch Wings.',
+			'Climb up from King\'s Pass west of Dirtmouth with the Mantis Claw. The Baldur cave from Greenpath only opens the lowest room; the Stag Nest needs Monarch Wings.',
 		mapSlug: 'howling-cliffs',
 		wiki: 'Howling_Cliffs',
 		spoiler: 0
@@ -61,9 +63,8 @@ export const AREAS: AreaDef[] = [
 		name: 'Fog Canyon',
 		aliases: ["Teacher's Archives", 'Overgrown Mound'],
 		summary: 'Misty, jellyfish-filled caverns between Greenpath, the Crossroads and the Fungal Wastes.',
-		requires: { any: ['ability-mothwing-cloak', 'ability-mantis-claw'] },
 		accessNote:
-			'Entrances from Greenpath, the Forgotten Crossroads and Queen\'s Station. The usual early route needs the Mothwing Cloak. The Teacher\'s Archives need Isma\'s Tear.',
+			'The western part opens from Greenpath and Queen\'s Station with no requirements. East of the acid, the Teacher\'s Archives need Isma\'s Tear (or the Shade Cloak).',
 		mapSlug: 'fog-canyon',
 		wiki: 'Fog_Canyon',
 		spoiler: 0
@@ -83,9 +84,9 @@ export const AREAS: AreaDef[] = [
 		name: 'City of Tears',
 		aliases: ['City', 'Soul Sanctum', "Watcher's Spire", 'Tower of Love', "King's Station", 'City Storerooms', 'Pleasure House'],
 		summary: 'The rain-soaked capital of Hallownest at the heart of the kingdom.',
-		requires: { any: ['key-city-crest', 'ability-mantis-claw', 'spell-desolate-dive'] },
+		requires: CITY_WEST,
 		accessNote:
-			'Main gate in the Fungal Wastes opens with the City Crest. Other routes: the great lift from the Crossroads, or the lift from the Resting Grounds.',
+			'The gate in the Fungal Wastes opens with the City Crest; getting past it needs the Mantis Claw and Mothwing Cloak (or Crystal Heart / Isma\'s Tear). The east side (King\'s Station, Watcher\'s Spire, the Resting Grounds lift) needs Monarch Wings or Crystal Heart from the west, or comes from the Resting Grounds or the tram.',
 		mapSlug: 'city-of-tears',
 		wiki: 'City_of_Tears',
 		spoiler: 0
@@ -95,9 +96,9 @@ export const AREAS: AreaDef[] = [
 		name: 'Royal Waterways',
 		aliases: ['Waterways', 'Sewers', "Isma's Grove", 'Junk Pit'],
 		summary: 'Sewers beneath the City of Tears.',
-		requires: { any: ['key-simple-key-sly', 'key-simple-key-city', 'key-simple-key-basin', 'key-simple-key-lurker', 'spell-desolate-dive'] },
+		requires: WATERWAYS,
 		accessNote:
-			'A manhole in the City of Tears opens with a Simple Key. Desolate Dive opens other ways in; there is also a route from the Fungal Wastes side.',
+			'The manhole below Lemm\'s shop in the City of Tears opens with a Simple Key. Isma\'s Grove and the east need Crystal Heart; the Junk Pit and Flukemarm need Desolate Dive.',
 		mapSlug: 'royal-waterways',
 		wiki: 'Royal_Waterways',
 		spoiler: 0
@@ -107,9 +108,9 @@ export const AREAS: AreaDef[] = [
 		name: 'Crystal Peak',
 		aliases: ['Peak', 'Crystallised Mound', "Hallownest's Crown"],
 		summary: 'Crystal-filled mines high in the north-east of the kingdom.',
-		requires: { any: ['key-lumafly-lantern', { all: ['ability-mantis-claw', 'spell-desolate-dive'] }] },
+		requires: CRYSTAL_PEAK,
 		accessNote:
-			'From the dark passage in the north-east Crossroads (Lumafly Lantern strongly recommended) or from the east of Dirtmouth after breaking in with Desolate Dive.',
+			'From the dark passage in the north-east Crossroads (Lumafly Lantern) or from the east of Dirtmouth by breaking in with Desolate Dive. Most of the Peak then needs the Mantis Claw.',
 		mapSlug: 'crystal-peak',
 		wiki: 'Crystal_Peak',
 		spoiler: 0
@@ -119,9 +120,9 @@ export const AREAS: AreaDef[] = [
 		name: 'Resting Grounds',
 		aliases: ['Seer', "Spirits' Glade", 'Blue Lake', 'Glade of Hope'],
 		summary: 'The burial grounds of Hallownest, home of the Seer and the Dream Nail.',
-		requires: { any: ['spell-desolate-dive', 'ability-mantis-claw', 'key-city-crest', 'key-lumafly-lantern'] },
+		requires: RESTING_GROUNDS,
 		accessNote:
-			'Usually reached from Crystal Peak (drop down) or from the City of Tears via the lift; also via the tram from the Crossroads once you have the Tram Pass.',
+			'Usually reached by dropping down from Crystal Peak, or from the east City of Tears lift; also by tram from the Crossroads with the Tram Pass. The crypts below need Desolate Dive.',
 		mapSlug: 'resting-grounds',
 		wiki: 'Resting_Grounds',
 		spoiler: 0
@@ -131,9 +132,9 @@ export const AREAS: AreaDef[] = [
 		name: "Queen's Gardens",
 		aliases: ['Gardens', 'Royal Gardens', 'Traitor Lord'],
 		summary: 'Lush, thorny royal gardens in the south-west, held by the Mantis Traitors.',
-		requires: { all: ['ability-mantis-claw', { any: ['ability-mothwing-cloak', 'ability-ismas-tear'] }] },
+		requires: QUEENS_GARDENS,
 		accessNote:
-			'Entrances from Greenpath (thorns, Mothwing Cloak + Mantis Claw), from Fog Canyon (Isma\'s Tear) and from Deepnest.',
+			'From Fog Canyon by swimming the acid (Isma\'s Tear), through the Greenpath thorns (Shade Cloak or Isma\'s Tear), or from dark Deepnest (Lumafly Lantern, Mantis Claw, Monarch Wings).',
 		mapSlug: 'queens-gardens',
 		wiki: "Queen's_Gardens",
 		spoiler: 1
@@ -155,8 +156,8 @@ export const AREAS: AreaDef[] = [
 		name: "Kingdom's Edge",
 		aliases: ['Edge', 'Outskirts', 'Cast-Off Shell'],
 		summary: 'Ash-covered outer rim of the kingdom in the far east.',
-		requires: 'ability-mantis-claw',
-		accessNote: 'Through King\'s Station in the east of the City of Tears, or from the Ancient Basin tram tunnel.',
+		requires: KINGDOMS_EDGE,
+		accessNote: 'Through King\'s Station in the east of the City of Tears, or from the Ancient Basin tram tunnel. The lower part with the Hive is only reached by tram.',
 		mapSlug: 'kingdoms-edge',
 		wiki: "Kingdom's_Edge",
 		spoiler: 1
@@ -166,7 +167,7 @@ export const AREAS: AreaDef[] = [
 		name: 'Colosseum of Fools',
 		aliases: ['Colosseum', 'Little Fool'],
 		summary: 'An arena in Kingdom\'s Edge where three Trials can be fought for Geo and rewards.',
-		requires: 'ability-mantis-claw',
+		requires: KINGDOMS_EDGE_UPPER,
 		accessNote: 'Upper Kingdom\'s Edge.',
 		mapSlug: 'colosseum-of-fools',
 		wiki: 'Colosseum_of_Fools',
@@ -177,8 +178,8 @@ export const AREAS: AreaDef[] = [
 		name: 'The Hive',
 		aliases: ['Hive'],
 		summary: 'A honeycombed hive of bees in the south-east of Kingdom\'s Edge.',
-		requires: 'ability-mantis-claw',
-		accessNote: 'From the lower part of Kingdom\'s Edge, breaking into the wax walls.',
+		requires: HIVE,
+		accessNote: 'Off the lower part of Kingdom\'s Edge, which is reached through the tram tunnel from the Ancient Basin (Tram Pass). Climbing inside needs Mantis Claw and Monarch Wings.',
 		mapSlug: 'the-hive',
 		wiki: 'The_Hive',
 		spoiler: 1
@@ -188,7 +189,7 @@ export const AREAS: AreaDef[] = [
 		name: 'Ancient Basin',
 		aliases: ['Basin', 'Palace Grounds', 'Abyss entrance'],
 		summary: 'Ancient caverns below the City of Tears and Royal Waterways.',
-		requires: { any: ['spell-desolate-dive', 'key-tram-pass', 'ability-mantis-claw'] },
+		requires: ANCIENT_BASIN,
 		accessNote:
 			'Through the broken lift shaft below the City of Tears, from the Royal Waterways, or by tram from Deepnest with the Tram Pass.',
 		mapSlug: 'ancient-basin',
@@ -211,9 +212,9 @@ export const AREAS: AreaDef[] = [
 		name: 'White Palace',
 		aliases: ['Palace', 'Path of Pain'],
 		summary: 'The dream of the Pale King\'s palace, a long precision-platforming area.',
-		requires: 'dn-awoken-dream-nail',
+		requires: { all: ['dn-awoken-dream-nail', ANCIENT_BASIN, PALACE_GROUNDS] },
 		accessNote:
-			'Strike the sleeping body in the Palace Grounds (Ancient Basin) with the Awoken Dream Nail. Needs Mothwing Cloak, Mantis Claw, Monarch Wings and Crystal Heart to finish.',
+			'Strike the sleeping body in the Palace Grounds (Ancient Basin) with the Awoken Dream Nail. The Palace Grounds need Mantis Claw and Monarch Wings (or a ride to the Hidden Station). The King\'s Fragment at the end also needs Mothwing Cloak and Crystal Heart.',
 		mapSlug: 'white-palace',
 		wiki: 'White_Palace',
 		spoiler: 2
