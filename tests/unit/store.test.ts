@@ -22,9 +22,10 @@ describe('backup', () => {
 		p.later = ['grub-crossroads-acid'];
 		p.lastCategory = 'charm';
 		p.lastArea = 'greenpath';
+		p.reveal = { 'dreamer-herrah': 1, 'ach:teacher': 2 };
 		p.setupDone = true;
 		const s = createProfile('Steel', 'steel-soul');
-		const settings = { ...DEFAULT_SETTINGS, spoiler: 2 as const, view: 'grid' as const };
+		const settings = { ...DEFAULT_SETTINGS, spoiler: 2 as const, view: 'grid' as const, lift: { categories: true, areas: false, names: 1 as const, achievements: 0 as const } };
 		const text = JSON.stringify(makeBackup([p, s], settings, s.id));
 		const r = parseBackup(text);
 		expect(r.ok).toBe(true);
@@ -121,6 +122,25 @@ describe('app state', () => {
 		expect(main.achievements.fk_defeat).toBeGreaterThan(0);
 		expect(reloaded.profiles.find((p) => p.id === second.id)!.items['boss-false-knight']).toBe(1);
 		expect(reloaded.activeId).toBe(second.id);
+	});
+	it('remembers opened hints per profile, hides them again, and resets them with the progress', async () => {
+		await app.init(await openStore());
+		app.setReveal('dreamer-herrah', 1);
+		app.setReveal('ach:teacher', 2);
+		expect(app.reveal('dreamer-herrah')).toBe(1);
+		app.setReveal('dreamer-herrah', 0);
+		expect(app.reveal('dreamer-herrah')).toBe(0);
+		await app.flush();
+		const reloaded = await (await openStore()).load();
+		expect(reloaded.profiles[0].reveal).toEqual({ 'ach:teacher': 2 });
+		app.resetProgress(app.profile.id);
+		expect(app.reveal('ach:teacher')).toBe(0);
+		app.undo();
+		expect(app.reveal('ach:teacher')).toBe(2);
+	});
+	it('drops reveal levels it does not understand', () => {
+		const p = migrateProfile({ ...createProfile('x', 'main'), reveal: { a: 1, b: 3, c: 'x', 'area:greenpath': 2 } });
+		expect(p.reveal).toEqual({ a: 1, 'area:greenpath': 2 });
 	});
 	it('imports a backup in replace mode', async () => {
 		await app.init(await openStore());

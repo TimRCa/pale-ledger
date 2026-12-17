@@ -9,6 +9,7 @@
 	import Icon from './Icon.svelte';
 	import SpoilerToggle from './SpoilerToggle.svelte';
 	import { spoil } from './spoil.svelte.ts';
+	import { areaKnown, categoryKnown, categoryName } from '#lib/logic/guide.ts';
 
 	let {
 		items,
@@ -47,9 +48,16 @@
 			map.get(k)!.push(r);
 		}
 		const order = groupBy === 'area' ? AREAS.map((a) => a.name) : groupBy === 'category' ? CATEGORIES.map((c) => c.name) : [];
+		// Headings never name an area or a category the player has not come across.
+		const label = (name: string, first: ItemDef) => {
+			const p = app.profile;
+			if (groupBy === 'area') return areaKnown(AREA_BY_ID.get(first.area)!, spoil.level, p) ? name : 'Undiscovered area';
+			if (groupBy === 'category') return categoryName(first.category, spoil.level, p);
+			return categoryKnown(first.category, p, spoil.level) ? name : name && 'Undiscovered';
+		};
 		return [...map.entries()]
 			.sort((a, b) => (order.length ? order.indexOf(a[0]) - order.indexOf(b[0]) : 0))
-			.map(([name, list]) => ({ name, list, t: tally(app.profile, list.map((r) => r.item)) }));
+			.map(([name, list]) => ({ name, label: label(name, list[0].item), list, t: tally(app.profile, list.map((r) => r.item)) }));
 	});
 
 	const total = $derived(tally(app.profile, items));
@@ -83,7 +91,7 @@
 {:else}
 	{#each groups as g (g.name)}
 		{#if g.name}
-			<div class="section-title"><span>{g.name}</span><span>{g.t.done}/{g.t.total}</span></div>
+			<div class="section-title"><span>{g.label}</span><span>{g.t.done}/{g.t.total}</span></div>
 		{/if}
 		{#if app.settings.view === 'grid'}
 			<div class="grid">

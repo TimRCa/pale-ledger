@@ -4,7 +4,7 @@
 	import { app } from '#lib/store/app.svelte.ts';
 	import { followUps, type FollowUp } from '#lib/logic/companion.ts';
 	import { listFocus } from './track.svelte.ts';
-	import { displayName, revealed } from '#lib/logic/guide.ts';
+	import { categoryKnown, displayName, itemKnown } from '#lib/logic/guide.ts';
 	import Picture from './Picture.svelte';
 	import Icon from './Icon.svelte';
 	import { to } from './nav.ts';
@@ -16,9 +16,10 @@
 	let { source, items: given, title, flat = false }: { source: ItemDef; items?: FollowUp[]; title?: string; flat?: boolean } = $props();
 	let names = $state(false);
 	const items = $derived(given ?? followUps(app.profile, source.id, 3, listFocus()));
-	const hidden = (f: FollowUp) => f.kind === 'reward' || !revealed(f.item, 0, app.level(f.item.id) > 0);
+	const hidden = (f: FollowUp) => !itemKnown(f.item, 0, app.profile) || (f.kind === 'reward' && app.level(f.item.id) === 0 && app.reveal(f.item.id) === 0);
 	const label = (f: FollowUp) => {
 		if (names || !hidden(f)) return displayName(f.item, names ? 2 : 0, app.profile);
+		if (!categoryKnown(f.item.category, app.profile, app.reveal(f.item.id))) return f.kind === 'reward' ? 'Something from this fight' : 'Something next to the fight';
 		const noun = CATEGORY_BY_ID.get(f.item.category)!.noun;
 		const a = /^[aeiou]/i.test(noun) ? 'An' : 'A';
 		return f.kind === 'reward' ? `${a} ${noun} from this fight` : `${a} ${noun} next to the fight`;

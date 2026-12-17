@@ -3,10 +3,10 @@
  * or everything. Tracked is the default; "Everything" lasts for the rest of the visit, on every
  * list, until switched back.
  */
-import { CATEGORY_BY_ID } from '#lib/data/index.ts';
 import type { ItemDef } from '#lib/data/types.ts';
 import { app } from '#lib/store/app.svelte.ts';
 import { inFocus, makeFocus, type Focus } from '#lib/logic/companion.ts';
+import { categoryName } from '#lib/logic/guide.ts';
 
 export const trackView = $state<{ all: boolean }>({ all: false });
 
@@ -23,4 +23,4 @@ export const focusItems = (items: ItemDef[], focus: Focus | undefined): ItemDef[
 
 /** "Bosses, Charms, Achievements". */
 export const trackLabel = (): string =>
-	[...app.settings.focus.map((c) => CATEGORY_BY_ID.get(c)!.name), ...(app.settings.trackAchievements ? ['Achievements'] : [])].join(', ');
+	[...app.settings.focus.map((c) => categoryName(c, 0, app.profile)), ...(app.settings.trackAchievements ? ['Achievements'] : [])].join(', ');

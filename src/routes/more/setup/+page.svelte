@@ -5,7 +5,7 @@
 	import { app } from '#lib/store/app.svelte.ts';
 	import { maxLevel } from '#lib/logic/progress.ts';
 	import { completion } from '#lib/logic/evaluate.ts';
-	import { revealed } from '#lib/logic/guide.ts';
+	import { itemKnown, categoryKnown } from '#lib/logic/guide.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import Picture from '#lib/ui/Picture.svelte';
@@ -15,11 +15,11 @@
 
 	const STEPS: { title: string; text: string; cats: CategoryId[]; filter?: (i: ItemDef) => boolean }[] = [
 		{ title: 'Abilities & spells', text: 'Tap everything you already have. Upgrades also mark what they build on.', cats: ['ability', 'spell', 'dream-nail', 'nail', 'nail-art'] },
-		{ title: 'Bosses & Dreamers', text: 'Bosses you have defeated, Warrior Dreams and Dreamers.', cats: ['boss', 'warrior', 'dreamer'] },
+		{ title: 'Bosses & other fights', text: 'Bosses you have defeated and other fights you have won.', cats: ['boss', 'warrior', 'dreamer'] },
 		{ title: 'Charms', text: 'Charms you own. Unbreakable versions also mark the fragile ones.', cats: ['charm'] },
 		{ title: 'Masks, vessels & upgrades', text: 'Shards and fragments by where you got them, plus Pale Ore and notches.', cats: ['mask', 'vessel', 'ore', 'notch'] },
 		{ title: 'Travel, maps & keys', text: 'Stag Stations you have opened, maps you have bought and key items.', cats: ['stag', 'map', 'key'], filter: (i) => i.category !== 'map' || i.group === 'Area maps' || i.id === 'map-quill' },
-		{ title: 'Late game', text: 'Colosseum, Grimm Troupe, Pantheons, endings and story quests.', cats: ['colosseum', 'grimm', 'pantheon', 'ending', 'quest'], filter: (i) => i.category !== 'pantheon' || i.id.endsWith('-complete') }
+		{ title: 'Late game', text: 'Late challenges, endings and story quests.', cats: ['colosseum', 'grimm', 'pantheon', 'ending', 'quest'], filter: (i) => i.category !== 'pantheon' || i.id.endsWith('-complete') }
 	];
 
 	let step = $state(0);
@@ -59,13 +59,13 @@
 		</div>
 		{#each groups as g (g.c)}
 			{#if g.items.length}
-				<div class="section-title"><span>{groupName[g.c] ?? g.items[0].category.replace('-', ' ')}</span><span>{g.items.filter((i) => app.level(i.id) >= maxLevel(i)).length}/{g.items.length}</span></div>
+				<div class="section-title"><span>{!categoryKnown(g.c, app.profile, spoil.level) ? 'Undiscovered category' : (groupName[g.c] ?? g.items[0].category.replace('-', ' '))}</span><span>{g.items.filter((i) => app.level(i.id) >= maxLevel(i)).length}/{g.items.length}</span></div>
 				<div class="tiles">
 					{#each g.items as i (i.id)}
 						{@const on = app.level(i.id) >= maxLevel(i)}
 						<button class="tile" class:on aria-pressed={on} onclick={() => flip(i)}>
 							<span class="pic"><Picture item={i} size={30} />{#if on}<span class="check"><Icon name="check" size={12} /></span>{/if}</span>
-							<span>{revealed(i, spoil.level, on) ? i.name : '???'}</span>
+							<span>{itemKnown(i, spoil.level, app.profile) ? i.name : '???'}</span>
 						</button>
 					{/each}
 				</div>

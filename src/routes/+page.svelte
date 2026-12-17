@@ -9,7 +9,8 @@
 	import WarningCard from '#lib/ui/WarningCard.svelte';
 	import { trackView } from '#lib/ui/track.svelte.ts';
 	import { achievementSummary } from '#lib/logic/evaluate.ts';
-	import { achievementName } from '#lib/logic/guide.ts';
+	import { achievementName, revealKey } from '#lib/logic/guide.ts';
+	import QuickFind from '#lib/ui/QuickFind.svelte';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import HintCard from '#lib/ui/HintCard.svelte';
 	import AreaPicker from '#lib/ui/AreaPicker.svelte';
@@ -24,7 +25,6 @@
 	let openMaybe = $state(false);
 	let openLater = $state(false);
 	let showFound = $state(false);
-	let nameArea = $state(false);
 
 	const p = $derived(app.profile);
 	const focus = $derived(app.settings.focus);
@@ -35,7 +35,7 @@
 	const ready = $derived(achievementSummary(p).list.filter((x) => x.status === 'ready'));
 	const areaId = $derived(currentArea(p));
 	const view = $derived(hereView(p, areaId, tracked));
-	const known = $derived(nameArea || areaKnown(view.area, 0, p));
+	const known = $derived(areaKnown(view.area, 0, p));
 	const areaName = $derived(known ? view.area.name : 'Undiscovered area');
 	const sess = $derived(latestSession(p));
 	// What the latest mark opened up, limited to what you track.
@@ -57,7 +57,7 @@
 	// A new area starts with a short list again.
 	$effect.pre(() => {
 		void areaId;
-		more = openMaybe = openLater = nameArea = false;
+		more = openMaybe = openLater = false;
 	});
 
 	const ago = (t: number) => {
@@ -98,7 +98,7 @@
 			</div>
 			<button class="btn" onclick={() => (picker = true)}>Change</button>
 		</div>
-		{#if known}<p class="small muted">{view.area.summary}</p>{:else}<button class="chip small-chip" onclick={() => (nameArea = true)}><Icon name="eye" size={14} />Show area name</button>{/if}
+		{#if known}<p class="small muted">{view.area.summary}</p>{:else}<button class="chip small-chip" onclick={() => app.setReveal(revealKey.area(view.area.id), 2)}><Icon name="eye" size={14} />Show area name</button>{/if}
 		<div class="row prog">
 			<span class="bar grow"><span style:width="{view.tally.total ? (view.tally.done / view.tally.total) * 100 : 0}%"></span></span>
 			<span class="small muted">{view.tally.done}/{view.tally.total}{tracked ? ' tracked' : ''}</span>
@@ -115,6 +115,8 @@
 			<a class="chip" href={to.area(view.area.id)}><Icon name="map" size={16} />Area</a>
 		</div>
 	</section>
+
+	<QuickFind />
 
 	{#if sess}
 		{@const s = sess.session}
@@ -186,7 +188,7 @@
 			<div class="list">
 				{#each ready.slice(0, 4) as { a } (a.id)}
 					<div class="link-row">
-						<a class="grow" href={to.achievement(a.id)}>{achievementName(a, 0, false)}<span class="tiny muted" style="display:block">{a.group}</span></a>
+						<a class="grow" href={to.achievement(a.id)}>{achievementName(a, 0, p)}<span class="tiny muted" style="display:block">{a.group}</span></a>
 						<button class="chip" onclick={() => app.setAchievement(a.id, true, a.name)}><Icon name="check" size={16} />Confirm</button>
 					</div>
 				{/each}

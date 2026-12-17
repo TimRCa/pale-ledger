@@ -2,7 +2,7 @@
 	import { app } from '#lib/store/app.svelte.ts';
 	import { install } from '#lib/ui/install.svelte.ts';
 	import { wake } from '#lib/ui/wake.svelte.ts';
-	import { CATEGORY_BY_ID } from '#lib/data/index.ts';
+	import { trackLabel } from '#lib/ui/track.svelte.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { to } from '#lib/ui/nav.ts';
@@ -18,6 +18,22 @@
 		{ href: to.backup(), icon: 'download', label: 'Backup', sub: 'Export or import your progress' },
 		{ href: to.about(), icon: 'info', label: 'About, sources & licences', sub: 'Data sources and credits' }
 	];
+
+	// Each row says how much is protected; the lift stored in the settings is the opposite.
+	const SWITCHES = [
+		{ key: 'categories', label: 'Secret categories', sub: 'Kinds of things that are a spoiler in themselves, like the Dreamers. Hidden until the game mentions them.' },
+		{ key: 'areas', label: 'Area names', sub: 'Areas you have not been to.' }
+	] as const;
+	const LEVELS = [
+		{ key: 'names', label: 'Things not found yet', sub: 'Their names. Light keeps only the big story spoilers hidden.' },
+		{ key: 'achievements', label: 'Achievements not earned yet', sub: 'Their names and what they ask for. Light keeps only the big story spoilers hidden.' }
+	] as const;
+	const STEPS = [
+		{ v: 0, text: 'Full' },
+		{ v: 1, text: 'Light' },
+		{ v: 2, text: 'Off' }
+	] as const;
+	const opened = $derived(Object.keys(app.profile.reveal ?? {}).length);
 </script>
 
 <TopBar title="More" />
@@ -49,9 +65,39 @@
 			</div>
 		{/if}
 		<a class="row between" href={to.tracker()}>
-			<span class="grow">What you track<br /><span class="small muted">{[...app.settings.focus.map((c) => CATEGORY_BY_ID.get(c)!.name), ...(app.settings.trackAchievements ? ['Achievements'] : [])].join(', ') || 'Not chosen yet'}</span></span>
+			<span class="grow">What you track<br /><span class="small muted">{trackLabel() || 'Not chosen yet'}</span></span>
 			<Icon name="chevron" size={18} />
 		</a>
+	</section>
+
+	<section class="card stack" aria-label="Spoiler protection">
+		<div>
+			<h2>Spoiler protection</h2>
+			<p class="small muted">The app hides what you have not come across in the game. Turn any of it down or off for the whole app here. Hints you open on a single thing are remembered per save.</p>
+		</div>
+		{#each SWITCHES as l (l.key)}
+			<div class="row between">
+				<span class="grow">{l.label}<br /><span class="small muted">{l.sub}</span></span>
+				<div class="row" role="group" aria-label={l.label}>
+					<button class="chip" aria-pressed={!app.settings.lift[l.key]} onclick={() => app.setLift({ [l.key]: false })}>On</button>
+					<button class="chip" aria-pressed={app.settings.lift[l.key]} onclick={() => app.setLift({ [l.key]: true })}>Off</button>
+				</div>
+			</div>
+		{/each}
+		{#each LEVELS as l (l.key)}
+			<div class="row between">
+				<span class="grow">{l.label}<br /><span class="small muted">{l.sub}</span></span>
+				<div class="row" role="group" aria-label={l.label}>
+					{#each STEPS as s (s.v)}
+						<button class="chip" aria-pressed={app.settings.lift[l.key] === s.v} onclick={() => app.setLift({ [l.key]: s.v })}>{s.text}</button>
+					{/each}
+				</div>
+			</div>
+		{/each}
+		<div class="row between">
+			<span class="grow">Hints you opened<br /><span class="small muted">{opened ? `${opened} thing${opened > 1 ? 's' : ''} on ${app.profile.name}` : `None on ${app.profile.name}`}</span></span>
+			<button class="chip" disabled={!opened} onclick={() => app.clearReveals()}><Icon name="eyeoff" size={16} />Hide all again</button>
+		</div>
 	</section>
 
 	<section class="card stack">

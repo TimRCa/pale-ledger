@@ -4,7 +4,7 @@
 	import { ITEM_BY_ID, AREA_BY_ID } from '#lib/data/index.ts';
 	import { app } from '#lib/store/app.svelte.ts';
 	import { itemStatus, STATUS_LABEL } from '#lib/logic/evaluate.ts';
-	import { displayName, revealed } from '#lib/logic/guide.ts';
+	import { displayName, itemKnown } from '#lib/logic/guide.ts';
 	import { maxLevel } from '#lib/logic/progress.ts';
 	import { itemPoints } from './art.ts';
 	import WorldMap, { type MapPoint } from './WorldMap.svelte';
@@ -41,8 +41,7 @@
 			const st = itemStatus(app.profile, item);
 			if (st === 'excluded' || st === 'missed') continue;
 			if (hideDone && st === 'done') continue;
-			const lvl = app.level(item.id);
-			if (!showAll && !revealed(item, spoil.level, lvl > 0)) continue;
+			if (!showAll && !itemKnown(item, spoil.level, app.profile)) continue;
 			const state = st === 'done' ? 'done' : st === 'locked' ? 'locked' : 'open';
 			const name = displayName(item, spoil.level, app.profile);
 			pts.forEach(([x, y], i) => out.push({ key: `${item.id}#${i}`, id: item.id, x, y, state, label: name }));
@@ -81,7 +80,7 @@
 			<span class="pic"><Picture item={sel} size={44} /></span>
 			<a class="text" href={to.item(sel.id)}>
 				<span class="name">{displayName(sel, spoil.level, app.profile)}</span>
-				<span class="sub">{AREA_BY_ID.get(sel.area)?.name}{revealed(sel, spoil.level, selLvl > 0) && sel.place ? ` · ${sel.place}` : ''} · {STATUS_LABEL[itemStatus(app.profile, sel)]}</span>
+				<span class="sub">{AREA_BY_ID.get(sel.area)?.name}{itemKnown(sel, spoil.level, app.profile) && sel.place ? ` · ${sel.place}` : ''} · {STATUS_LABEL[itemStatus(app.profile, sel)]}</span>
 			</a>
 			{#if selMax === 1}
 				<button class="btn" class:primary={!selLvl} aria-label={selLvl ? 'Mark as not done' : 'Mark as done'} onclick={() => app.toggle(sel!.id)}>

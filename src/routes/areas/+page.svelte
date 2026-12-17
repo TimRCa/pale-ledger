@@ -5,7 +5,7 @@
 	import type { AreaDef, CategoryId } from '#lib/data/types.ts';
 	import { app } from '#lib/store/app.svelte.ts';
 	import { tally, reqMet } from '#lib/logic/evaluate.ts';
-	import { revealed } from '#lib/logic/guide.ts';
+	import { areaKnown, categoryKnown } from '#lib/logic/guide.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import ItemMap from '#lib/ui/ItemMap.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
@@ -26,7 +26,7 @@
 		}).filter((r) => r.t.total > 0)
 	);
 	const mapItems = $derived(focusItems(ITEMS, focus).filter((i) => cats.length === 0 || cats.includes(i.category)));
-	const name = (a: AreaDef, done: number) => (revealed(a, spoil.level, done > 0) ? a.name : 'Undiscovered area');
+	const name = (a: AreaDef) => (areaKnown(a, spoil.level, app.profile) ? a.name : 'Undiscovered area');
 </script>
 
 <TopBar title="Areas" />
@@ -36,7 +36,7 @@
 	<div><SpoilerToggle bind:level={spoil.level} /></div>
 	<div class="chips" role="group" aria-label="Show categories on the map">
 		<button class="chip" aria-pressed={cats.length === 0} onclick={() => (cats = [])}>Everything</button>
-		{#each FILTER_CATS as c (c)}
+		{#each FILTER_CATS.filter((c) => categoryKnown(c, app.profile, spoil.level)) as c (c)}
 			<button class="chip" aria-pressed={cats.includes(c)} onclick={() => toggleCat(c)}>{CATEGORY_BY_ID.get(c)!.name}</button>
 		{/each}
 	</div>
@@ -49,7 +49,7 @@
 		{#each rows as r (r.a.id)}
 			<a class="link-row" href={to.area(r.a.id)}>
 				<span class="grow">
-					<span class="row between"><span>{name(r.a, r.t.done)}</span><span class="muted small">{r.t.total - r.t.done ? `${r.t.total - r.t.done} left` : 'Done'}</span></span>
+					<span class="row between"><span>{name(r.a)}</span><span class="muted small">{r.t.total - r.t.done ? `${r.t.total - r.t.done} left` : 'Done'}</span></span>
 					<span class="bar"><span style:width="{(r.t.done / r.t.total) * 100}%"></span></span>
 				</span>
 				{#if !r.open}<Icon name="lock" size={16} />{/if}

@@ -3,7 +3,7 @@
 	import { spoil } from '#lib/ui/spoil.svelte.ts';
 	import { app } from '#lib/store/app.svelte.ts';
 	import { achievementSummary, achievementProgress, globalAchievements, completion, ACHIEVEMENT_STATUS_LABEL, type AchievementStatus } from '#lib/logic/evaluate.ts';
-	import { achievementName, revealed } from '#lib/logic/guide.ts';
+	import { achievementName, achievementKnown, achievementVeiled } from '#lib/logic/guide.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { to } from '#lib/ui/nav.ts';
@@ -38,8 +38,10 @@
 		const out: { name: string; list: typeof sum.list }[] = [];
 		for (const x of sum.list) {
 			if (!pass(x.status) || !inScope(x.a)) continue;
-			let g = out.find((o) => o.name === x.a.group);
-			if (!g) out.push((g = { name: x.a.group, list: [] }));
+			// A group named after a category the player has not met yet stays unnamed.
+			const name = achievementVeiled(x.a, spoil.level, app.profile) ? 'Hidden for now' : x.a.group;
+			let g = out.find((o) => o.name === name);
+			if (!g) out.push((g = { name, list: [] }));
 			g.list.push(x);
 		}
 		return out;
@@ -72,15 +74,16 @@
 				{@const unlocked = status === 'unlocked'}
 				{@const prog = achievementProgress(a, app.profile, pct)}
 				{@const others = (glob.get(a.id) ?? []).filter((n) => n !== app.profile.name)}
-				{@const shown = revealed(a, spoil.level, unlocked)}
+				{@const shown = achievementKnown(a, spoil.level, app.profile)}
+				{@const veiled = achievementVeiled(a, spoil.level, app.profile)}
 				<div class="ach" class:dim={status === 'missed'}>
-					<button class="check" class:on={unlocked} aria-pressed={unlocked} aria-label={`${unlocked ? 'Unconfirm' : 'Confirm'} ${achievementName(a, spoil.level, unlocked)}`} onclick={() => app.setAchievement(a.id, !unlocked, a.name)}>
+					<button class="check" class:on={unlocked} aria-pressed={unlocked} aria-label={`${unlocked ? 'Unconfirm' : 'Confirm'} ${achievementName(a, spoil.level, app.profile)}`} onclick={() => app.setAchievement(a.id, !unlocked, a.name)}>
 						{#if unlocked}<Icon name="check" />{/if}
 					</button>
 					<a class="main" href={to.achievement(a.id)}>
 						<span class="text">
-							<span class="name">{achievementName(a, spoil.level, unlocked)}</span>
-							<span class="sub">{shown ? a.condition : a.hint}</span>
+							<span class="name">{achievementName(a, spoil.level, app.profile)}</span>
+							<span class="sub">{shown ? a.condition : veiled ? 'Open it for a hint.' : a.hint}</span>
 							{#if prog && !unlocked && prog.done > 0}
 								<span class="mini"><span class="bar"><span style:width="{(prog.done / prog.total) * 100}%"></span></span><span class="tiny muted">{prog.done}/{prog.total}</span></span>
 							{/if}

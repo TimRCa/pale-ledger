@@ -5,7 +5,7 @@
 	import { app } from '#lib/store/app.svelte.ts';
 	import { maxLevel, type SpoilerLevel } from '#lib/logic/progress.ts';
 	import { itemStatus, missingReqs, completionFor, DEPENDENTS, STATUS_LABEL, impliedBy } from '#lib/logic/evaluate.ts';
-	import { displayName, revealed, guideText, markerUrl, itemWiki, wikiFileUrl, achievementName } from '#lib/logic/guide.ts';
+	import { displayName, itemKnown, knownWithoutAsking, categoryOf, guideText, markerUrl, itemWiki, wikiFileUrl, achievementName } from '#lib/logic/guide.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import Missing from '#lib/ui/Missing.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
@@ -20,24 +20,24 @@
 	import { to } from '#lib/ui/nav.ts';
 
 	const item = $derived(ITEM_BY_ID.get(page.params.id ?? ''));
-	// Every spoiler field has its own switch. They all start closed and close again on another item.
-	let nameOpen = $state(false);
-	let guideLevel = $state<SpoilerLevel>(0);
+	// The item's own spoiler level (name, guide, map) is remembered on the profile, like on Here.
+	// The switches for other things (requirements, achievements) are a quick peek and close again.
+	const guideLevel = $derived(item ? app.reveal(item.id) : 0);
+	const setLevel = (l: SpoilerLevel) => item && app.setReveal(item.id, l);
 	let missOpen = $state(false);
 	let reqOpen = $state(false);
 	let moreOpen = $state(false);
 	let descOpen = $state(false);
 	$effect.pre(() => {
 		void page.params.id;
-		nameOpen = missOpen = reqOpen = moreOpen = descOpen = false;
-		guideLevel = 0;
+		missOpen = reqOpen = moreOpen = descOpen = false;
 	});
 
 	const lvl = $derived(item ? app.level(item.id) : 0);
 	const max = $derived(item ? maxLevel(item) : 1);
 	const status = $derived(item ? itemStatus(app.profile, item) : 'locked');
-	const hidden = $derived(item ? !revealed(item, spoil.level, lvl > 0) : false);
-	const known = $derived(item ? nameOpen || !hidden : false);
+	const known = $derived(item ? itemKnown(item, spoil.level, app.profile) : false);
+	const catName = $derived(item ? categoryOf(item, spoil.level, app.profile) : undefined);
 	const guide = $derived(item ? guideText(item, guideLevel) : { text: '', kind: 'none' as const });
 	const moreLevel = $derived<SpoilerLevel>(moreOpen ? 2 : spoil.level);
 	const area = $derived(item ? AREA_BY_ID.get(item.area) : undefined);
@@ -65,7 +65,7 @@
 	const statusClass = $derived(status === 'done' ? 'done' : status === 'available' || status === 'partial' ? '' : status === 'uncertain' ? 'warn' : status === 'locked' ? '' : 'danger');
 </script>
 
-<TopBar title={item ? (known ? item.name : displayName(item, spoil.level, app.profile)) : 'Not found'} back={cat ? to.category(cat.id) : to.checklist()} />
+<TopBar title={item ? displayName(item, spoil.level, app.profile) : 'Not found'} back={cat ? to.category(cat.id) : to.checklist()} />
 
 <main class="page stack">
 	{#if item && cat && area}
@@ -73,7 +73,7 @@
 			<div class="row">
 				<span class="art"><Picture {item} size={54} show={known} /></span>
 				<div class="grow">
-					<div class="muted small">{cat.name}{item.group ? ` · ${item.group}` : ''}</div>
+					<div class="muted small">{catName ?? 'Undiscovered category'}{known && item.group ? ` · ${item.group}` : ''}</div>
 					<a class="small" href={to.area(area.id)}>{area.name}{known && item.place ? ` · ${item.place}` : ''}</a>
 				</div>
 				<span class="badge {statusClass}">{STATUS_LABEL[status]}</span>
@@ -96,15 +96,18 @@
 			<div class="row actions">
 				<button class="chip" aria-pressed={fav} onclick={() => app.toggleList('favorites', item!.id)}><Icon name={fav ? 'star-filled' : 'star'} size={16} />Favourite</button>
 				<button class="chip" aria-pressed={later} onclick={() => app.toggleList('later', item!.id)}><Icon name={later ? 'bookmark-filled' : 'bookmark'} size={16} />Later</button>
-				{#if hidden}
-					<Reveal bind:open={nameOpen} show="Show name" hide="Hide name" />
-				{/if}
+			</div>
+			<div class="stack-s">
+				<SpoilerToggle bind:level={() => guideLevel, setLevel} label="Spoilers for this" />
+				<p class="tiny faint">
+					{#if !known}Spoiler-free shows only the area. The name shows at {(item.spoiler ?? 0) >= 2 ? 'Full guide' : 'Hint'}.{:else}Remembered for this save, everywhere in the app.{/if}
+				</p>
 			</div>
 		</section>
 
 		{#if known}
-			<!-- Showing a hidden name must not also show what the item leads to: the description has its own switch. -->
-			{#if !hidden}
+			<!-- A name shown only because the player asked must not also show what the item leads to: the description has its own switch. -->
+			{#if knownWithoutAsking(item, app.profile)}
 				<p>{item.summary}</p>
 			{:else}
 				<div class="row desc">
@@ -118,8 +121,8 @@
 			<div class="card note warn">
 				<Icon name="warning" size={18} />
 				<div class="grow stack-s">
-					<span>{missOpen ? item.missable : 'This can be missed.'}</span>
-					<Reveal bind:open={missOpen} show="Show how" hide="Hide" />
+					<span>{missOpen || guideLevel === 2 ? item.missable : 'This can be missed.'}</span>
+					{#if guideLevel < 2}<Reveal bind:open={missOpen} show="Show how" hide="Hide" />{/if}
 				</div>
 			</div>
 		{/if}
@@ -131,7 +134,7 @@
 					<div class="col"><span class="k">Effect</span><span>{item.charm.effect}</span></div>
 				{/if}
 				{#if item.boss}
-					<div class="col"><span class="k">Start the fight</span><span>{guideLevel === 2 ? item.boss.encounter : 'Switch the guide below to Full guide to see how the fight starts.'}</span></div>
+					<div class="col"><span class="k">Start the fight</span><span>{guideLevel === 2 ? item.boss.encounter : 'Switch the spoilers above to Full guide to see how the fight starts.'}</span></div>
 				{/if}
 				{#if item.journal}
 					<div><span class="k">Hunter's notes</span><span>{item.journal.kills > 1 ? `${item.journal.kills} kills` : item.journal.kills === 0 ? 'Complete once recorded' : 'Complete on first kill'}{item.journal.required ? '' : ' · optional'}</span></div>
@@ -144,9 +147,8 @@
 
 		<section class="card stack-s">
 			<h2>{guide.kind === 'full' ? 'How to get it' : guide.kind === 'hint' ? 'Hint' : 'Where'}</h2>
-			<SpoilerToggle bind:level={guideLevel} label="Guide" />
 			<p>{guide.text}</p>
-			{#if guideLevel < 2 && itemPoints(item).length}<p class="tiny faint">Full guide also shows the spot on the map.</p>{/if}
+			{#if guideLevel === 0}<p class="tiny faint">Switch the spoilers above to Hint for a nudge.</p>{:else if guideLevel < 2 && itemPoints(item).length}<p class="tiny faint">Full guide also shows the spot on the map.</p>{/if}
 		</section>
 
 		{#if lvl >= max}
@@ -205,7 +207,7 @@
 					<div>
 						<h3>Achievements</h3>
 						{#each achs as a (a.id)}
-							<a class="small block-link" href={to.achievement(a.id)}><Icon name="trophy" size={14} /> {achievementName(a, moreLevel, !!app.profile.achievements[a.id])}</a>
+							<a class="small block-link" href={to.achievement(a.id)}><Icon name="trophy" size={14} /> {achievementName(a, moreLevel, app.profile)}</a>
 						{/each}
 					</div>
 				{/if}

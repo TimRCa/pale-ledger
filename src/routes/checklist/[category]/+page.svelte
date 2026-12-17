@@ -8,26 +8,33 @@
 	import { to } from '#lib/ui/nav.ts';
 	import TrackScope from '#lib/ui/TrackScope.svelte';
 	import { listFocus, focusItems } from '#lib/ui/track.svelte.ts';
+	import { spoil } from '#lib/ui/spoil.svelte.ts';
+	import { categoryKnown } from '#lib/logic/guide.ts';
 
 	const id = $derived(page.params.category as CategoryId);
 	const cat = $derived(CATEGORY_BY_ID.get(id));
 	const all = $derived(ITEMS_BY_CATEGORY.get(id) ?? []);
 	const items = $derived(focusItems(all, listFocus()));
 	let showInfo = $state(false);
+	const known = $derived(cat ? categoryKnown(cat.id, app.profile, spoil.level) : false);
 
 	$effect(() => {
 		if (cat) app.remember('lastCategory', cat.id);
 	});
 </script>
 
-<TopBar title={cat?.name ?? 'Not found'} back={to.checklist()} />
+<TopBar title={cat ? (known ? cat.name : 'Undiscovered category') : 'Not found'} back={to.checklist()} />
 
 <main class="page">
 	{#if cat}
-		<button class="info" onclick={() => (showInfo = !showInfo)} aria-expanded={showInfo}>
-			<span class="muted small">{cat.description}</span>
-			{#if showInfo}<span class="small scope">{cat.scope}</span>{:else}<span class="tiny faint">Scope ▾</span>{/if}
-		</button>
+		{#if known}
+			<button class="info" onclick={() => (showInfo = !showInfo)} aria-expanded={showInfo}>
+				<span class="muted small">{cat.description}</span>
+				{#if showInfo}<span class="small scope">{cat.scope}</span>{:else}<span class="tiny faint">Scope ▾</span>{/if}
+			</button>
+		{:else}
+			<p class="muted small">You have not come across this in the game yet. Switch to Hint below to see what it is.</p>
+		{/if}
 		<TrackScope hidden={all.length - items.length} />
 		<ItemList {items} groupBy={app.settings.groupBy === 'area' ? 'area' : 'group'} emptyText={items.length ? undefined : 'Nothing here is tracked. Choose Everything to see this category.'} />
 	{:else}

@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { spoil } from './spoil.svelte.ts';
 	import type { ItemDef } from '#lib/data/types.ts';
-	import { AREA_BY_ID, CATEGORY_BY_ID } from '#lib/data/index.ts';
+	import { AREA_BY_ID } from '#lib/data/index.ts';
 	import { app } from '#lib/store/app.svelte.ts';
 	import { maxLevel, type SpoilerLevel } from '#lib/logic/progress.ts';
 	import { itemStatus, missingReqs, completionFor, STATUS_LABEL, type ItemStatus } from '#lib/logic/evaluate.ts';
-	import { displayName, guideText, revealed } from '#lib/logic/guide.ts';
+	import { categoryOf, displayName, guideText, itemKnown } from '#lib/logic/guide.ts';
 	import { itemPoints } from './art.ts';
 	import Picture from './Picture.svelte';
 	import Icon from './Icon.svelte';
@@ -13,33 +13,34 @@
 	import ItemMap from './ItemMap.svelte';
 	import Loadout from './Loadout.svelte';
 	import FollowUps from './FollowUps.svelte';
+	import Ladder from './Ladder.svelte';
 	import { hasLoadout } from '#lib/logic/loadout.ts';
 	import { to } from './nav.ts';
 
 	/**
 	 * One thing to do, with a spoiler ladder: closed (area only) → hint → full guide with the map.
-	 * The ladder is per card and starts closed; the name shows once the ladder (or the page) reveals it.
+	 * The ladder is remembered per thing on the profile, so it opens the same everywhere; Hide goes
+	 * straight back to spoiler-free. The name shows once the ladder (or the page) reveals it.
 	 */
 	let { item, status: given, reasons = [], showArea = false, flat = false }: { item: ItemDef; status?: ItemStatus; reasons?: string[]; showArea?: boolean; flat?: boolean } = $props();
 
-	let level = $state<SpoilerLevel>(0);
+	const level = $derived(app.reveal(item.id));
+	const setLevel = (l: SpoilerLevel) => app.setReveal(item.id, l);
 	const status = $derived(given ?? itemStatus(app.profile, item));
 	const lvl = $derived(app.level(item.id));
 	const max = $derived(maxLevel(item));
-	const nameLevel = $derived(Math.max(level, spoil.level) as SpoilerLevel);
-	const known = $derived(revealed(item, nameLevel, lvl > 0));
-	const name = $derived(displayName(item, nameLevel, app.profile));
-	const cat = $derived(CATEGORY_BY_ID.get(item.category)!);
+	const known = $derived(itemKnown(item, spoil.level, app.profile));
+	const name = $derived(displayName(item, spoil.level, app.profile));
+	const catName = $derived(categoryOf(item, spoil.level, app.profile));
 	const area = $derived(AREA_BY_ID.get(item.area)!);
 	const guide = $derived(guideText(item, level));
 	const pct = $derived(completionFor(item.id).reduce((s, c) => (c.rule.kind === 'count' ? s : s + c.percent), 0));
 	const missing = $derived(status === 'locked' || status === 'uncertain' ? missingReqs(item.requires, app.profile) : []);
 	const areaMissing = $derived(status === 'locked' || status === 'uncertain' ? missingReqs(area.requires, app.profile) : []);
 	const hasMap = $derived(itemPoints(item).length > 0);
-	const STEP = ['Hint', 'Full guide', 'Hide'];
 	const done = $derived(lvl >= max);
 	const sub = $derived(
-		[cat.name, showArea || !known ? area.name : undefined, known ? item.place : undefined, max > 1 ? `${lvl}/${max} ${item.levels?.[lvl] ? `· next: ${item.levels[lvl]}` : ''}` : undefined]
+		[catName, showArea || !known ? area.name : undefined, known ? item.place : undefined, max > 1 ? `${lvl}/${max} ${item.levels?.[lvl] ? `· next: ${item.levels[lvl]}` : ''}` : undefined]
 			.filter(Boolean)
 			.join(' · ')
 	);
@@ -94,9 +95,7 @@
 			<Icon name={done ? 'check' : max > 1 ? 'plus' : 'check'} size={18} />
 			{done ? 'Done' : max > 1 ? (item.levels?.[lvl] ?? 'Next level') : 'Got it'}
 		</button>
-		<button class="step" onclick={() => (level = ((level + 1) % 3) as SpoilerLevel)} aria-label={`${STEP[level]} for ${name}`}>
-			<Icon name={level === 2 ? 'eyeoff' : 'eye'} size={16} />{STEP[level]}
-		</button>
+		<Ladder {level} set={setLevel} what={name} />
 		<span class="grow"></span>
 		{#if status !== 'available' && status !== 'partial' && status !== 'done'}<span class="badge">{STATUS_LABEL[status]}</span>{/if}
 	</div>
@@ -211,8 +210,7 @@
 		gap: 8px;
 		flex-wrap: wrap;
 	}
-	.got,
-	.step {
+	.got {
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;
@@ -232,9 +230,6 @@
 	.got.on {
 		background: var(--done);
 		color: #06140e;
-	}
-	.step {
-		color: var(--muted);
 	}
 	.grow {
 		flex: 1;

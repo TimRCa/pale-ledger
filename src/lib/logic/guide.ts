@@ -1,10 +1,10 @@
 /**
  * Recommendations, spoiler masking, links and search.
  */
-import { ITEMS, ITEM_BY_ID, AREAS, AREA_BY_ID, CATEGORY_BY_ID, ACHIEVEMENTS, POINTS_OF_NO_RETURN, CHOICES } from '#lib/data/index.ts';
+import { ITEMS, ITEM_BY_ID, AREAS, AREA_BY_ID, CATEGORY_BY_ID, ACHIEVEMENTS, POINTS_OF_NO_RETURN, CHOICES, ITEMS_BY_AREA, ITEMS_BY_CATEGORY, ACHIEVEMENT_BY_ID } from '#lib/data/index.ts';
 import type { AchievementDef, AreaDef, CategoryId, ItemDef, PointOfNoReturn, ChoiceDef } from '#lib/data/types.ts';
-import { COMPLETION_ITEM_IDS, DEPENDENTS, itemStatus, choiceTaken, type ItemStatus } from './evaluate';
-import { isDone, levelOf, type Profile, type SpoilerLevel } from './progress';
+import { COMPLETION_ITEM_IDS, DEPENDENTS, itemStatus, choiceTaken, reqMet, type ItemStatus } from './evaluate';
+import { isDone, levelOf, NO_LIFT, type Lift, type Profile, type SpoilerLevel } from './progress';
 import { hintFor } from '#lib/data/hints.ts';
 
 /* ------------------------------------------------------------------ links */
@@ -18,19 +18,136 @@ export const wikiFileUrl = (file: string) => wikiUrl(`File:${file}`);
 
 /* ------------------------------------------------------------------ spoilers */
 
-/** Whether the item's name and details may be shown at this spoiler level. */
+/*
+ * What the player knows. Everything starts hidden unless the dataset calls it harmless, and each
+ * thing opens up in one of four ways:
+ *  - the player marked it (or, for an area, went there),
+ *  - the game itself showed it (a category's `secret.revealWhen`, e.g. the Dreamers after the Dream Nail),
+ *  - the player asked to see more of that one thing (its remembered hint / full guide in `Profile.reveal`),
+ *  - the page is peeking (the Spoiler-free · Hint · Full guide switch on a list, never remembered).
+ * `level` arguments below are the page's peek; the remembered per-thing level is added on top.
+ */
+
+/*
+ * Global lifts (More → Spoiler protection). The app registers a getter for its settings, so a
+ * component that asks what is known re-renders when the player changes a lift.
+ */
+let liftSource: () => Lift = () => NO_LIFT;
+/** Read the global lifts from here on (the app passes its settings; tests can pass anything). */
+export function useLift(source: () => Lift) {
+	liftSource = source;
+}
+export const lift = (): Lift => liftSource() ?? NO_LIFT;
+
+/** Whether something with a spoiler tier may be shown at this level. */
 export function revealed(item: { spoiler?: number }, level: SpoilerLevel, done = false): boolean {
 	return done || (item.spoiler ?? 0) <= level;
 }
 
+/** Keys for the remembered spoiler level of things that are not items. */
+export const revealKey = {
+	achievement: (id: string) => `ach:${id}`,
+	area: (id: string) => `area:${id}`,
+	warning: (id: string) => `warn:${id}`
+};
+
+/** The spoiler level the player chose for one thing (an item id or a `revealKey`). 0 when never asked. */
+export function remembered(p: Profile | undefined, key: string): SpoilerLevel {
+	return (p?.reveal?.[key] ?? 0) as SpoilerLevel;
+}
+
+/** What the player asked to see of one thing: the page's peek or the level they chose for it. */
+const asked = (p: Profile | undefined, key: string, level: SpoilerLevel) => Math.max(level, remembered(p, key)) as SpoilerLevel;
+
+/**
+ * The level a thing's name is seen at: what the player asked for, and the global lift for names.
+ * Only for names: the global name lift never names a secret category (that has its own lift).
+ */
+const peek = (p: Profile | undefined, key: string, level: SpoilerLevel) => {
+	const l = lift();
+	const global = key.startsWith('ach:') ? l.achievements : key.includes(':') ? 0 : l.names;
+	return Math.max(asked(p, key, level), global) as SpoilerLevel;
+};
+
+/** Whether the player knows the area: visited, something marked there, its name asked for, or harmless. */
+export function areaKnown(area: AreaDef, level: SpoilerLevel, p: Profile): boolean {
+	if (lift().areas) return true;
+	return revealed(area, peek(p, revealKey.area(area.id), level), p.lastArea === area.id || (ITEMS_BY_AREA.get(area.id) ?? []).some((i) => levelOf(p, i.id) > 0));
+}
+
+/** Whether the player knows that a category exists. Only categories marked `secret` can be unknown. */
+export function categoryKnown(id: CategoryId, p: Profile, level: SpoilerLevel = 0): boolean {
+	const c = CATEGORY_BY_ID.get(id)!;
+	const s = c.secret;
+	if (!s || level >= 1 || lift().categories) return true;
+	if (s.knownWhen && reqMet(s.knownWhen, p)) return true;
+	if (s.area && areaKnown(AREA_BY_ID.get(s.area)!, 0, p)) return true;
+	return (ITEMS_BY_CATEGORY.get(id) ?? []).some((i) => levelOf(p, i.id) > 0);
+}
+
+/** Whether the game has already shown this element (its category's `revealWhen`). */
+export function shownByGame(item: ItemDef, p: Profile): boolean {
+	const r = CATEGORY_BY_ID.get(item.category)!.secret?.revealWhen;
+	return !!r && reqMet(r, p);
+}
+
+/**
+ * Whether an item's name and details may be shown: marked, shown by the game, or its spoiler tier
+ * is covered by the page's peek or the level the player chose for it (and its category is known).
+ */
+export function itemKnown(item: ItemDef, level: SpoilerLevel, p?: Profile): boolean {
+	if (!p) return revealed(item, level);
+	if (levelOf(p, item.id) > 0 || shownByGame(item, p)) return true;
+	return categoryKnown(item.category, p, asked(p, item.id, level)) && revealed(item, peek(p, item.id, level));
+}
+
+/**
+ * Whether the player knows the item without having asked to see it (no peek, no hint or guide
+ * opened): marked, shown by the game, or its name is not hidden at all with the global settings.
+ */
+export function knownWithoutAsking(item: ItemDef, p: Profile): boolean {
+	if (levelOf(p, item.id) > 0 || shownByGame(item, p)) return true;
+	return categoryKnown(item.category, p, 0) && revealed(item, lift().names);
+}
+
+/** The category name of an item, or undefined while the player does not know the category. */
+export function categoryOf(item: ItemDef, level: SpoilerLevel, p: Profile): string | undefined {
+	return itemKnown(item, level, p) || categoryKnown(item.category, p, asked(p, item.id, level)) ? CATEGORY_BY_ID.get(item.category)!.name : undefined;
+}
+
+/** A category's name for lists of categories. */
+export function categoryName(id: CategoryId, level: SpoilerLevel, p: Profile): string {
+	return categoryKnown(id, p, level) ? CATEGORY_BY_ID.get(id)!.name : 'Undiscovered category';
+}
+
+export const SOMETHING = 'Something undiscovered';
+
 export function displayName(item: ItemDef, level: SpoilerLevel, p?: Profile): string {
-	const done = p ? levelOf(p, item.id) > 0 : false;
-	if (revealed(item, level, done)) return item.name;
+	if (itemKnown(item, level, p)) return item.name;
+	if (p && !categoryKnown(item.category, p, asked(p, item.id, level))) return SOMETHING;
 	return `Undiscovered ${CATEGORY_BY_ID.get(item.category)!.noun}`;
 }
 
-export function achievementName(a: AchievementDef, level: SpoilerLevel, unlocked: boolean): string {
-	return revealed(a, level, unlocked) ? a.name : 'Hidden achievement';
+/** Whether an achievement's items belong to a category the player does not know yet. */
+function achievementSecret(a: AchievementDef, p: Profile, level: SpoilerLevel): boolean {
+	const first = a.related.map((id) => ITEM_BY_ID.get(id)).find(Boolean);
+	return !!first && !categoryKnown(first.category, p, level);
+}
+
+/** Whether an achievement's name may be shown. */
+export function achievementKnown(a: AchievementDef, level: SpoilerLevel, p?: Profile): boolean {
+	if (!p) return revealed(a, level);
+	if (p.achievements[a.id]) return true;
+	return !achievementSecret(a, p, asked(p, revealKey.achievement(a.id), level)) && revealed(a, peek(p, revealKey.achievement(a.id), level));
+}
+
+/** Whether even the achievement's group and hint would give a hidden category away. */
+export function achievementVeiled(a: AchievementDef, level: SpoilerLevel, p: Profile): boolean {
+	return !p.achievements[a.id] && achievementSecret(a, p, asked(p, revealKey.achievement(a.id), level));
+}
+
+export function achievementName(a: AchievementDef, level: SpoilerLevel, p?: Profile): string {
+	return achievementKnown(a, level, p) ? a.name : 'Hidden achievement';
 }
 
 /** Guide text for the spoiler level: full instructions, a nudge in the right direction, or only the area. */
@@ -156,11 +273,14 @@ export interface SearchHit {
 	name: string;
 	context: string;
 	score: number;
+	/** The query is exactly the name or an alias: the player already knows what it is called. */
+	exact: boolean;
 }
 
 /**
- * Live search over names, aliases, areas and categories. Entries above the spoiler level only
- * match on their exact name or alias (you already know it), and never via area or category.
+ * Live search over names, aliases, areas and categories. Things the player does not know yet only
+ * match on their exact name, an alias, or the start of their name (4+ letters), never via area or
+ * category, so a search never suggests what you have not heard of.
  */
 export function search(query: string, level: SpoilerLevel, p?: Profile, limit = 60): SearchHit[] {
 	const q = norm(query);
@@ -168,7 +288,14 @@ export function search(query: string, level: SpoilerLevel, p?: Profile, limit = 
 	const words = q.split(' ');
 	const hits: SearchHit[] = [];
 	for (const e of INDEX) {
-		const known = e.spoiler <= level || (p && e.kind === 'item' && levelOf(p, e.id) > 0) || (p && e.kind === 'achievement' && !!p.achievements[e.id]);
+		const known = !p
+			? e.spoiler <= level
+			: e.kind === 'item'
+				? itemKnown(ITEM_BY_ID.get(e.id)!, level, p)
+				: e.kind === 'achievement'
+					? achievementKnown(ACHIEVEMENT_BY_ID.get(e.id)!, level, p)
+					: areaKnown(AREA_BY_ID.get(e.id as AreaDef['id'])!, level, p);
+		const exact = e.n === q || e.a.includes(q);
 		let score = 0;
 		if (known) {
 			if (e.n === q) score = 120;
@@ -177,12 +304,12 @@ export function search(query: string, level: SpoilerLevel, p?: Profile, limit = 
 			else if (e.n.includes(q)) score = 70;
 			else if (e.a.some((a) => a.startsWith(q) || a.includes(` ${q}`))) score = 60;
 			else if (words.every((w) => e.n.includes(w) || e.a.some((a) => a.includes(w)) || e.c.includes(w))) score = words.some((w) => e.n.includes(w)) ? 45 : 25;
-		} else if (q.length >= 4 && (e.n === q || e.a.includes(q) || e.n.startsWith(q))) {
+		} else if (q.length >= 4 && (exact || e.n.startsWith(q))) {
 			score = 50;
 		}
 		if (score) {
 			if (e.kind === 'area') score += 5;
-			hits.push({ kind: e.kind, id: e.id, name: e.name, context: e.context, score });
+			hits.push({ kind: e.kind, id: e.id, name: e.name, context: e.context, score, exact });
 		}
 	}
 	return hits.sort((a, b) => b.score - a.score || a.name.length - b.name.length).slice(0, limit);

@@ -5,7 +5,7 @@
 import { ID_ALIASES, SCHEMA_VERSION } from '#lib/data/meta.ts';
 import { CATEGORY_BY_ID } from '#lib/data/categories.ts';
 import type { CategoryId } from '#lib/data/types.ts';
-import { DEFAULT_SETTINGS, LOG_MAX, newId, type LogEntry, type Profile, type ProfileKind, type Settings } from '#lib/logic/progress.ts';
+import { DEFAULT_SETTINGS, LOG_MAX, newId, type Lift, type LogEntry, type Profile, type ProfileKind, type Settings } from '#lib/logic/progress.ts';
 
 const KINDS: ProfileKind[] = ['main', 'steel-soul', 'speedrun', 'alternate', 'custom'];
 const alias = (id: string) => ID_ALIASES[id] ?? id;
@@ -42,6 +42,13 @@ function logList(v: unknown): LogEntry[] | undefined {
 	return out.length ? out.slice(-LOG_MAX) : undefined;
 }
 
+function revealRecord(v: unknown): Record<string, 1 | 2> | undefined {
+	const out: Record<string, 1 | 2> = {};
+	if (v && typeof v === 'object')
+		for (const [k, n] of Object.entries(v as Record<string, unknown>)) if (n === 1 || n === 2) out[k.includes(':') ? k : alias(k)] = n;
+	return Object.keys(out).length ? out : undefined;
+}
+
 export function migrateProfile(raw: unknown): Profile {
 	const p = buildProfile(raw);
 	for (const k of Object.keys(p) as (keyof Profile)[]) if (p[k] === undefined) delete p[k];
@@ -67,9 +74,17 @@ function buildProfile(raw: unknown): Profile {
 		lastArea: typeof r.lastArea === 'string' ? r.lastArea : undefined,
 		log: logList(r.log),
 		dismissed: Array.isArray(r.dismissed) ? [...new Set(r.dismissed.filter((x): x is string => typeof x === 'string' && x.includes('>')))] : undefined,
+		reveal: revealRecord(r.reveal),
 		setupDone: r.setupDone === true ? true : undefined,
 		schema: SCHEMA_VERSION
 	};
+}
+
+const level = (v: unknown): 0 | 1 | 2 => (v === 1 || v === 2 ? v : 0);
+
+function migrateLift(raw: unknown): Lift {
+	const r = (raw && typeof raw === 'object' ? raw : {}) as Partial<Lift>;
+	return { categories: r.categories === true, areas: r.areas === true, names: level(r.names), achievements: level(r.achievements) };
 }
 
 export function migrateSettings(raw: unknown): Settings {
@@ -84,6 +99,7 @@ export function migrateSettings(raw: unknown): Settings {
 		focus: Array.isArray(r.focus) ? [...new Set(r.focus.filter((c): c is CategoryId => typeof c === 'string' && CATEGORY_BY_ID.has(c as CategoryId)))] : [],
 		trackAchievements: r.trackAchievements === true,
 		follow: r.follow !== false,
-		keepAwake: r.keepAwake === true
+		keepAwake: r.keepAwake === true,
+		lift: migrateLift(r.lift)
 	};
 }

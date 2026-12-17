@@ -5,7 +5,7 @@
 	import type { AreaId } from '#lib/data/types.ts';
 	import { app } from '#lib/store/app.svelte.ts';
 	import { missingReqs, reqMet, tally, choiceTaken } from '#lib/logic/evaluate.ts';
-	import { revealed, areaMapUrl, wikiUrl } from '#lib/logic/guide.ts';
+	import { areaKnown, areaMapUrl, wikiUrl } from '#lib/logic/guide.ts';
 	import { isDone } from '#lib/logic/progress.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import ItemList from '#lib/ui/ItemList.svelte';
@@ -21,7 +21,7 @@
 	const allItems = $derived(area ? (ITEMS_BY_AREA.get(area.id) ?? []) : []);
 	const items = $derived(focusItems(allItems, listFocus()));
 	const t = $derived(tally(app.profile, items));
-	const known = $derived(area ? revealed(area, spoil.level, t.done > 0) : false);
+	const known = $derived(area ? areaKnown(area, spoil.level, app.profile) : false);
 	const open = $derived(area ? reqMet(area.requires, app.profile) : true);
 	// Warnings are about the whole area, whatever is tracked.
 	const ids = $derived(new Set(allItems.map((i) => i.id)));

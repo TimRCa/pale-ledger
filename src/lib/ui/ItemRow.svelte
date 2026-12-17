@@ -1,21 +1,22 @@
 <script lang="ts">
 	import { spoil } from './spoil.svelte.ts';
 	import type { ItemDef } from '#lib/data/types.ts';
-	import { AREA_BY_ID, CATEGORY_BY_ID } from '#lib/data/index.ts';
+	import { AREA_BY_ID } from '#lib/data/index.ts';
 	import { app } from '#lib/store/app.svelte.ts';
 	import { maxLevel } from '#lib/logic/progress.ts';
 	import { STATUS_LABEL, type ItemStatus } from '#lib/logic/evaluate.ts';
-	import { displayName, revealed } from '#lib/logic/guide.ts';
+	import { displayName, itemKnown } from '#lib/logic/guide.ts';
 	import Icon from './Icon.svelte';
 	import Picture from './Picture.svelte';
 	import { to } from './nav.ts';
 
-	let { item, status, sub, points }: { item: ItemDef; status: ItemStatus; sub?: string; points?: number } = $props();
+	/** `named`: show the real name even if it is hidden (the player just typed it in a search). */
+	let { item, status, sub, points, named = false }: { item: ItemDef; status: ItemStatus; sub?: string; points?: number; named?: boolean } = $props();
 
 	const lvl = $derived(app.level(item.id));
 	const max = $derived(maxLevel(item));
-	const name = $derived(displayName(item, spoil.level, app.profile));
-	const show = $derived(revealed(item, spoil.level, lvl > 0));
+	const name = $derived(named ? item.name : displayName(item, spoil.level, app.profile));
+	const show = $derived(named || itemKnown(item, spoil.level, app.profile));
 	const subtitle = $derived(sub ?? [AREA_BY_ID.get(item.area)?.name, show ? item.place : undefined].filter(Boolean).join(' · '));
 	const fav = $derived(app.profile.favorites.includes(item.id));
 	const dim = $derived(status === 'excluded' || status === 'missed');
@@ -37,7 +38,7 @@
 		{/if}
 	</button>
 	<a class="main" href={to.item(item.id)}>
-		<span class="ico"><Picture {item} size={34} /></span>
+		<span class="ico"><Picture {item} size={34} show={named} /></span>
 		<span class="text">
 			<span class="name">{name}</span>
 			<span class="sub">{subtitle}</span>

@@ -3,7 +3,7 @@
 	import { ITEM_BY_ID, CATEGORY_BY_ID } from '#lib/data/index.ts';
 	import type { Missing } from '#lib/logic/evaluate.ts';
 	import { app } from '#lib/store/app.svelte.ts';
-	import { displayName } from '#lib/logic/guide.ts';
+	import { categoryKnown, displayName } from '#lib/logic/guide.ts';
 	import { to } from './nav.ts';
 	import Self from './Missing.svelte';
 
@@ -21,7 +21,7 @@
 				{@const it = ITEM_BY_ID.get(m.id)}
 				{#if it}<a href={to.item(it.id)}>{displayName(it, lv, app.profile)}</a>{/if}
 			{:else if m.kind === 'count'}
-				{m.need} {CATEGORY_BY_ID.get(m.category)!.name.toLowerCase()} (you have {m.have})
+				{m.need} {categoryKnown(m.category, app.profile, lv) ? CATEGORY_BY_ID.get(m.category)!.name.toLowerCase() : 'undiscovered things'} (you have {m.have})
 			{:else}
 				<span class="muted">{m.kind === 'all' ? 'All of:' : 'One of:'}</span>
 				<Self list={m.options} {level} />

@@ -3,6 +3,7 @@
 	import { completion, completionByCategory, anyEndingDone } from '#lib/logic/evaluate.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import { to } from '#lib/ui/nav.ts';
+	import { categoryName } from '#lib/logic/guide.ts';
 
 	const comp = $derived(completion(app.profile));
 	const cats = $derived(completionByCategory(comp));
@@ -17,7 +18,7 @@
 		<ul class="small rules">
 			<li>100% is the base game; the content packs add 12% (Grimm Troupe 6%, Lifeblood 1%, Godmaster 5%).</li>
 			<li>Charm variants share a slot and count once. Mask Shards count per full mask, Vessel Fragments per full vessel.</li>
-			<li>Grubs, Pale Ore, Charm Notches and the Pantheon of Hallownest give no completion.</li>
+			<li>Grubs, Pale Ore, Charm Notches and a few late-game challenges give no completion.</li>
 			<li><strong>Pure Completion</strong> needs 112% and then finishing the game. {comp.percent >= 112 ? (anyEndingDone(app.profile) ? 'You have an ending marked: confirm it after finishing at 112%.' : 'Now finish the game.') : ''}</li>
 		</ul>
 	</section>
@@ -30,7 +31,7 @@
 		{#each cats as c (c.category)}
 			<a class="link-row" href={to.category(c.category)}>
 				<span class="grow">
-					<span class="row between"><span>{c.name}</span><span class="badge" class:gold={c.done < c.total} class:done={c.done === c.total}>{c.done}/{c.total}%</span></span>
+					<span class="row between"><span>{categoryName(c.category, 0, app.profile)}</span><span class="badge" class:gold={c.done < c.total} class:done={c.done === c.total}>{c.done}/{c.total}%</span></span>
 					<span class="bar"><span style:width="{(c.done / c.total) * 100}%"></span></span>
 				</span>
 			</a>
