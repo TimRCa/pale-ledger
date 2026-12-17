@@ -36,13 +36,16 @@ function position(item: ItemDef): number {
 
 const IN_GAME: CategoryId[] = ['charm', 'boss', 'warrior'];
 
+/** Whether the game lists this category in a fixed order of its own. */
+export const hasInGameOrder = (category: CategoryId): boolean => IN_GAME.includes(category);
+
 /**
  * Sort items as the game lists them, where it has a fixed order. Items that share a place
  * (Unbreakable and fragile charms, a fight and its dream version) and items with no place
  * keep their dataset order.
  */
 export function inGameOrder(category: CategoryId, items: readonly ItemDef[]): ItemDef[] {
-	if (!IN_GAME.includes(category)) return [...items];
+	if (!hasInGameOrder(category)) return [...items];
 	return items
 		.map((item, n) => ({ item, n, p: position(item) }))
 		.sort((a, b) => (a.p === b.p ? a.n - b.n : a.p - b.p))
