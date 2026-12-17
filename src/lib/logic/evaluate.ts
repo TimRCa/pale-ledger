@@ -373,6 +373,12 @@ export function requiredQuests(req: Req | undefined, out: string[] = []): string
 
 /** All items implied by finishing `id`, recursively (not including `id`): what it implies, and the quests it requires. */
 export function impliedBy(id: string): string[] {
+	let hit = IMPLIED.get(id);
+	if (!hit) IMPLIED.set(id, (hit = walkImplied(id)));
+	return hit.slice();
+}
+const IMPLIED = new Map<string, string[]>();
+function walkImplied(id: string): string[] {
 	const seen = new Set<string>();
 	const walk = (x: string) => {
 		const item = ITEM_BY_ID.get(x);

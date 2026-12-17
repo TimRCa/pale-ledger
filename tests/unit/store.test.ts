@@ -124,6 +124,40 @@ describe('app state', () => {
 		expect(reloaded.profiles.find((p) => p.id === second.id)!.items['boss-false-knight']).toBe(1);
 		expect(reloaded.activeId).toBe(second.id);
 	});
+	it('takes back what an unmarked item had implied, but not what the player marked or something else implies', async () => {
+		await app.init(await openStore());
+		const flip = (id: string) => app.setLevel(id, app.level(id) ? 0 : 1, { silent: true });
+		// A slip in Quick setup: King's Brand on and off again leaves Hornet in Kingdom's Edge unmarked.
+		flip('ability-kings-brand');
+		expect(app.level('boss-hornet-sentinel')).toBe(1);
+		flip('ability-kings-brand');
+		expect(app.level('ability-kings-brand')).toBe(0);
+		expect(app.level('boss-hornet-sentinel')).toBe(0);
+		expect(app.profile.implied).toBeUndefined();
+		// Marked by the player first: stays when King's Brand is taken back.
+		flip('boss-hornet-sentinel');
+		flip('ability-kings-brand');
+		flip('ability-kings-brand');
+		expect(app.level('boss-hornet-sentinel')).toBe(1);
+		flip('boss-hornet-sentinel');
+		// Two endings imply the Hollow Knight fight: it stays until both are gone.
+		flip('ending-hollow-knight');
+		app.setMany(['ending-dream-no-more'], true);
+		const both = [...app.profile.implied!];
+		expect(both).toEqual(expect.arrayContaining(['boss-hollow-knight', 'boss-radiance']));
+		flip('ending-hollow-knight');
+		expect(app.level('boss-hollow-knight')).toBe(1);
+		// Undo brings back the exact state, implied marks included.
+		app.undo();
+		expect(app.level('ending-hollow-knight')).toBe(1);
+		expect([...app.profile.implied!]).toEqual(both);
+		app.setMany(['ending-dream-no-more'], false);
+		expect(app.level('boss-radiance')).toBe(0);
+		expect(app.level('boss-hollow-knight')).toBe(1); // the other ending still implies it
+		flip('ending-hollow-knight');
+		expect(app.level('boss-hollow-knight')).toBe(0);
+		await app.flush();
+	});
 	it('remembers opened hints per profile, hides them again, and resets them with the progress', async () => {
 		await app.init(await openStore());
 		app.setReveal('dreamer-herrah', 1);

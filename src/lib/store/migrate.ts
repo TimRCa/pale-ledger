@@ -74,6 +74,7 @@ function buildProfile(raw: unknown): Profile {
 		lastArea: typeof r.lastArea === 'string' ? r.lastArea : undefined,
 		log: logList(r.log),
 		dismissed: Array.isArray(r.dismissed) ? [...new Set(r.dismissed.filter((x): x is string => typeof x === 'string' && x.includes('>')))] : undefined,
+		implied: Array.isArray(r.implied) && r.implied.length ? strList(r.implied) : undefined,
 		reveal: revealRecord(r.reveal),
 		lift: r.lift && typeof r.lift === 'object' ? migrateLift(r.lift) : undefined,
 		setupDone: r.setupDone === true ? true : undefined,

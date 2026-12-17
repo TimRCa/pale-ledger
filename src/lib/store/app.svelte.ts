@@ -20,12 +20,14 @@ interface UndoEntry {
 	label: string;
 	changes: Change[];
 	achievements?: { id: string; before: number | undefined }[];
+	/** `profile.implied` before the step, restored on undo. */
+	implied?: string[];
 	/** The whole progress before the step (reset), restored as is on undo. */
 	restore?: ProgressPart;
 }
 
 /** The parts of a profile that "Reset progress" clears. */
-type ProgressPart = Pick<Profile, 'items' | 'achievements' | 'notes' | 'favorites' | 'later' | 'log' | 'lastArea' | 'lastCategory' | 'dismissed' | 'reveal'>;
+type ProgressPart = Pick<Profile, 'items' | 'achievements' | 'notes' | 'favorites' | 'later' | 'log' | 'lastArea' | 'lastCategory' | 'dismissed' | 'reveal' | 'implied'>;
 
 export interface ResetOptions {
 	/** Also clear notes, favourites and the Later list. */
@@ -143,6 +145,62 @@ class AppState {
 		}
 	}
 
+	/**
+	 * The changes that setting each `[id, level]` makes. Finishing an item also finishes what it
+	 * implies. Taking an item back from finished also takes back what only it had implied: items
+	 * the player did not mark themselves and that nothing else still finished implies.
+	 */
+	private plan(p: Profile, targets: [string, number][]): Change[] {
+		const after = new Map<string, number>();
+		const order: string[] = [];
+		const set = (id: string, lvl: number) => {
+			if (!after.has(id)) order.push(id);
+			after.set(id, lvl);
+		};
+		const done = (id: string) => (after.get(id) ?? p.items[id] ?? 0) >= maxLevel(ITEM_BY_ID.get(id)!);
+		const lowered: string[] = [];
+		for (const [id, lvl] of targets) {
+			const max = maxLevel(ITEM_BY_ID.get(id)!);
+			const wasDone = done(id);
+			set(id, lvl);
+			if (lvl >= max) {
+				for (const x of impliedBy(id)) if (!done(x)) set(x, maxLevel(ITEM_BY_ID.get(x)!));
+			} else if (wasDone) lowered.push(id);
+		}
+		if (lowered.length && p.implied?.length) {
+			const auto = new Set(p.implied);
+			const asked = new Set(targets.map(([id]) => id));
+			// Only implied marks, not something set in this same step, can be taken back.
+			const candidates = new Set(lowered.flatMap((id) => impliedBy(id)).filter((x) => auto.has(x) && !asked.has(x) && done(x)));
+			if (candidates.size) {
+				// What everything that stays finished implies (transitively, so chains hold).
+				const kept = new Set<string>();
+				for (const id of new Set([...Object.keys(p.items), ...after.keys()])) {
+					if (candidates.has(id) || !ITEM_BY_ID.has(id) || !done(id)) continue;
+					for (const x of impliedBy(id)) kept.add(x);
+				}
+				for (const x of candidates) if (!kept.has(x)) set(x, 0);
+			}
+		}
+		return order.map((id) => ({ id, before: p.items[id] ?? 0, after: after.get(id)! }));
+	}
+
+	/**
+	 * Keep `profile.implied` in step after `changes`: items the player set themselves (`asked`) are
+	 * theirs now, items finished by implication join, and items no longer finished leave.
+	 */
+	private track(p: Profile, asked: string[], changes: Change[]) {
+		const mine = new Set(asked);
+		const next = new Set(p.implied ?? []);
+		for (const id of asked) next.delete(id);
+		for (const c of changes) {
+			const max = maxLevel(ITEM_BY_ID.get(c.id)!);
+			if (c.after < max) next.delete(c.id);
+			else if (!mine.has(c.id) && c.before < max) next.add(c.id);
+		}
+		p.implied = next.size ? [...next] : undefined;
+	}
+
 	/** Stop suggesting `item` as a follow-up of `source` on this profile. */
 	dismissFollowUp(source: string, item: string) {
 		const p = this.profile;
@@ -202,29 +260,25 @@ class AppState {
 		const item = ITEM_BY_ID.get(id);
 		if (!p || !item) return;
 		const target = Math.max(0, Math.min(level, maxLevel(item)));
-		const changes: Change[] = [{ id, before: p.items[id] ?? 0, after: target }];
-		if (target >= maxLevel(item)) {
-			for (const x of impliedBy(id)) {
-				const xi = ITEM_BY_ID.get(x)!;
-				const before = p.items[x] ?? 0;
-				if (before < maxLevel(xi)) changes.push({ id: x, before, after: maxLevel(xi) });
-			}
-		}
+		const changes = this.plan(p, [[id, target]]);
 		if (changes.every((c) => c.before === c.after)) return;
+		const implied = p.implied;
 		this.apply(p, changes);
+		this.track(p, [id], changes);
 		const up = target > changes[0].before;
 		if (up && !opts.silent) {
 			p.log = [...(p.log ?? []), { id, level: target, at: Date.now() }].slice(-LOG_MAX);
 			if (this.settings.follow) p.lastArea = followArea(item, p.lastArea);
 		}
-		this.undoStack.push({ profileId: p.id, label: item.name, changes });
+		this.undoStack.push({ profileId: p.id, label: item.name, changes, implied });
 		if (this.undoStack.length > 100) this.undoStack.shift();
 		this.persist(p);
 		if (!opts.silent) {
 			const extra = changes.length - 1;
 			const verb = target === 0 ? 'Unmarked' : target >= maxLevel(item) ? 'Marked' : `Level ${target}:`;
+			const tail = extra ? (up ? ` (+${extra} implied)` : ` (+${extra} it had marked)`) : '';
 			const opened = up && target >= maxLevel(item) ? opensUp(p, id).length : 0;
-			this.notify(`${verb} ${item.name}${extra ? ` (+${extra} implied)` : ''}${opened ? `. ${opened} new thing${opened > 1 ? 's' : ''} in reach` : ''}`, true);
+			this.notify(`${verb} ${item.name}${tail}${opened ? `. ${opened} new thing${opened > 1 ? 's' : ''} in reach` : ''}`, true);
 		}
 	}
 
@@ -240,23 +294,13 @@ class AppState {
 	/** Mark many items at once (Quick setup). One undo step. */
 	setMany(ids: string[], done: boolean, label = 'Quick setup') {
 		const p = this.profile;
-		const changes: Change[] = [];
-		const seen = new Set<string>();
-		const add = (id: string, after: number) => {
-			if (seen.has(id)) return;
-			seen.add(id);
-			const before = p.items[id] ?? 0;
-			if (before !== after) changes.push({ id, before, after });
-		};
-		for (const id of ids) {
-			const item = ITEM_BY_ID.get(id);
-			if (!item) continue;
-			add(id, done ? maxLevel(item) : 0);
-			if (done) for (const x of impliedBy(id)) add(x, maxLevel(ITEM_BY_ID.get(x)!));
-		}
+		const known = ids.filter((id) => ITEM_BY_ID.has(id));
+		const changes = this.plan(p, known.map((id) => [id, done ? maxLevel(ITEM_BY_ID.get(id)!) : 0])).filter((c) => c.before !== c.after);
 		if (!changes.length) return 0;
+		const implied = p.implied;
 		this.apply(p, changes);
-		this.undoStack.push({ profileId: p.id, label, changes });
+		this.track(p, known, changes);
+		this.undoStack.push({ profileId: p.id, label, changes, implied });
 		this.persist(p);
 		return changes.length;
 	}
@@ -280,6 +324,7 @@ class AppState {
 			if (a.before) p.achievements[a.id] = a.before;
 			else delete p.achievements[a.id];
 		}
+		if (u.changes.length) p.implied = u.implied;
 		this.persist(p);
 		this.notify(`Undone: ${u.label}`);
 	}
@@ -373,7 +418,8 @@ class AppState {
 			lastArea: snap.lastArea,
 			lastCategory: snap.lastCategory,
 			dismissed: snap.dismissed,
-			reveal: snap.reveal
+			reveal: snap.reveal,
+			implied: snap.implied
 		};
 		p.items = {};
 		p.achievements = {};
@@ -382,6 +428,7 @@ class AppState {
 		p.lastCategory = undefined;
 		p.dismissed = undefined;
 		p.reveal = undefined;
+		p.implied = undefined;
 		if (opts.notes) {
 			p.notes = {};
 			p.favorites = [];
