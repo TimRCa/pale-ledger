@@ -29,10 +29,16 @@ export interface Profile {
 	dismissed?: string[];
 	/**
 	 * What the player chose to see of things they have not found yet, remembered across the app:
-	 * 1 = hint, 2 = full guide. Absent = spoiler-free. Keys: an item id, `ach:<id>` for an
-	 * achievement, `area:<id>` for an area name, `warn:<id>` for a warning or choice.
+	 * 1 = hint, 2 = full guide. Absent = spoiler-free. Keys: an item id, `name:<id>` for only an
+	 * item's name, `ach:<id>` for an achievement, `area:<id>` for an area name, `warn:<id>` for a
+	 * warning or choice.
 	 */
 	reveal?: Record<string, 1 | 2>;
+	/**
+	 * How much this save hides of what the player has not come across (More → Spoiler protection).
+	 * Absent until the player answered "Have you played Hollow Knight before?": protected fully meanwhile.
+	 */
+	lift?: Lift;
 	/** Set once the player has finished or skipped Quick setup. */
 	setupDone?: boolean;
 	schema: number;
@@ -65,13 +71,16 @@ export interface Settings {
 	follow: boolean;
 	/** Ask the browser to keep the screen on while the app is open. */
 	keepAwake: boolean;
-	/** Spoiler protections the player lifted for the whole app (More → Spoiler protection). */
+	/**
+	 * No longer used: spoiler protection is chosen per save (`Profile.lift`). Read once so saves
+	 * from before keep the protection that was chosen for the whole app.
+	 */
 	lift: Lift;
 }
 
 /**
- * Global lifts of the spoiler protection. Off by default: the app starts as spoiler-free as it can.
- * `names` and `achievements` work like a page that always peeks at that level.
+ * How far a save's spoiler protection is lifted. Nothing lifted by default: the app starts as
+ * spoiler-free as it can. `names` and `achievements` work like a page that always peeks at that level.
  */
 export interface Lift {
 	/** Always name categories, even before the game has mentioned them. */
@@ -79,7 +88,7 @@ export interface Lift {
 	/** Always show area names. */
 	areas: boolean;
 	/**
-	 * Names of things not found yet, by spoiler tier: 0 = protection Full (only harmless names),
+	 * Names and pictures of things not found yet: 0 = protection Full (every name hidden),
 	 * 1 = Light (only the big story spoilers stay hidden), 2 = Off. Never names a secret category.
 	 */
 	names: SpoilerLevel;
@@ -88,6 +97,21 @@ export interface Lift {
 }
 
 export const NO_LIFT: Lift = { categories: false, areas: false, names: 0, achievements: 0 };
+
+/** Answers to "Have you played Hollow Knight before?" and the protection each one sets. */
+export const PROTECTIONS: { id: 'full' | 'light' | 'off'; answer: string; text: string; lift: Lift }[] = [
+	{ id: 'full', answer: 'No, first time', text: 'Everything you have not come across stays hidden.', lift: NO_LIFT },
+	{ id: 'light', answer: 'Yes, a little', text: 'Names show. Only the big story spoilers stay hidden.', lift: { categories: true, areas: true, names: 1, achievements: 1 } },
+	{ id: 'off', answer: 'Yes, I know it well', text: 'Nothing is hidden.', lift: { categories: true, areas: true, names: 2, achievements: 2 } }
+];
+
+/** The answer a kind of save suggests: Steel Soul, speedruns and second saves are rarely a first time. */
+export const suggestedProtection = (kind: ProfileKind) => (kind === 'main' || kind === 'custom' ? 'full' : 'light');
+
+/** Which of the answers a protection matches, if any (it can also be set switch by switch). */
+export function protectionOf(l: Lift | undefined): (typeof PROTECTIONS)[number]['id'] | undefined {
+	return PROTECTIONS.find((x) => (Object.keys(x.lift) as (keyof Lift)[]).every((k) => x.lift[k] === (l ?? NO_LIFT)[k]))?.id;
+}
 
 export type StatusFilter = 'all' | 'missing' | 'done' | 'available' | 'unavailable';
 

@@ -75,6 +75,7 @@ function buildProfile(raw: unknown): Profile {
 		log: logList(r.log),
 		dismissed: Array.isArray(r.dismissed) ? [...new Set(r.dismissed.filter((x): x is string => typeof x === 'string' && x.includes('>')))] : undefined,
 		reveal: revealRecord(r.reveal),
+		lift: r.lift && typeof r.lift === 'object' ? migrateLift(r.lift) : undefined,
 		setupDone: r.setupDone === true ? true : undefined,
 		schema: SCHEMA_VERSION
 	};

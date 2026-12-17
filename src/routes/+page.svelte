@@ -11,6 +11,8 @@
 	import { achievementSummary } from '#lib/logic/evaluate.ts';
 	import { achievementName, revealKey } from '#lib/logic/guide.ts';
 	import QuickFind from '#lib/ui/QuickFind.svelte';
+	import ProtectionQuestion from '#lib/ui/ProtectionQuestion.svelte';
+	import { PROTECTIONS, suggestedProtection } from '#lib/logic/progress.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import HintCard from '#lib/ui/HintCard.svelte';
 	import AreaPicker from '#lib/ui/AreaPicker.svelte';
@@ -81,6 +83,16 @@
 <TopBar title="Here" />
 
 <main class="page stack">
+	{#if !p.lift}
+		<section class="card stack ask" aria-label="Spoiler protection">
+			<div>
+				<h2>Have you played Hollow Knight before?</h2>
+				<p class="small muted">The app hides the names of things you have not come across yet. Tell it how much you already know. You can change it any time under More.</p>
+			</div>
+			<ProtectionQuestion suggested={suggestedProtection(p.kind)} pick={(id) => app.setLift(PROTECTIONS.find((x) => x.id === id)!.lift)} />
+		</section>
+	{/if}
+
 	{#if !p.setupDone}
 		<a class="card banner" href={to.setup()}>
 			<Icon name="wand" />

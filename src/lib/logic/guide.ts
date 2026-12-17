@@ -6,6 +6,7 @@ import type { AchievementDef, AreaDef, CategoryId, ItemDef, PointOfNoReturn, Cho
 import { COMPLETION_ITEM_IDS, DEPENDENTS, itemStatus, choiceTaken, reqMet, type ItemStatus } from './evaluate';
 import { isDone, levelOf, NO_LIFT, type Lift, type Profile, type SpoilerLevel } from './progress';
 import { hintFor } from '#lib/data/hints.ts';
+import { SHOPS, shopOf } from '#lib/data/shops.ts';
 
 /* ------------------------------------------------------------------ links */
 
@@ -19,22 +20,25 @@ export const wikiFileUrl = (file: string) => wikiUrl(`File:${file}`);
 /* ------------------------------------------------------------------ spoilers */
 
 /*
- * What the player knows. Everything starts hidden unless the dataset calls it harmless, and each
- * thing opens up in one of four ways:
+ * What the player knows. Every thing not found yet starts hidden (with protection Full, even the
+ * harmless ones), and each opens up in one of these ways:
  *  - the player marked it (or, for an area, went there),
- *  - the game itself showed it (a category's `secret.revealWhen`, e.g. the Dreamers after the Dream Nail),
- *  - the player asked to see more of that one thing (its remembered hint / full guide in `Profile.reveal`),
- *  - the page is peeking (the Spoiler-free · Hint · Full guide switch on a list, never remembered).
+ *  - the game itself showed it: a category's `secret.revealWhen` (the Dreamers after the Dream Nail),
+ *    or the stock of a shop the player has bought from (shops.ts),
+ *  - the player asked to see more of that one thing, remembered in `Profile.reveal`: only its name
+ *    (`name:<id>`, not for big story spoilers), its hint (1) or its full guide (2),
+ *  - the page is peeking (the Spoiler-free · Hint · Full guide switch on a list, never remembered),
+ *  - the save's spoiler protection (`Profile.lift`) is turned down for everyone of its kind.
  * `level` arguments below are the page's peek; the remembered per-thing level is added on top.
  */
 
 /*
- * Global lifts (More → Spoiler protection). The app registers a getter for its settings, so a
- * component that asks what is known re-renders when the player changes a lift.
+ * Spoiler protection of the active save (More → Spoiler protection). The app registers a getter,
+ * so a component that asks what is known re-renders when the player changes it.
  */
-let liftSource: () => Lift = () => NO_LIFT;
-/** Read the global lifts from here on (the app passes its settings; tests can pass anything). */
-export function useLift(source: () => Lift) {
+let liftSource: () => Lift | undefined = () => NO_LIFT;
+/** Read the spoiler protection from here on (the app passes its active profile's; tests can pass anything). */
+export function useLift(source: () => Lift | undefined) {
 	liftSource = source;
 }
 export const lift = (): Lift => liftSource() ?? NO_LIFT;
@@ -44,11 +48,19 @@ export function revealed(item: { spoiler?: number }, level: SpoilerLevel, done =
 	return done || (item.spoiler ?? 0) <= level;
 }
 
+/**
+ * Whether the name of a thing not found yet shows at this level. Unlike `revealed`, even a
+ * harmless name needs at least a hint (or protection Light): Full hides every name.
+ */
+export const nameRevealed = (item: { spoiler?: number }, level: SpoilerLevel): boolean => level >= Math.max(1, item.spoiler ?? 0);
+
 /** Keys for the remembered spoiler level of things that are not items. */
 export const revealKey = {
 	achievement: (id: string) => `ach:${id}`,
 	area: (id: string) => `area:${id}`,
-	warning: (id: string) => `warn:${id}`
+	warning: (id: string) => `warn:${id}`,
+	/** Only the name of an item (value 1), without its hint. */
+	name: (id: string) => `name:${id}`
 };
 
 /** The spoiler level the player chose for one thing (an item id or a `revealKey`). 0 when never asked. */
@@ -60,8 +72,8 @@ export function remembered(p: Profile | undefined, key: string): SpoilerLevel {
 const asked = (p: Profile | undefined, key: string, level: SpoilerLevel) => Math.max(level, remembered(p, key)) as SpoilerLevel;
 
 /**
- * The level a thing's name is seen at: what the player asked for, and the global lift for names.
- * Only for names: the global name lift never names a secret category (that has its own lift).
+ * The level a thing's name is seen at: what the player asked for, and the save's protection for names.
+ * Only for names: the name protection never names a secret category (that has its own switch).
  */
 const peek = (p: Profile | undefined, key: string, level: SpoilerLevel) => {
 	const l = lift();
@@ -85,29 +97,59 @@ export function categoryKnown(id: CategoryId, p: Profile, level: SpoilerLevel = 
 	return (ITEMS_BY_CATEGORY.get(id) ?? []).some((i) => levelOf(p, i.id) > 0);
 }
 
-/** Whether the game has already shown this element (its category's `revealWhen`). */
+const SHOP_ITEMS = new Map(SHOPS.map((s) => [s.id, ITEMS.filter((i) => shopOf(i) === s)]));
+
+/** Whether the player has bought something in a shop, and so has seen what it sells. */
+export function shopSeen(shopId: string, p: Profile): boolean {
+	return (SHOP_ITEMS.get(shopId) ?? []).some((i) => levelOf(p, i.id) > 0);
+}
+
+/**
+ * Whether the game has already shown this element by name: its category's `revealWhen`, or it is
+ * on sale right now in a shop the player has bought from.
+ */
 export function shownByGame(item: ItemDef, p: Profile): boolean {
 	const r = CATEGORY_BY_ID.get(item.category)!.secret?.revealWhen;
-	return !!r && reqMet(r, p);
+	if (r && reqMet(r, p)) return true;
+	const shop = shopOf(item);
+	return !!shop && shopSeen(shop.id, p) && (!item.requires || reqMet(item.requires, p));
 }
 
+/** Whether the player asked to see only this item's name. Never for big story spoilers. */
+const nameAsked = (item: ItemDef, p: Profile) => (item.spoiler ?? 0) < 2 && remembered(p, revealKey.name(item.id)) > 0;
+
 /**
- * Whether an item's name and details may be shown: marked, shown by the game, or its spoiler tier
- * is covered by the page's peek or the level the player chose for it (and its category is known).
+ * Whether an item's name and details may be shown: marked, shown by the game, its name asked for,
+ * or its spoiler tier is covered by the page's peek, the level the player chose for it or the
+ * save's protection (and its category is known).
  */
 export function itemKnown(item: ItemDef, level: SpoilerLevel, p?: Profile): boolean {
-	if (!p) return revealed(item, level);
+	if (!p) return nameRevealed(item, level);
 	if (levelOf(p, item.id) > 0 || shownByGame(item, p)) return true;
-	return categoryKnown(item.category, p, asked(p, item.id, level)) && revealed(item, peek(p, item.id, level));
+	if (!categoryKnown(item.category, p, asked(p, item.id, level))) return false;
+	return nameAsked(item, p) || nameRevealed(item, peek(p, item.id, level));
 }
 
 /**
- * Whether the player knows the item without having asked to see it (no peek, no hint or guide
- * opened): marked, shown by the game, or its name is not hidden at all with the global settings.
+ * Whether a hidden item's name may be shown on its own with one tap: its category is known, it is
+ * no big story spoiler, and nothing shows it yet.
+ */
+export function canAskName(item: ItemDef, level: SpoilerLevel, p: Profile): boolean {
+	return (item.spoiler ?? 0) < 2 && !itemKnown(item, level, p) && categoryKnown(item.category, p, asked(p, item.id, level));
+}
+
+/** Whether only the name was asked for (so Hide has something to take back even with no hint open). */
+export function nameOnly(item: ItemDef, p: Profile): boolean {
+	return nameAsked(item, p) && remembered(p, item.id) === 0;
+}
+
+/**
+ * Whether the player knows the item without having asked to see it (no peek, no name, hint or
+ * guide opened): marked, shown by the game, or its name is not hidden with the save's protection.
  */
 export function knownWithoutAsking(item: ItemDef, p: Profile): boolean {
 	if (levelOf(p, item.id) > 0 || shownByGame(item, p)) return true;
-	return categoryKnown(item.category, p, 0) && revealed(item, lift().names);
+	return categoryKnown(item.category, p, 0) && nameRevealed(item, lift().names);
 }
 
 /** The category name of an item, or undefined while the player does not know the category. */

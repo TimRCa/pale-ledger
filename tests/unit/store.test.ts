@@ -22,7 +22,8 @@ describe('backup', () => {
 		p.later = ['grub-crossroads-acid'];
 		p.lastCategory = 'charm';
 		p.lastArea = 'greenpath';
-		p.reveal = { 'dreamer-herrah': 1, 'ach:teacher': 2 };
+		p.reveal = { 'dreamer-herrah': 1, 'ach:teacher': 2, 'name:ability-mantis-claw': 1 };
+		p.lift = { categories: false, areas: true, names: 1, achievements: 0 };
 		p.setupDone = true;
 		const s = createProfile('Steel', 'steel-soul');
 		const settings = { ...DEFAULT_SETTINGS, spoiler: 2 as const, view: 'grid' as const, lift: { categories: true, areas: false, names: 1 as const, achievements: 0 as const } };
@@ -137,6 +138,37 @@ describe('app state', () => {
 		expect(app.reveal('ach:teacher')).toBe(0);
 		app.undo();
 		expect(app.reveal('ach:teacher')).toBe(2);
+	});
+	it('takes back a name asked for alone when the thing is hidden again', async () => {
+		await app.init(await openStore());
+		app.setReveal('name:ability-mantis-claw', 1);
+		app.setReveal('ability-mantis-claw', 0);
+		expect(app.reveal('name:ability-mantis-claw')).toBe(0);
+		app.setReveal('name:ability-mantis-claw', 1);
+		app.setReveal('ability-mantis-claw', 1);
+		app.setReveal('ability-mantis-claw', 0);
+		expect(app.profile.reveal).toBeUndefined();
+	});
+	it('keeps spoiler protection per save, and saves from before take over the old app-wide one', async () => {
+		const store = await openStore();
+		const old = createProfile('Old', 'main');
+		await store.putProfile(old);
+		await store.putMeta('settings', { ...DEFAULT_SETTINGS, lift: { categories: true, areas: false, names: 1, achievements: 0 } });
+		await app.init(await openStore());
+		expect(app.profile.lift).toEqual({ categories: true, areas: false, names: 1, achievements: 0 });
+		const fresh = app.createProfile('New', 'main', { categories: false, areas: false, names: 0, achievements: 0 });
+		expect(app.profile.id).toBe(fresh.id);
+		app.setLift({ names: 2 });
+		expect(app.profile.lift?.names).toBe(2);
+		app.switchProfile(old.id);
+		expect(app.profile.lift?.names).toBe(1);
+		await app.flush();
+		const reloaded = await (await openStore()).load();
+		expect(reloaded.profiles.find((x) => x.id === fresh.id)!.lift?.names).toBe(2);
+	});
+	it('leaves a save without protection when nothing was changed app-wide, so it gets asked', async () => {
+		await app.init(await openStore());
+		expect(app.profile.lift).toBeUndefined();
 	});
 	it('drops reveal levels it does not understand', () => {
 		const p = migrateProfile({ ...createProfile('x', 'main'), reveal: { a: 1, b: 3, c: 'x', 'area:greenpath': 2 } });

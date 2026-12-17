@@ -6,6 +6,7 @@
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { to } from '#lib/ui/nav.ts';
+	import { NO_LIFT, PROTECTIONS, protectionOf } from '#lib/logic/progress.ts';
 
 	const menu = [
 		{ href: to.areas(), icon: 'map', label: 'Areas & world map', sub: 'Every area, what is left there, and the map' },
@@ -19,13 +20,13 @@
 		{ href: to.about(), icon: 'info', label: 'About, sources & licences', sub: 'Data sources and credits' }
 	];
 
-	// Each row says how much is protected; the lift stored in the settings is the opposite.
+	// Each row says how much is protected; the lift stored on the save is the opposite.
 	const SWITCHES = [
 		{ key: 'categories', label: 'Secret categories', sub: 'Kinds of things that are a spoiler in themselves, like the Dreamers. Hidden until the game mentions them.' },
 		{ key: 'areas', label: 'Area names', sub: 'Areas you have not been to.' }
 	] as const;
 	const LEVELS = [
-		{ key: 'names', label: 'Things not found yet', sub: 'Their names. Light keeps only the big story spoilers hidden.' },
+		{ key: 'names', label: 'Things not found yet', sub: 'Their names and pictures. Full hides them all (tap a hidden name on Here to see just that one). Light keeps only the big story spoilers hidden.' },
 		{ key: 'achievements', label: 'Achievements not earned yet', sub: 'Their names and what they ask for. Light keeps only the big story spoilers hidden.' }
 	] as const;
 	const STEPS = [
@@ -34,6 +35,8 @@
 		{ v: 2, text: 'Off' }
 	] as const;
 	const opened = $derived(Object.keys(app.profile.reveal ?? {}).length);
+	const lift = $derived(app.profile.lift ?? NO_LIFT);
+	const preset = $derived(protectionOf(app.profile.lift));
 </script>
 
 <TopBar title="More" />
@@ -73,14 +76,22 @@
 	<section class="card stack" aria-label="Spoiler protection">
 		<div>
 			<h2>Spoiler protection</h2>
-			<p class="small muted">The app hides what you have not come across in the game. Turn any of it down or off for the whole app here. Hints you open on a single thing are remembered per save.</p>
+			<p class="small muted">The app hides what you have not come across in the game. Turn any of it down or off here. It is set for each save: this is for <strong>{app.profile.name}</strong>. Names and hints you open on a single thing are remembered too.</p>
+		</div>
+		<div class="played">
+			<span>Played before?</span>
+			<div class="row answers" role="group" aria-label="Played before?">
+				{#each PROTECTIONS as o (o.id)}
+					<button class="chip" aria-pressed={preset === o.id} onclick={() => app.setLift(o.lift)}>{o.answer}</button>
+				{/each}
+			</div>
 		</div>
 		{#each SWITCHES as l (l.key)}
 			<div class="row between">
 				<span class="grow">{l.label}<br /><span class="small muted">{l.sub}</span></span>
 				<div class="row" role="group" aria-label={l.label}>
-					<button class="chip" aria-pressed={!app.settings.lift[l.key]} onclick={() => app.setLift({ [l.key]: false })}>On</button>
-					<button class="chip" aria-pressed={app.settings.lift[l.key]} onclick={() => app.setLift({ [l.key]: true })}>Off</button>
+					<button class="chip" aria-pressed={!lift[l.key]} onclick={() => app.setLift({ [l.key]: false })}>On</button>
+					<button class="chip" aria-pressed={lift[l.key]} onclick={() => app.setLift({ [l.key]: true })}>Off</button>
 				</div>
 			</div>
 		{/each}
@@ -89,7 +100,7 @@
 				<span class="grow">{l.label}<br /><span class="small muted">{l.sub}</span></span>
 				<div class="row" role="group" aria-label={l.label}>
 					{#each STEPS as s (s.v)}
-						<button class="chip" aria-pressed={app.settings.lift[l.key] === s.v} onclick={() => app.setLift({ [l.key]: s.v })}>{s.text}</button>
+						<button class="chip" aria-pressed={lift[l.key] === s.v} onclick={() => app.setLift({ [l.key]: s.v })}>{s.text}</button>
 					{/each}
 				</div>
 			</div>
@@ -127,6 +138,14 @@
 </main>
 
 <style>
+	.played {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+	.answers {
+		flex-wrap: wrap;
+	}
 	.between {
 		justify-content: space-between;
 		flex-wrap: wrap;

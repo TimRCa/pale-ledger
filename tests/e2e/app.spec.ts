@@ -23,7 +23,33 @@ async function storedLevel(page: Page, id: string) {
 	);
 }
 
+/** Resolves to the `names` protection of the active save in IndexedDB (-1 while unanswered). */
+async function storedNames(page: Page) {
+	return page.evaluate(
+		() =>
+			new Promise<number>((resolve) => {
+				const r = indexedDB.open('pale-ledger');
+				r.onsuccess = () => {
+					const all = r.result.transaction('profiles').objectStore('profiles').getAll();
+					all.onsuccess = () => resolve(Math.max(-1, ...all.result.map((p: { lift?: { names: number } }) => p.lift?.names ?? -1)));
+				};
+			}),
+		undefined
+	);
+}
+
+const QUESTION = 'Have you played Hollow Knight before?';
+
+/** Answers the question on Here a new save starts with. "Yes, a little" names everything but the big story spoilers. */
+async function played(page: Page, answer: 'No, first time' | 'Yes, a little' = 'Yes, a little') {
+	await ready(page, '/');
+	await page.getByRole('group', { name: QUESTION }).getByRole('button', { name: new RegExp(`^${answer}`) }).click();
+	await expect(page.getByRole('group', { name: QUESTION })).toHaveCount(0);
+	await expect.poll(() => storedNames(page)).toBe(answer === 'Yes, a little' ? 1 : 0);
+}
+
 async function markCharm(page: Page) {
+	await played(page);
 	await ready(page, '/checklist/charm');
 	const btn = page.getByRole('button', { name: `Mark ${CHARM}` });
 	await btn.click();
@@ -91,6 +117,7 @@ test('Here follows the player and opens hints step by step', async ({ page }) =>
 });
 
 test('tracker shows a chosen subset and marks from a tile', async ({ page }) => {
+	await played(page);
 	await ready(page, '/tracker');
 	await page.getByRole('button', { name: /Bosses & charms/ }).click();
 	await page.getByRole('button', { name: /^Track 4 categories/ }).click();
@@ -196,6 +223,7 @@ test('after a boss, Here asks about its reward without naming it', async ({ page
 });
 
 test('live search finds items by name and alias', async ({ page }) => {
+	await played(page);
 	await ready(page, '/search');
 	await page.getByRole('searchbox', { name: 'Search' }).fill('thorns');
 	await expect(page.getByRole('link', { name: new RegExp(CHARM) }).first()).toBeVisible();
@@ -216,7 +244,9 @@ test('backup export and import restore progress on a fresh device', async ({ pag
 	const other = await fresh.newPage();
 	other.on('dialog', (d) => d.accept());
 	await ready(other, '/checklist/charm');
-	await expect(other.getByRole('button', { name: `Mark ${CHARM}` })).toBeVisible();
+	// A new device starts fully protected; the save brings its own protection along.
+	await expect(other.getByRole('button', { name: /^Mark Undiscovered charm/ }).first()).toBeVisible();
+	await expect(other.getByRole('button', { name: `Mark ${CHARM}` })).toHaveCount(0);
 	await ready(other, '/more/backup');
 	await other.locator('#file').setInputFiles(file);
 	await other.getByRole('button', { name: 'Replace all' }).click();
@@ -324,7 +354,46 @@ test('a secret category stays unnamed until the game tells you, and Here can sti
 	await expect(page.getByText('Monomon the Teacher')).toBeVisible();
 });
 
-test('spoiler protections can be lifted for the whole app in More', async ({ page }) => {
+test('a first playthrough hides even harmless names, and one tap shows only the name', async ({ page }) => {
+	await played(page, 'No, first time');
+	await ready(page, '/checklist/charm');
+	await expect(page.getByRole('button', { name: `Mark ${CHARM}` })).toHaveCount(0);
+	await expect(page.getByRole('button', { name: /^Mark Undiscovered charm/ }).first()).toBeVisible();
+
+	await ready(page, '/');
+	const card = page.locator('article.hint').first();
+	await expect(card.locator('.name')).toContainText('Undiscovered');
+	await card.getByRole('button', { name: /^Show the name of this/ }).click();
+	await expect(card.locator('a.name')).not.toContainText('Undiscovered');
+	// Only the name: the hint is still closed, and Hide takes the name back.
+	await expect(card.getByRole('button', { name: /^Hint for/ })).toBeVisible();
+	await page.reload();
+	await expect(page.locator('article.hint').first().locator('a.name')).not.toContainText('Undiscovered');
+	await page.locator('article.hint').first().getByRole('button', { name: /^Hide again/ }).click();
+	await expect(page.locator('article.hint').first().getByRole('button', { name: /^Show the name of this/ })).toBeVisible();
+});
+
+test('a new save asks whether you have played before, and Quick setup asks before showing names', async ({ page }) => {
+	await played(page, 'No, first time');
+	await ready(page, '/more/setup');
+	const ask = page.getByRole('region', { name: 'Show names?' });
+	await expect(ask).toBeVisible();
+	await expect(page.getByText('Mothwing Cloak')).toHaveCount(0);
+	await ask.getByRole('button', { name: 'Show names' }).click();
+	await expect(page.getByText('Mothwing Cloak')).toBeVisible();
+
+	await ready(page, '/more/profiles');
+	await page.getByRole('button', { name: 'Add profile' }).click();
+	await page.getByRole('button', { name: /^Steel Soul/ }).click();
+	const q = page.getByRole('group', { name: QUESTION });
+	await expect(q.getByRole('button', { name: /^Yes, a little/ })).toHaveAttribute('aria-pressed', 'true');
+	await page.getByRole('button', { name: 'Create and set up' }).click();
+	await expect(page).toHaveURL(/\/more\/setup$/);
+	// Names show right away for someone who has played before.
+	await expect(page.getByText('Mothwing Cloak')).toBeVisible();
+});
+
+test('spoiler protections can be lifted for this save in More', async ({ page }) => {
 	const nav = page.getByRole('navigation', { name: 'Main' });
 	await ready(page, '/more');
 	const box = page.getByRole('region', { name: 'Spoiler protection' });

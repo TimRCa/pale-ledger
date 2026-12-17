@@ -6,7 +6,7 @@ import { ITEM_BY_ID } from '#lib/data/index.ts';
 import { impliedBy } from '#lib/logic/evaluate.ts';
 import { followArea, opensUp } from '#lib/logic/companion.ts';
 import { useLift } from '#lib/logic/guide.ts';
-import { createProfile, DEFAULT_SETTINGS, LOG_MAX, maxLevel, type Profile, type ProfileKind, type Settings, type SpoilerLevel } from '#lib/logic/progress.ts';
+import { createProfile, DEFAULT_SETTINGS, LOG_MAX, maxLevel, NO_LIFT, protectionOf, type Lift, type Profile, type ProfileKind, type Settings, type SpoilerLevel } from '#lib/logic/progress.ts';
 import { combine, makeBackup, type Backup } from './backup';
 import { memoryStore, openStore, requestPersistence, type Store } from './db';
 
@@ -53,8 +53,8 @@ class AppState {
 	private toastTimer: ReturnType<typeof setTimeout> | undefined;
 
 	constructor() {
-		// What is known depends on the global lifts in the settings (reactive: read inside $derived).
-		useLift(() => this.settings.lift);
+		// What is known depends on the active save's spoiler protection (reactive: read inside $derived).
+		useLift(() => this.profile?.lift);
 	}
 
 	get profile(): Profile {
@@ -81,9 +81,24 @@ class AppState {
 			await this.store.putProfile(p);
 		}
 		this.profiles = data.profiles;
+		this.adoptLift();
 		this.activeId = data.profiles.some((p) => p.id === data.activeId) ? data.activeId! : data.profiles[0].id;
 		this.ready = true;
 		if (!store) void requestPersistence();
+	}
+
+	/**
+	 * Spoiler protection used to be one setting for the whole app. Saves that have none of their
+	 * own take over a protection that was changed there, so nothing opens up or closes by itself.
+	 */
+	private adoptLift() {
+		const old = this.settings.lift;
+		if (!old || protectionOf(old) === 'full') return;
+		for (const p of this.profiles)
+			if (!p.lift) {
+				p.lift = { ...old };
+				this.persist(p);
+			}
 	}
 
 	/** Wait for pending writes (used by tests and before export). */
@@ -142,13 +157,19 @@ class AppState {
 		return (this.profile?.reveal?.[key] ?? 0) as SpoilerLevel;
 	}
 
-	/** Remember how much to show of one thing on this profile, everywhere in the app. 0 hides it again. */
+	/**
+	 * Remember how much to show of one thing on this profile, everywhere in the app. 0 hides it
+	 * again, and for an item also takes back its name if only that was asked for.
+	 */
 	setReveal(key: string, level: SpoilerLevel) {
 		const p = this.profile;
-		if (!p || (p.reveal?.[key] ?? 0) === level) return;
+		if (!p) return;
+		const name = !key.includes(':') && level === 0 ? `name:${key}` : undefined;
+		if ((p.reveal?.[key] ?? 0) === level && !(name && p.reveal?.[name])) return;
 		const next = { ...(p.reveal ?? {}) };
 		if (level > 0) next[key] = level as 1 | 2;
 		else delete next[key];
+		if (name) delete next[name];
 		p.reveal = Object.keys(next).length ? next : undefined;
 		this.persist(p);
 	}
@@ -162,9 +183,12 @@ class AppState {
 		this.notify('Everything is spoiler-free again');
 	}
 
-	/** Change one global spoiler lift. */
-	setLift(patch: Partial<Settings['lift']>) {
-		this.updateSettings({ lift: { ...this.settings.lift, ...patch } });
+	/** Change the spoiler protection of the active save: one switch, or all of it (an answer to "played before?"). */
+	setLift(patch: Partial<Lift>) {
+		const p = this.profile;
+		if (!p) return;
+		p.lift = { ...(p.lift ?? NO_LIFT), ...patch };
+		this.persist(p);
 	}
 
 	/** Set where the player is now (Here screen). */
@@ -293,8 +317,9 @@ class AppState {
 
 	/* ---------------------------------------------------------------- profiles */
 
-	createProfile(name: string, kind: ProfileKind): Profile {
+	createProfile(name: string, kind: ProfileKind, lift?: Lift): Profile {
 		const p = createProfile(name.trim() || 'New save', kind);
+		if (lift) p.lift = { ...lift };
 		this.profiles.push(p);
 		this.write(() => this.store.putProfile($state.snapshot(p) as Profile));
 		this.switchProfile(p.id);
@@ -392,6 +417,7 @@ class AppState {
 		this.profiles = profiles;
 		this.undoStack = [];
 		if (mode === 'replace') this.settings = { ...b.settings };
+		this.adoptLift();
 		const active = profiles.find((p) => p.id === (mode === 'replace' ? b.activeProfileId : this.activeId)) ?? profiles[0];
 		this.activeId = active.id;
 		const snapP = $state.snapshot(this.profiles) as Profile[];

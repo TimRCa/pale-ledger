@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { app } from '#lib/store/app.svelte.ts';
-	import { PROFILE_KINDS, type ProfileKind } from '#lib/logic/progress.ts';
+	import { PROFILE_KINDS, PROTECTIONS, suggestedProtection, type ProfileKind } from '#lib/logic/progress.ts';
+	import ProtectionQuestion from '#lib/ui/ProtectionQuestion.svelte';
 	import { completion, achievementSummary } from '#lib/logic/evaluate.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
@@ -10,6 +11,9 @@
 	let adding = $state(false);
 	let name = $state('');
 	let kind = $state<ProfileKind>('main');
+	// Follows the kind of save until the player picks an answer themselves.
+	let played = $state<string | undefined>(undefined);
+	const answer = $derived(played ?? suggestedProtection(kind));
 	let editing = $state<string | null>(null);
 	let editName = $state('');
 	let editKind = $state<ProfileKind>('main');
@@ -18,9 +22,10 @@
 	const kindLabel = (k: ProfileKind) => PROFILE_KINDS.find((x) => x.kind === k)!.label;
 
 	function create() {
-		app.createProfile(name || kindLabel(kind), kind);
+		app.createProfile(name || kindLabel(kind), kind, PROTECTIONS.find((x) => x.id === answer)!.lift);
 		adding = false;
 		name = '';
+		played = undefined;
 		goto(to.setup());
 	}
 	function startEdit(id: string) {
@@ -111,6 +116,9 @@
 				{/each}
 			</div>
 			<input type="text" bind:value={name} placeholder={kindLabel(kind)} maxlength="60" aria-label="Profile name" />
+			<h3>Have you played Hollow Knight before?</h3>
+			<p class="small muted">Sets how much this save hides of what you have not come across yet.</p>
+			<ProtectionQuestion selected={answer} pick={(id) => (played = id)} />
 			<div class="row">
 				<button class="btn primary grow" onclick={create}>Create and set up</button>
 				<button class="btn" onclick={() => (adding = false)}>Cancel</button>
@@ -170,6 +178,13 @@
 	.kind.on {
 		border-color: var(--accent);
 		background: color-mix(in srgb, var(--accent) 12%, var(--surface-2));
+	}
+	h3 {
+		margin: 6px 0 0;
+		font-size: 1rem;
+	}
+	h3 + p {
+		margin: 0;
 	}
 	.reset {
 		border-color: color-mix(in srgb, var(--danger) 55%, var(--line));

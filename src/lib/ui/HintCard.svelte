@@ -5,7 +5,7 @@
 	import { app } from '#lib/store/app.svelte.ts';
 	import { maxLevel, type SpoilerLevel } from '#lib/logic/progress.ts';
 	import { itemStatus, missingReqs, completionFor, STATUS_LABEL, type ItemStatus } from '#lib/logic/evaluate.ts';
-	import { categoryOf, displayName, guideText, itemKnown } from '#lib/logic/guide.ts';
+	import { canAskName, categoryOf, displayName, guideText, itemKnown, nameOnly, revealKey } from '#lib/logic/guide.ts';
 	import { itemPoints } from './art.ts';
 	import Picture from './Picture.svelte';
 	import Icon from './Icon.svelte';
@@ -20,7 +20,8 @@
 	/**
 	 * One thing to do, with a spoiler ladder: closed (area only) → hint → full guide with the map.
 	 * The ladder is remembered per thing on the profile, so it opens the same everywhere; Hide goes
-	 * straight back to spoiler-free. The name shows once the ladder (or the page) reveals it.
+	 * straight back to spoiler-free. The name shows once the ladder (or the page) reveals it; for
+	 * anything but a big story spoiler, tapping the hidden name shows only the name, without the hint.
 	 */
 	let { item, status: given, reasons = [], showArea = false, flat = false }: { item: ItemDef; status?: ItemStatus; reasons?: string[]; showArea?: boolean; flat?: boolean } = $props();
 
@@ -31,6 +32,8 @@
 	const max = $derived(maxLevel(item));
 	const known = $derived(itemKnown(item, spoil.level, app.profile));
 	const name = $derived(displayName(item, spoil.level, app.profile));
+	const askName = $derived(canAskName(item, spoil.level, app.profile));
+	const onlyName = $derived(nameOnly(item, app.profile));
 	const catName = $derived(categoryOf(item, spoil.level, app.profile));
 	const area = $derived(AREA_BY_ID.get(item.area)!);
 	const guide = $derived(guideText(item, level));
@@ -50,7 +53,11 @@
 	<div class="top">
 		<a class="art" href={to.item(item.id)} aria-label={`Details for ${name}`}><Picture {item} size={44} show={known} /></a>
 		<div class="title">
-			<a class="name" href={to.item(item.id)}>{name}</a>
+			{#if askName}
+				<button class="name ask" onclick={() => app.setReveal(revealKey.name(item.id), 1)} aria-label={`Show the name of this ${name.replace(/^Undiscovered /, '')}`}>{name}<Icon name="eye" size={14} /></button>
+			{:else}
+				<a class="name" href={to.item(item.id)}>{name}</a>
+			{/if}
 			<span class="sub">{sub}</span>
 		</div>
 		<div class="badges">
@@ -95,7 +102,7 @@
 			<Icon name={done ? 'check' : max > 1 ? 'plus' : 'check'} size={18} />
 			{done ? 'Done' : max > 1 ? (item.levels?.[lvl] ?? 'Next level') : 'Got it'}
 		</button>
-		<Ladder {level} set={setLevel} what={name} />
+		<Ladder {level} set={setLevel} what={name} named={onlyName} />
 		<span class="grow"></span>
 		{#if status !== 'available' && status !== 'partial' && status !== 'done'}<span class="badge">{STATUS_LABEL[status]}</span>{/if}
 	</div>
@@ -142,6 +149,20 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+	}
+	.ask {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		align-self: flex-start;
+		max-width: 100%;
+		text-align: left;
+		text-decoration: underline dotted var(--faint);
+		text-underline-offset: 3px;
+	}
+	.ask :global(svg) {
+		flex: 0 0 auto;
+		color: var(--muted);
 	}
 	.sub {
 		font-size: 0.78rem;
