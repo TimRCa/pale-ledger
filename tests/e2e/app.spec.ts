@@ -120,8 +120,10 @@ test('tracker shows a chosen subset and marks from a tile', async ({ page }) => 
 	await played(page);
 	await ready(page, '/tracker');
 	await page.getByRole('button', { name: /Bosses & charms/ }).click();
-	await page.getByRole('button', { name: /^Track 4 categories/ }).click();
+	await page.getByRole('button', { name: /^Track 5 categories/ }).click();
 	await expect(page.getByRole('region', { name: 'Charms' })).toBeVisible();
+	// Quests come along with every set.
+	await expect(page.getByRole('region', { name: 'NPC quests & choices' })).toBeVisible();
 	await expect(page.getByRole('region', { name: 'Grubs' })).toHaveCount(0);
 	await page.getByRole('button', { name: /^Wayward Compass: not done/ }).click();
 	await page.getByRole('dialog').getByRole('button', { name: 'Got it' }).click();
@@ -135,7 +137,7 @@ test('tracker shows a chosen subset and marks from a tile', async ({ page }) => 
 test('the tracked subset applies in every list until Everything is chosen', async ({ page }) => {
 	await ready(page, '/tracker');
 	await page.getByRole('button', { name: /Bosses & charms/ }).click();
-	await page.getByRole('button', { name: /^Track 4 categories/ }).click();
+	await page.getByRole('button', { name: /^Track 5 categories/ }).click();
 	await ready(page, '/checklist');
 	await expect(page.getByRole('link', { name: /^Charms/ })).toBeVisible();
 	await expect(page.getByRole('link', { name: /^Grubs/ })).toHaveCount(0);
