@@ -9,7 +9,8 @@
 	import WarningCard from '#lib/ui/WarningCard.svelte';
 	import { trackView } from '#lib/ui/track.svelte.ts';
 	import { achievementSummary } from '#lib/logic/evaluate.ts';
-	import { achievementName, revealKey } from '#lib/logic/guide.ts';
+	import { revealKey } from '#lib/logic/guide.ts';
+	import AchievementCard from '#lib/ui/AchievementCard.svelte';
 	import QuickFind from '#lib/ui/QuickFind.svelte';
 	import ProtectionQuestion from '#lib/ui/ProtectionQuestion.svelte';
 	import { PROTECTIONS, suggestedProtection } from '#lib/logic/progress.ts';
@@ -159,12 +160,9 @@
 				<span class="spark"><Icon name="trophy" size={22} /></span>
 				<span class="grow"><strong>Looks earned</strong><br /><span class="small muted">The app cannot read your save: confirm what the game gave you.</span></span>
 			</div>
-			<div class="list">
+			<div class="ready-list">
 				{#each ready.slice(0, 4) as { a } (a.id)}
-					<div class="link-row">
-						<a class="grow" href={to.achievement(a.id)}>{achievementName(a, 0, p)}<span class="tiny muted" style="display:block">{a.group}</span></a>
-						<button class="chip" onclick={() => app.setAchievement(a.id, true, a.name)}><Icon name="check" size={16} />Confirm</button>
-					</div>
+					<AchievementCard {a} flat badge={false} />
 				{/each}
 			</div>
 			{#if ready.length > 4}<a class="small" href={to.tracker()}>{ready.length - 4} more in the Tracker</a>{/if}
@@ -305,8 +303,14 @@
 		gap: 10px;
 		border-color: color-mix(in srgb, var(--gold) 45%, var(--line));
 	}
-	.ready-card .link-row a {
-		color: var(--text);
+	.ready-list {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+	.ready-list > :global(* + *) {
+		border-top: 1px solid var(--line);
+		padding-top: 12px;
 	}
 	.unlock .close {
 		width: var(--tap);
