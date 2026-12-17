@@ -165,7 +165,7 @@ export const ABILITY_ITEMS: ItemDef[] = [
 	},
 	{
 		id: 'dn-awoken-dream-nail', name: 'Awoken Dream Nail', category: 'dream-nail', area: 'resting-grounds',
-		summary: 'Upgraded Dream Nail; needed to enter the White Palace and to reach the true final boss. 1% completion.',
+		summary: 'Upgraded Dream Nail that reaches dreams the plain one cannot. 1% completion.',
 		how: 'Collect 1800 Essence and talk to the Seer.', requires: 'dn-dream-nail', cost: { essence: 1800 }, wiki: 'Dream_Nail', markers: ['dreamer-awoken-dream-nail'],
 		implies: ['dn-dream-nail'], spoiler: 1
 	},

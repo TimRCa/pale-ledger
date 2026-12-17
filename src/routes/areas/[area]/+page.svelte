@@ -41,7 +41,7 @@
 	{#if area}
 		<div class="card stack head">
 			{#if known}<p class="muted small">{area.summary}</p>{/if}
-			<div class="row"><span class="grow small">{t.done} / {t.total} done</span><span class="badge" class:done={open}>{open ? 'Probably reachable' : 'Needs more'}</span></div>
+			<div class="row"><span class="grow small">{t.done} / {t.total} done</span><span class="badge" class:done={open}>{open ? 'Probably reachable' : 'Locked'}</span></div>
 			<div class="bar"><span style:width="{t.total ? (t.done / t.total) * 100 : 0}%"></span></div>
 			{#if !open}
 				<div class="small">
