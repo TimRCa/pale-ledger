@@ -12,7 +12,8 @@ import {
 	everything,
 	reqMet,
 	missingReqs,
-	impliedBy
+	impliedBy,
+	requiredQuests
 } from '#lib/logic/evaluate.ts';
 import {
 	search,
@@ -132,6 +133,14 @@ describe('requirements and status', () => {
 	});
 	it('follows implications', () => {
 		expect(impliedBy('charm-kingsoul')).toEqual(expect.arrayContaining(['charm-white-fragment-queen', 'charm-white-fragment-king']));
+	});
+	it('counts a required quest as implied, but not one of several alternatives', () => {
+		expect(impliedBy('charm-gathering-swarm')).toContain('quest-rescue-sly');
+		expect(impliedBy('boss-zote-colosseum')).toEqual(expect.arrayContaining(['quest-zote-rescue-greenpath', 'quest-zote-rescue-deepnest']));
+		// Quests required by quests are followed too.
+		expect(impliedBy('quest-mr-mushroom-3')).toEqual(expect.arrayContaining(['quest-mr-mushroom-1', 'quest-mr-mushroom-2']));
+		expect(requiredQuests({ any: ['quest-rescue-sly', 'quest-rescue-bretta'] })).toEqual([]);
+		expect(requiredQuests('ability-mothwing-cloak')).toEqual([]);
 	});
 	it('counts multi-level items in Everything', () => {
 		const p = createProfile('t', 'main');

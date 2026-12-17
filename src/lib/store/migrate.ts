@@ -90,6 +90,9 @@ function migrateLift(raw: unknown): Lift {
 
 export function migrateSettings(raw: unknown): Settings {
 	const r = (raw && typeof raw === 'object' ? raw : {}) as Partial<Settings>;
+	const focus: CategoryId[] = Array.isArray(r.focus) ? [...new Set(r.focus.filter((c): c is CategoryId => typeof c === 'string' && CATEGORY_BY_ID.has(c as CategoryId)))] : [];
+	// Quests are tracked by default: add them once to a choice made before that.
+	if (r.questsAdded !== true && focus.length && !focus.includes('quest')) focus.push('quest');
 	return {
 		spoiler: r.spoiler === 0 || r.spoiler === 1 || r.spoiler === 2 ? r.spoiler : DEFAULT_SETTINGS.spoiler,
 		view: r.view === 'grid' ? 'grid' : 'list',
@@ -97,8 +100,9 @@ export function migrateSettings(raw: unknown): Settings {
 		groupBy: r.groupBy === 'area' ? 'area' : 'category',
 		filter: ['all', 'missing', 'done', 'available', 'unavailable'].includes(r.filter as string) ? (r.filter as Settings['filter']) : 'all',
 		showExcluded: r.showExcluded !== false,
-		focus: Array.isArray(r.focus) ? [...new Set(r.focus.filter((c): c is CategoryId => typeof c === 'string' && CATEGORY_BY_ID.has(c as CategoryId)))] : [],
+		focus,
 		trackAchievements: r.trackAchievements === true,
+		questsAdded: r.questsAdded === true || focus.length > 0,
 		follow: r.follow !== false,
 		keepAwake: r.keepAwake === true,
 		lift: migrateLift(r.lift)
