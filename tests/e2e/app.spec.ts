@@ -98,7 +98,7 @@ test('Here follows the player and opens hints step by step', async ({ page }) =>
 	await page.getByRole('button', { name: 'Mark as done' }).click();
 	await ready(page, '/');
 	await expect(page.getByRole('heading', { name: 'Greenpath' })).toBeVisible();
-	await expect(page.getByText(/This session/)).toBeVisible();
+	await expect(page.getByText(/This session|Welcome back/)).toHaveCount(0);
 	const card = page.locator('article.hint').first();
 	await card.getByRole('button', { name: /^Hint for/ }).click();
 	// From the hint straight back to spoiler-free, without the full guide.

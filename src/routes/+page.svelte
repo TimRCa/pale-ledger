@@ -17,7 +17,6 @@
 	import HintCard from '#lib/ui/HintCard.svelte';
 	import AreaPicker from '#lib/ui/AreaPicker.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
-	import Picture from '#lib/ui/Picture.svelte';
 	import { wake } from '#lib/ui/wake.svelte.ts';
 	import { to } from '#lib/ui/nav.ts';
 
@@ -26,7 +25,6 @@
 	let more = $state(false);
 	let openMaybe = $state(false);
 	let openLater = $state(false);
-	let showFound = $state(false);
 
 	const p = $derived(app.profile);
 	const focus = $derived(app.settings.focus);
@@ -62,18 +60,6 @@
 		more = openMaybe = openLater = false;
 	});
 
-	const ago = (t: number) => {
-		const m = Math.round((Date.now() - t) / 60000);
-		if (m < 60) return `${m} min ago`;
-		const h = Math.round(m / 60);
-		if (h < 24) return `${h} h ago`;
-		const d = Math.round(h / 24);
-		return d === 1 ? 'yesterday' : `${d} days ago`;
-	};
-	const span = (a: number, b: number) => {
-		const m = Math.max(1, Math.round((b - a) / 60000));
-		return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60 ? `${m % 60} min` : ''}`.trim();
-	};
 	const areaLabel = (id: AreaId) => {
 		const a = AREA_BY_ID.get(id)!;
 		return areaKnown(a, 0, p) ? a.name : 'Undiscovered area';
@@ -129,30 +115,6 @@
 	</section>
 
 	<QuickFind />
-
-	{#if sess}
-		{@const s = sess.session}
-		<section class="card session" aria-label={sess.ongoing ? 'This session' : 'Last session'}>
-			<button class="row sess-head" onclick={() => (showFound = !showFound)} aria-expanded={showFound}>
-				<Icon name="clock" size={18} />
-				<span class="grow">
-					{#if sess.ongoing}
-						<strong>This session</strong> · {span(s.start, s.end)} · {s.items.length} found{s.gained ? ` · +${s.gained}%` : ''}
-					{:else}
-						<strong>Welcome back.</strong> Last time ({ago(s.end)}): {s.items.length} found in {s.areas.map(areaLabel).join(', ')}{s.gained ? `, +${s.gained}%` : ''}.
-					{/if}
-				</span>
-				<Icon name={showFound ? 'down' : 'chevron'} size={16} />
-			</button>
-			{#if showFound}
-				<div class="found">
-					{#each s.items as i (i.id)}
-						<a class="found-item" href={to.item(i.id)}><Picture item={i} size={22} />{i.name}</a>
-					{/each}
-				</div>
-			{/if}
-		</section>
-	{/if}
 
 	{#each missed as m (m.source.id)}
 		<FollowUps source={m.source} items={m.items} title={`After ${m.source.name}: did you also get…?`} />
@@ -327,32 +289,6 @@
 		align-self: flex-start;
 		min-height: 30px;
 		font-size: 0.78rem;
-	}
-	.session {
-		padding: 4px 14px;
-	}
-	.sess-head {
-		width: 100%;
-		min-height: 48px;
-		text-align: left;
-		font-size: 0.9rem;
-		color: var(--text);
-	}
-	.found {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
-		padding: 2px 0 12px;
-	}
-	.found-item {
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
-		font-size: 0.8rem;
-		padding: 3px 10px 3px 4px;
-		border-radius: 99px;
-		background: var(--surface-2);
-		color: var(--text);
 	}
 	.unlock {
 		display: flex;
