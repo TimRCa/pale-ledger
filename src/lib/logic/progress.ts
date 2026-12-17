@@ -27,6 +27,12 @@ export interface Profile {
 	log?: LogEntry[];
 	/** Follow-up suggestions the player waved off, as `source>item` (e.g. after a boss: its reward). */
 	dismissed?: string[];
+	/**
+	 * What the player chose to see of things they have not found yet, remembered across the app:
+	 * 1 = hint, 2 = full guide. Absent = spoiler-free. Keys: an item id, `ach:<id>` for an
+	 * achievement, `area:<id>` for an area name, `warn:<id>` for a warning or choice.
+	 */
+	reveal?: Record<string, 1 | 2>;
 	/** Set once the player has finished or skipped Quick setup. */
 	setupDone?: boolean;
 	schema: number;
@@ -59,7 +65,26 @@ export interface Settings {
 	follow: boolean;
 	/** Ask the browser to keep the screen on while the app is open. */
 	keepAwake: boolean;
+	/** Spoiler protections the player lifted for the whole app (More → Spoiler protection). */
+	lift: Lift;
 }
+
+/**
+ * Global lifts of the spoiler protection. Off by default: the app starts as spoiler-free as it can.
+ * `names` and `achievements` work like a page that always peeks at that level.
+ */
+export interface Lift {
+	/** Always name categories, even before the game has mentioned them. */
+	categories: boolean;
+	/** Always show area names. */
+	areas: boolean;
+	/** Names of things not found yet: 0 hidden, 1 also mild spoilers, 2 everything. */
+	names: SpoilerLevel;
+	/** Names and conditions of achievements not earned yet, as for `names`. */
+	achievements: SpoilerLevel;
+}
+
+export const NO_LIFT: Lift = { categories: false, areas: false, names: 0, achievements: 0 };
 
 export type StatusFilter = 'all' | 'missing' | 'done' | 'available' | 'unavailable';
 
@@ -73,7 +98,8 @@ export const DEFAULT_SETTINGS: Settings = {
 	focus: [],
 	trackAchievements: false,
 	follow: true,
-	keepAwake: false
+	keepAwake: false,
+	lift: { ...NO_LIFT }
 };
 
 export const PROFILE_KINDS: { kind: ProfileKind; label: string; description: string }[] = [

@@ -2,7 +2,7 @@
 	import { app } from '#lib/store/app.svelte.ts';
 	import { install } from '#lib/ui/install.svelte.ts';
 	import { wake } from '#lib/ui/wake.svelte.ts';
-	import { CATEGORY_BY_ID } from '#lib/data/index.ts';
+	import { trackLabel } from '#lib/ui/track.svelte.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { to } from '#lib/ui/nav.ts';
@@ -18,6 +18,17 @@
 		{ href: to.backup(), icon: 'download', label: 'Backup', sub: 'Export or import your progress' },
 		{ href: to.about(), icon: 'info', label: 'About, sources & licences', sub: 'Data sources and credits' }
 	];
+
+	const LEVELS = [
+		{ key: 'names', label: 'Names of things not found yet', sub: 'Charms, bosses, items and the rest.' },
+		{ key: 'achievements', label: 'Achievements not earned yet', sub: 'Their names and what they ask for.' }
+	] as const;
+	const STEPS = [
+		{ v: 0, text: 'Hidden' },
+		{ v: 1, text: 'Mild' },
+		{ v: 2, text: 'All' }
+	] as const;
+	const opened = $derived(Object.keys(app.profile.reveal ?? {}).length);
 </script>
 
 <TopBar title="More" />
@@ -49,9 +60,44 @@
 			</div>
 		{/if}
 		<a class="row between" href={to.tracker()}>
-			<span class="grow">What you track<br /><span class="small muted">{[...app.settings.focus.map((c) => CATEGORY_BY_ID.get(c)!.name), ...(app.settings.trackAchievements ? ['Achievements'] : [])].join(', ') || 'Not chosen yet'}</span></span>
+			<span class="grow">What you track<br /><span class="small muted">{trackLabel() || 'Not chosen yet'}</span></span>
 			<Icon name="chevron" size={18} />
 		</a>
+	</section>
+
+	<section class="card stack" aria-label="Spoiler protection">
+		<div>
+			<h2>Spoiler protection</h2>
+			<p class="small muted">The app hides what you have not come across in the game. Lift any of it for the whole app here. Hints you open on a single thing are remembered per save.</p>
+		</div>
+		<div class="row between">
+			<span class="grow">Categories<br /><span class="small muted">Such as a kind of boss the game has not mentioned yet.</span></span>
+			<div class="row" role="group" aria-label="Categories">
+				<button class="chip" aria-pressed={!app.settings.lift.categories} onclick={() => app.setLift({ categories: false })}>Until met</button>
+				<button class="chip" aria-pressed={app.settings.lift.categories} onclick={() => app.setLift({ categories: true })}>Always</button>
+			</div>
+		</div>
+		<div class="row between">
+			<span class="grow">Area names<br /><span class="small muted">Areas you have not been to.</span></span>
+			<div class="row" role="group" aria-label="Area names">
+				<button class="chip" aria-pressed={!app.settings.lift.areas} onclick={() => app.setLift({ areas: false })}>Until visited</button>
+				<button class="chip" aria-pressed={app.settings.lift.areas} onclick={() => app.setLift({ areas: true })}>Always</button>
+			</div>
+		</div>
+		{#each LEVELS as l (l.key)}
+			<div class="row between">
+				<span class="grow">{l.label}<br /><span class="small muted">{l.sub}</span></span>
+				<div class="row" role="group" aria-label={l.label}>
+					{#each STEPS as s (s.v)}
+						<button class="chip" aria-pressed={app.settings.lift[l.key] === s.v} onclick={() => app.setLift({ [l.key]: s.v })}>{s.text}</button>
+					{/each}
+				</div>
+			</div>
+		{/each}
+		<div class="row between">
+			<span class="grow">Hints you opened<br /><span class="small muted">{opened ? `${opened} thing${opened > 1 ? 's' : ''} on ${app.profile.name}` : `None on ${app.profile.name}`}</span></span>
+			<button class="chip" disabled={!opened} onclick={() => app.clearReveals()}><Icon name="eyeoff" size={16} />Hide all again</button>
+		</div>
 	</section>
 
 	<section class="card stack">

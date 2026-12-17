@@ -3,24 +3,23 @@
 	import { ITEM_BY_ID, ACHIEVEMENT_BY_ID } from '#lib/data/index.ts';
 	import { app } from '#lib/store/app.svelte.ts';
 	import { isDone, type SpoilerLevel } from '#lib/logic/progress.ts';
-	import { displayName } from '#lib/logic/guide.ts';
+	import { displayName, revealKey } from '#lib/logic/guide.ts';
 	import { choiceTaken } from '#lib/logic/evaluate.ts';
 	import Icon from './Icon.svelte';
+	import Ladder from './Ladder.svelte';
 	import { to } from './nav.ts';
 
 	/**
 	 * A point of no return or an exclusive choice, read in place with a spoiler ladder:
 	 * the spoiler-free warning → hint (what it is about, what to do first) → full guide (what happens,
-	 * the options) → hide. Starts closed; `level` follows the page's spoiler switch where there is one.
+	 * the options), and Hide back to the warning. Remembered per warning; `level` lets the page's
+	 * spoiler switch show more where there is one.
 	 */
 	let { pnr, choice, level: start = 0 }: { pnr?: PointOfNoReturn; choice?: ChoiceDef; level?: SpoilerLevel } = $props();
 
 	const w = $derived((pnr ?? choice)!);
-	let level = $state<SpoilerLevel>(0);
-	$effect(() => {
-		level = start;
-	});
-	const STEP = ['Hint', 'Full guide', 'Hide'];
+	const key = $derived(revealKey.warning(w.id));
+	const level = $derived(Math.max(start, app.reveal(key)) as SpoilerLevel);
 	const doFirst = $derived(w.doFirst.map((id) => ITEM_BY_ID.get(id)!).map((i) => ({ i, done: isDone(app.profile, i) })));
 	const left = $derived(doFirst.filter((x) => !x.done).length);
 	const taken = $derived(choice ? choiceTaken(app.profile, choice.id) : -1);
@@ -63,9 +62,7 @@
 	{/if}
 
 	<div class="actions">
-		<button class="step" onclick={() => (level = ((level + 1) % 3) as SpoilerLevel)} aria-label={`${STEP[level]}: ${w.safeWarning}`}>
-			<Icon name={level === 2 ? 'eyeoff' : 'eye'} size={16} />{STEP[level]}
-		</button>
+		<Ladder {level} set={(l) => app.setReveal(key, l)} what={w.safeWarning} />
 	</div>
 </article>
 
@@ -130,18 +127,5 @@
 	.actions {
 		display: flex;
 		gap: 8px;
-	}
-	.step {
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
-		min-height: 40px;
-		padding: 0 14px;
-		border-radius: 999px;
-		font-size: 0.88rem;
-		font-weight: 600;
-		border: 1px solid var(--line);
-		background: var(--surface-2);
-		color: var(--muted);
 	}
 </style>

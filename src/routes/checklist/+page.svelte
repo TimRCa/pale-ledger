@@ -4,7 +4,7 @@
 	import { CATEGORIES, AREAS, ITEMS_BY_CATEGORY, ITEMS_BY_AREA } from '#lib/data/index.ts';
 	import { app } from '#lib/store/app.svelte.ts';
 	import { tally, COMPLETION_ITEM_IDS } from '#lib/logic/evaluate.ts';
-	import { revealed } from '#lib/logic/guide.ts';
+	import { areaKnown, categoryKnown, categoryName } from '#lib/logic/guide.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { to } from '#lib/ui/nav.ts';
@@ -37,9 +37,9 @@
 		{#if app.settings.groupBy === 'category'}
 			{#each cats as { c, t } (c.id)}
 				<a class="link-row" href={to.category(c.id)}>
-					<span class="ico" class:complete={t.done === t.total}><Icon name={c.icon} /></span>
+					<span class="ico" class:complete={t.done === t.total}><Icon name={categoryKnown(c.id, app.profile, spoil.level) ? c.icon : 'unknown'} /></span>
 					<span class="grow">
-						<span class="row between"><span>{c.name}</span><span class="muted small">{t.done}/{t.total}</span></span>
+						<span class="row between"><span>{categoryName(c.id, spoil.level, app.profile)}</span><span class="muted small">{t.done}/{t.total}</span></span>
 						<span class="bar"><span style:width="{(t.done / t.total) * 100}%"></span></span>
 					</span>
 				</a>
@@ -49,7 +49,7 @@
 				<a class="link-row" href={to.area(a.id)}>
 					<span class="ico" class:complete={t.done === t.total}><Icon name="map" /></span>
 					<span class="grow">
-						<span class="row between"><span>{revealed(a, spoil.level, t.done > 0) ? a.name : 'Undiscovered area'}</span><span class="muted small">{t.done}/{t.total}</span></span>
+						<span class="row between"><span>{areaKnown(a, spoil.level, app.profile) ? a.name : 'Undiscovered area'}</span><span class="muted small">{t.done}/{t.total}</span></span>
 						<span class="bar"><span style:width="{(t.done / t.total) * 100}%"></span></span>
 					</span>
 				</a>

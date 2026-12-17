@@ -5,7 +5,8 @@
 import { ITEM_BY_ID } from '#lib/data/index.ts';
 import { impliedBy } from '#lib/logic/evaluate.ts';
 import { followArea, opensUp } from '#lib/logic/companion.ts';
-import { createProfile, DEFAULT_SETTINGS, LOG_MAX, maxLevel, type Profile, type ProfileKind, type Settings } from '#lib/logic/progress.ts';
+import { useLift } from '#lib/logic/guide.ts';
+import { createProfile, DEFAULT_SETTINGS, LOG_MAX, maxLevel, type Profile, type ProfileKind, type Settings, type SpoilerLevel } from '#lib/logic/progress.ts';
 import { combine, makeBackup, type Backup } from './backup';
 import { memoryStore, openStore, requestPersistence, type Store } from './db';
 
@@ -24,7 +25,7 @@ interface UndoEntry {
 }
 
 /** The parts of a profile that "Reset progress" clears. */
-type ProgressPart = Pick<Profile, 'items' | 'achievements' | 'notes' | 'favorites' | 'later' | 'log' | 'lastArea' | 'lastCategory' | 'dismissed'>;
+type ProgressPart = Pick<Profile, 'items' | 'achievements' | 'notes' | 'favorites' | 'later' | 'log' | 'lastArea' | 'lastCategory' | 'dismissed' | 'reveal'>;
 
 export interface ResetOptions {
 	/** Also clear notes, favourites and the Later list. */
@@ -50,6 +51,11 @@ class AppState {
 	private store: Store = memoryStore();
 	private queue: Promise<unknown> = Promise.resolve();
 	private toastTimer: ReturnType<typeof setTimeout> | undefined;
+
+	constructor() {
+		// What is known depends on the global lifts in the settings (reactive: read inside $derived).
+		useLift(() => this.settings.lift);
+	}
 
 	get profile(): Profile {
 		return this.profiles.find((p) => p.id === this.activeId) ?? this.profiles[0];
@@ -129,6 +135,36 @@ class AppState {
 		if (p.dismissed?.includes(key)) return;
 		p.dismissed = [...(p.dismissed ?? []), key];
 		this.persist(p);
+	}
+
+	/** How much the player chose to see of one thing (item id or a `revealKey`): 0, 1 = hint, 2 = full guide. */
+	reveal(key: string): SpoilerLevel {
+		return (this.profile?.reveal?.[key] ?? 0) as SpoilerLevel;
+	}
+
+	/** Remember how much to show of one thing on this profile, everywhere in the app. 0 hides it again. */
+	setReveal(key: string, level: SpoilerLevel) {
+		const p = this.profile;
+		if (!p || (p.reveal?.[key] ?? 0) === level) return;
+		const next = { ...(p.reveal ?? {}) };
+		if (level > 0) next[key] = level as 1 | 2;
+		else delete next[key];
+		p.reveal = Object.keys(next).length ? next : undefined;
+		this.persist(p);
+	}
+
+	/** Hide every hint and guide opened on this profile again. */
+	clearReveals() {
+		const p = this.profile;
+		if (!p?.reveal) return;
+		p.reveal = undefined;
+		this.persist(p);
+		this.notify('Everything is spoiler-free again');
+	}
+
+	/** Change one global spoiler lift. */
+	setLift(patch: Partial<Settings['lift']>) {
+		this.updateSettings({ lift: { ...this.settings.lift, ...patch } });
 	}
 
 	/** Set where the player is now (Here screen). */
@@ -287,14 +323,15 @@ class AppState {
 		p.notes = structuredClone($state.snapshot(src.notes));
 		p.favorites = [...src.favorites];
 		p.later = [...src.later];
+		if (src.reveal) p.reveal = { ...src.reveal };
 		p.setupDone = true;
 		this.profiles.push(p);
 		this.write(() => this.store.putProfile($state.snapshot(p) as Profile));
 	}
 
 	/**
-	 * Start a profile over: clears marked items, confirmed achievements, the session log and where
-	 * you are; notes, favourites and Later too when asked. Name, type and the profile itself stay.
+	 * Start a profile over: clears marked items, confirmed achievements, the session log, where
+	 * you are and the hints you opened; notes, favourites and Later too when asked. Name, type and the profile itself stay.
 	 * One undo step.
 	 */
 	resetProgress(id: string, opts: ResetOptions = {}) {
@@ -310,7 +347,8 @@ class AppState {
 			log: snap.log,
 			lastArea: snap.lastArea,
 			lastCategory: snap.lastCategory,
-			dismissed: snap.dismissed
+			dismissed: snap.dismissed,
+			reveal: snap.reveal
 		};
 		p.items = {};
 		p.achievements = {};
@@ -318,6 +356,7 @@ class AppState {
 		p.lastArea = undefined;
 		p.lastCategory = undefined;
 		p.dismissed = undefined;
+		p.reveal = undefined;
 		if (opts.notes) {
 			p.notes = {};
 			p.favorites = [];

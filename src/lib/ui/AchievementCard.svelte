@@ -5,32 +5,34 @@
 	import { app } from '#lib/store/app.svelte.ts';
 	import type { SpoilerLevel } from '#lib/logic/progress.ts';
 	import { achievementStatus, achievementProgress, isExcluded, ACHIEVEMENT_STATUS_LABEL } from '#lib/logic/evaluate.ts';
-	import { achievementName, displayName, revealed } from '#lib/logic/guide.ts';
+	import { achievementKnown, achievementName, achievementVeiled, displayName, itemKnown, revealKey } from '#lib/logic/guide.ts';
 	import { achievementItems } from '#lib/logic/companion.ts';
 	import { achievementPicture } from './art.ts';
 	import Icon from './Icon.svelte';
+	import Ladder from './Ladder.svelte';
 	import { to } from './nav.ts';
 
 	/**
 	 * One achievement with a spoiler ladder, like HintCard: closed (condition, or only the hint when
-	 * the achievement is hidden) → hint → full guide with the things it needs. Confirm from here.
+	 * the achievement is hidden) → hint → full guide with the things it needs, remembered per
+	 * achievement. Confirm from here.
 	 */
 	let { a, flat = false }: { a: AchievementDef; flat?: boolean } = $props();
 
-	let level = $state<SpoilerLevel>(0);
+	const key = $derived(revealKey.achievement(a.id));
+	const level = $derived(app.reveal(key));
 	const p = $derived(app.profile);
 	const unlocked = $derived(!!p.achievements[a.id]);
 	const status = $derived(achievementStatus(a, p));
 	const prog = $derived(achievementProgress(a, p));
-	const nameLevel = $derived(Math.max(level, spoil.level) as SpoilerLevel);
-	const known = $derived(revealed(a, nameLevel, unlocked));
-	const name = $derived(achievementName(a, nameLevel, unlocked));
+	const known = $derived(achievementKnown(a, spoil.level, p));
+	const veiled = $derived(achievementVeiled(a, spoil.level, p));
+	const name = $derived(achievementName(a, spoil.level, p));
 	const first = $derived(achievementItems(a)[0]);
-	const pic = $derived(achievementPicture(a, known && (!first || revealed(first, nameLevel, app.level(first.id) > 0))));
+	const pic = $derived(achievementPicture(a, known && (!first || itemKnown(first, Math.max(level, spoil.level) as SpoilerLevel, p))));
 	const related = $derived(a.related.map((id) => ITEM_BY_ID.get(id)!).filter(Boolean).slice(0, 10));
 	const choice = $derived(a.choice ? CHOICES.find((c) => c.id === a.choice) : undefined);
 	const RUN: Record<string, string> = { 'steel-soul': 'Needs a Steel Soul save (permadeath).', speedrun: "Timed: the save's play time counts.", any: '' };
-	const STEP = ['Hint', 'Full guide', 'Hide'];
 	const statusClass = $derived(unlocked ? 'done' : status === 'ready' ? 'gold' : status === 'missed' ? 'danger' : '');
 </script>
 
@@ -41,7 +43,7 @@
 		</a>
 		<div class="title">
 			<a class="name" href={to.achievement(a.id)}>{name}</a>
-			<span class="sub">{a.group}{a.pack !== 'base' ? ` · ${a.pack.replace('-', ' ')}` : ''}</span>
+			<span class="sub">{veiled ? 'Achievement' : a.group}{a.pack !== 'base' ? ` · ${a.pack.replace('-', ' ')}` : ''}</span>
 		</div>
 		<span class="badge {statusClass}">{ACHIEVEMENT_STATUS_LABEL[status]}</span>
 	</div>
@@ -49,8 +51,8 @@
 	<div class="guide" class:open={level > 0}>
 		<span class="dots" aria-hidden="true"><i class="on"></i><i class:on={level >= 1}></i><i class:on={level >= 2}></i></span>
 		<div class="text">
-			<p>{known ? a.condition : a.hint}</p>
-			{#if level >= 1 && known}<p class="small muted"><strong>Hint:</strong> {a.hint}</p>{/if}
+			<p>{known ? a.condition : veiled ? 'Hint tells what it is about.' : a.hint}</p>
+			{#if level >= 1 && (known || veiled)}<p class="small muted"><strong>Hint:</strong> {a.hint}</p>{/if}
 			{#if level === 2}
 				<p class="small">{a.how}</p>
 				{#if a.missable}<p class="small warn-text"><Icon name="warning" size={14} /> {a.missable}</p>{/if}
@@ -77,9 +79,7 @@
 		<button class="got" class:on={unlocked} class:ready={status === 'ready'} aria-pressed={unlocked} onclick={() => app.setAchievement(a.id, !unlocked, a.name)}>
 			<Icon name={unlocked ? 'check' : 'trophy'} size={18} />{unlocked ? 'Unlocked' : 'Confirm unlocked'}
 		</button>
-		<button class="step" onclick={() => (level = ((level + 1) % 3) as SpoilerLevel)} aria-label={`${STEP[level]} for ${name}`}>
-			<Icon name={level === 2 ? 'eyeoff' : 'eye'} size={16} />{STEP[level]}
-		</button>
+		<Ladder {level} set={(l) => app.setReveal(key, l)} what={name} />
 	</div>
 </article>
 
@@ -211,8 +211,7 @@
 		gap: 8px;
 		flex-wrap: wrap;
 	}
-	.got,
-	.step {
+	.got {
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;
@@ -236,8 +235,5 @@
 		background: var(--gold);
 		border-color: var(--gold);
 		color: #1b1406;
-	}
-	.step {
-		color: var(--muted);
 	}
 </style>

@@ -14,7 +14,24 @@ import {
 	missingReqs,
 	impliedBy
 } from '#lib/logic/evaluate.ts';
-import { search, displayName, warnings, suggestions, markerUrl, wikiUrl } from '#lib/logic/guide.ts';
+import {
+	search,
+	displayName,
+	warnings,
+	suggestions,
+	markerUrl,
+	wikiUrl,
+	itemKnown,
+	categoryKnown,
+	categoryName,
+	achievementName,
+	achievementVeiled,
+	areaKnown,
+	useLift,
+	SOMETHING
+} from '#lib/logic/guide.ts';
+import { NO_LIFT, type Lift } from '#lib/logic/progress.ts';
+import { AREA_BY_ID, CATEGORIES } from '#lib/data/index.ts';
 
 const mark = (p: Profile, ...ids: string[]) => {
 	for (const id of ids) p.items[id] = maxLevel(ITEM_BY_ID.get(id)!);
@@ -191,6 +208,91 @@ describe('guidance', () => {
 		expect(displayName(vh, 0)).toBe('Undiscovered charm');
 		expect(displayName(vh, 2)).toBe('Void Heart');
 		expect(search('abyss', 0).some((h) => h.id === 'charm-void-heart')).toBe(false);
+	});
+	it('hides a secret category until the game has told the player about it', () => {
+		const p = createProfile('t', 'main');
+		const herrah = ITEM_BY_ID.get('dreamer-herrah')!;
+		expect(categoryKnown('dreamer', p)).toBe(false);
+		expect(displayName(herrah, 0, p)).toBe(SOMETHING);
+		expect(categoryName('dreamer', 0, p)).toBe('Undiscovered category');
+		// A hint on the page names the category, not the Dreamer.
+		expect(displayName(herrah, 1, p)).toBe('Undiscovered dreamer');
+		// The Dreamer Shrine (Dream Nail) names the Dreamers and says where they sleep.
+		mark(p, 'dn-dream-nail');
+		expect(categoryKnown('dreamer', p)).toBe(true);
+		expect(itemKnown(herrah, 0, p)).toBe(true);
+		expect(displayName(herrah, 0, p)).toBe('Herrah the Beast');
+	});
+	it('knows a category as soon as one of its things is marked', () => {
+		const p = mark(createProfile('t', 'main'), 'warrior-xero');
+		expect(categoryKnown('warrior', p)).toBe(true);
+		expect(displayName(ITEM_BY_ID.get('warrior-gorb')!, 0, p)).toBe('Undiscovered warrior dream');
+	});
+	it('knows a category tied to an area once the area is known', () => {
+		const p = createProfile('t', 'main');
+		expect(categoryKnown('hall-of-gods', p)).toBe(false);
+		p.lastArea = 'godhome';
+		expect(areaKnown(AREA_BY_ID.get('godhome')!, 0, p)).toBe(true);
+		expect(categoryKnown('hall-of-gods', p)).toBe(true);
+	});
+	it('only secret categories can be unknown, and every secret points at real data', () => {
+		const p = createProfile('t', 'main');
+		for (const c of CATEGORIES) {
+			if (!c.secret) expect(categoryKnown(c.id, p)).toBe(true);
+			else {
+				expect(c.secret.knownWhen || c.secret.area).toBeTruthy();
+				for (const r of [c.secret.knownWhen, c.secret.revealWhen]) if (typeof r === 'string') expect(ITEM_BY_ID.has(r)).toBe(true);
+			}
+		}
+	});
+	it('remembers the hint or full guide the player opened for one thing', () => {
+		const p = mark(createProfile('t', 'main'), 'dn-dream-nail');
+		const vh = ITEM_BY_ID.get('charm-void-heart')!;
+		expect(itemKnown(vh, 0, p)).toBe(false);
+		p.reveal = { [vh.id]: 1 };
+		expect(itemKnown(vh, 0, p)).toBe(false);
+		p.reveal = { [vh.id]: 2 };
+		expect(itemKnown(vh, 0, p)).toBe(true);
+		expect(displayName(vh, 0, p)).toBe('Void Heart');
+		// Only that one thing.
+		expect(itemKnown(ITEM_BY_ID.get('charm-kingsoul')!, 0, p)).toBe(false);
+	});
+	it('veils achievements that would give a hidden category away', () => {
+		const p = createProfile('t', 'main');
+		const teacher = ACHIEVEMENT_BY_ID.get('teacher')!;
+		expect(achievementVeiled(teacher, 0, p)).toBe(true);
+		expect(achievementName(teacher, 2, p)).toBe('Teacher');
+		mark(p, 'dn-dream-nail');
+		expect(achievementVeiled(teacher, 0, p)).toBe(false);
+	});
+	it('finds hidden things only by the start of their real name', () => {
+		const p = createProfile('t', 'main');
+		expect(search('dreamer', 0, p).some((h) => h.id.startsWith('dreamer-'))).toBe(false);
+		expect(search('her', 0, p).some((h) => h.id === 'dreamer-herrah')).toBe(false);
+		const hit = search('herrah', 0, p).find((h) => h.id === 'dreamer-herrah');
+		expect(hit?.exact).toBe(true);
+		const part = search('herrah th', 0, p).find((h) => h.id === 'dreamer-herrah');
+		expect(part?.exact).toBe(false);
+	});
+	it('lets the player lift each protection for the whole app', () => {
+		let l: Lift = { ...NO_LIFT };
+		useLift(() => l);
+		try {
+			const p = createProfile('t', 'main');
+			const herrah = ITEM_BY_ID.get('dreamer-herrah')!;
+			l = { ...NO_LIFT, categories: true };
+			expect(displayName(herrah, 0, p)).toBe('Undiscovered dreamer');
+			l = { ...NO_LIFT, areas: true };
+			expect(areaKnown(AREA_BY_ID.get('the-abyss')!, 0, p)).toBe(true);
+			expect(displayName(herrah, 0, p)).toBe(SOMETHING);
+			l = { ...NO_LIFT, names: 2 };
+			expect(displayName(herrah, 0, p)).toBe('Herrah the Beast');
+			expect(achievementName(ACHIEVEMENT_BY_ID.get('teacher')!, 0, p)).toBe('Hidden achievement');
+			l = { ...NO_LIFT, achievements: 2 };
+			expect(achievementName(ACHIEVEMENT_BY_ID.get('teacher')!, 0, p)).toBe('Teacher');
+		} finally {
+			useLift(() => NO_LIFT);
+		}
 	});
 	it('warns before reachable points of no return', () => {
 		const p = mark(createProfile('t', 'main'), 'charm-kingsoul', 'ability-kings-brand', 'ability-shade-cloak', 'world-abyss-gate');

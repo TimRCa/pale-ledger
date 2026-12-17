@@ -5,7 +5,7 @@
 	import { app } from '#lib/store/app.svelte.ts';
 	import { maxLevel } from '#lib/logic/progress.ts';
 	import { completion, achievementSummary, everything, itemStatus, tally, matchesFilter, achievementProgress, ACHIEVEMENT_STATUS_LABEL, type ItemStatus, type AchievementStatus } from '#lib/logic/evaluate.ts';
-	import { displayName, revealed, achievementName } from '#lib/logic/guide.ts';
+	import { displayName, itemKnown, achievementName, achievementKnown, achievementVeiled, categoryName, categoryKnown, categoryOf } from '#lib/logic/guide.ts';
 	import { PRESETS, categoryOrder, trackerItems, currentArea, areaKnown, achievementItems, type Preset } from '#lib/logic/companion.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import Progress from '#lib/ui/Progress.svelte';
@@ -58,7 +58,8 @@
 		const tiles = ach.list
 			.filter(({ a }) => !onlyHere || achievementItems(a).some((i) => i.area === here.id || i.extraAreas?.includes(here.id)))
 			.filter(({ status }) => achMatches(status, filter));
-		const groups = [...new Set(tiles.map((t) => t.a.group))].map((g) => ({ group: g, tiles: tiles.filter((t) => t.a.group === g) }));
+		const groupOf = (a: AchievementDef) => (achievementVeiled(a, spoil.level, p) ? 'Hidden for now' : a.group);
+		const groups = [...new Set(tiles.map((t) => groupOf(t.a)))].map((g) => ({ group: g, tiles: tiles.filter((t) => groupOf(t.a) === g) }));
 		return { groups, count: tiles.length, done: ach.unlocked, total: ach.total };
 	});
 	const shown = $derived(sections.reduce((s, x) => s + x.tiles.length, 0) + (achSection?.count ?? 0));
@@ -92,11 +93,12 @@
 		openId = null;
 		sheetOpen = true;
 	}
-	const achKnown = (a: AchievementDef) => revealed(a, spoil.level, !!p.achievements[a.id]);
+	const achKnown = (a: AchievementDef) => achievementKnown(a, spoil.level, p);
 	const achPic = (a: AchievementDef) => {
 		const first = achievementItems(a)[0];
-		return achievementPicture(a, achKnown(a) && (!first || revealed(first, spoil.level, app.level(first.id) > 0)));
+		return achievementPicture(a, achKnown(a) && (!first || itemKnown(first, spoil.level, p)));
 	};
+	const catIcon = (c: CategoryId) => (categoryKnown(c, p, spoil.level) ? CATEGORY_BY_ID.get(c)!.icon : 'unknown');
 	const tileLabel = (item: ItemDef, s: ItemStatus) => {
 		const name = displayName(item, spoil.level, p);
 		const lvl = app.level(item.id);
@@ -125,19 +127,23 @@
 				<p class="small muted">Pick a set, or your own mix of categories. Here and this page then show just that. You can change it any time.</p>
 			</div>
 			<div class="presets">
-				{#each PRESETS as pr (pr.id)}
+				{#each PRESETS.filter((pr) => !pr.categories.length || pr.categories.some((c) => categoryKnown(c, p, spoil.level))) as pr (pr.id)}
 					<button class="preset" aria-pressed={samePreset(pr)} onclick={() => pickPreset(pr)}>
-						<span class="icons">{#if pr.achievements}<Icon name="trophy" size={18} />{/if}{#each pr.categories.slice(0, 4) as c (c)}<Icon name={CATEGORY_BY_ID.get(c)!.icon} size={18} />{/each}</span>
+						<span class="icons">{#if pr.achievements}<Icon name="trophy" size={18} />{/if}{#each pr.categories.filter((c) => categoryKnown(c, p, spoil.level)).slice(0, 4) as c (c)}<Icon name={CATEGORY_BY_ID.get(c)!.icon} size={18} />{/each}</span>
 						<strong>{pr.name}</strong>
 						<span class="tiny muted">{pr.description}</span>
 					</button>
 				{/each}
 			</div>
 			<div class="section-title"><span>Or pick categories</span><span>{chosen} chosen</span></div>
+			<div class="row names-row">
+				<SpoilerToggle bind:level={spoil.level} label="Names" max={1} />
+				<span class="tiny faint">Categories you have not come across yet stay unnamed.</span>
+			</div>
 			<div class="cats" role="group" aria-label="Categories to track">
 				<button class="chip" aria-pressed={trackAch} onclick={() => setFocus(focus, !trackAch)}><Icon name="trophy" size={16} />Achievements</button>
 				{#each CATEGORIES as c (c.id)}
-					<button class="chip" aria-pressed={focus.includes(c.id)} onclick={() => toggleCat(c.id)}><Icon name={c.icon} size={16} />{c.name}</button>
+					<button class="chip" aria-pressed={focus.includes(c.id)} onclick={() => toggleCat(c.id)}><Icon name={catIcon(c.id)} size={16} />{categoryName(c.id, spoil.level, p)}</button>
 				{/each}
 			</div>
 			{#if chosen}
@@ -148,7 +154,7 @@
 		<section class="summary" aria-label="Tracked categories">
 			{#each sections as s (s.cat.id)}
 				<a class="stat" href={`#cat-${s.cat.id}`}>
-					<span class="stat-top"><Icon name={s.cat.icon} size={18} /><span class="stat-name">{s.cat.name}</span></span>
+					<span class="stat-top"><Icon name={catIcon(s.cat.id)} size={18} /><span class="stat-name">{categoryName(s.cat.id, spoil.level, p)}</span></span>
 					<span class="stat-num">{s.t.done}<span class="faint">/{s.t.total}</span></span>
 					<span class="bar"><span style:width="{s.t.total ? (s.t.done / s.t.total) * 100 : 0}%"></span></span>
 				</a>
@@ -177,13 +183,13 @@
 
 		{#each sections as s (s.cat.id)}
 			{#if s.tiles.length}
-				<section id={`cat-${s.cat.id}`} class="cat" aria-label={s.cat.name}>
-					<div class="section-title"><span>{s.cat.name}</span><span>{s.t.done}/{s.t.total}</span></div>
+				<section id={`cat-${s.cat.id}`} class="cat" aria-label={categoryName(s.cat.id, spoil.level, p)}>
+					<div class="section-title"><span>{categoryName(s.cat.id, spoil.level, p)}</span><span>{s.t.done}/{s.t.total}</span></div>
 					<div class="tiles">
 						{#each s.tiles as t (t.item.id)}
 							{@const lvl = app.level(t.item.id)}
 							{@const m = maxLevel(t.item)}
-							{@const known = revealed(t.item, spoil.level, lvl > 0)}
+							{@const known = itemKnown(t.item, spoil.level, p)}
 							<button
 								class="tile {t.status}"
 								class:full={lvl >= m}
@@ -217,7 +223,7 @@
 								class="tile ach {t.status}"
 								class:full={t.status === 'unlocked'}
 								class:hidden={!known}
-								aria-label={`${achievementName(t.a, spoil.level, t.status === 'unlocked')}: ${ACHIEVEMENT_STATUS_LABEL[t.status].toLowerCase()}`}
+								aria-label={`${achievementName(t.a, spoil.level, p)}: ${ACHIEVEMENT_STATUS_LABEL[t.status].toLowerCase()}`}
 								onclick={() => openA(t.a)}
 							>
 								<span class="pic">{#if pic}<img src={pic} alt="" width="44" height="44" />{:else}<Icon name="trophy" size={30} />{/if}</span>
@@ -236,7 +242,7 @@
 	{/if}
 </main>
 
-<Sheet bind:open={sheetOpen} title={openItem ? CATEGORY_BY_ID.get(openItem.category)!.name : openAchievement ? 'Achievement' : ''}>
+<Sheet bind:open={sheetOpen} title={openItem ? (categoryOf(openItem, spoil.level, p) ?? 'Something undiscovered') : openAchievement ? 'Achievement' : ''}>
 	{#if openItem}
 		<HintCard item={openItem} flat showArea />
 		<a class="btn block details" href={to.item(openItem.id)}>All details<Icon name="chevron" size={16} /></a>
@@ -249,6 +255,10 @@
 <style>
 	h2 {
 		font-size: 1.15rem;
+	}
+	.names-row {
+		flex-wrap: wrap;
+		gap: 8px;
 	}
 	.presets {
 		display: grid;

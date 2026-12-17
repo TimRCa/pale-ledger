@@ -5,7 +5,7 @@
 import { ACHIEVEMENTS, AREAS, AREA_BY_ID, CATEGORIES, CHOICES, COMPLETION, ITEMS, ITEMS_BY_AREA, ITEM_BY_ID, POINTS_OF_NO_RETURN } from '#lib/data/index.ts';
 import type { AchievementDef, AreaDef, AreaId, CategoryId, ChoiceDef, ItemDef, PointOfNoReturn } from '#lib/data/types.ts';
 import { DEPENDENTS, achievementStatus, choiceTaken, completion, completionCategory, itemStatus, reqMet, ruleItems, tally, type AchievementStatus, type ItemStatus, type Tally } from './evaluate';
-import { priority, revealed } from './guide';
+import { priority } from './guide';
 import { isDone, levelOf, type LogEntry, type Profile } from './progress';
 
 const isOpen = (s: ItemStatus) => s === 'available' || s === 'partial';
@@ -151,9 +151,7 @@ export function areaChoices(p: Profile, focus?: FocusArg): AreaChoice[] {
 }
 
 /** Whether an area's name may be shown: always once something there is marked. */
-export function areaKnown(area: AreaDef, level: 0 | 1 | 2, p: Profile): boolean {
-	return revealed(area, level, (ITEMS_BY_AREA.get(area.id) ?? []).some((i) => levelOf(p, i.id) > 0) || p.lastArea === area.id);
-}
+export { areaKnown } from './guide';
 
 /** Best areas to head to next: most reachable things left, excluding the current one. */
 export function whereNext(p: Profile, focus?: FocusArg, limit = 3): AreaChoice[] {
@@ -355,7 +353,7 @@ export const PRESETS: Preset[] = [
 	{ id: 'bosses-charms', name: 'Bosses & charms', description: 'Every fight and every charm.', categories: ['boss', 'warrior', 'dreamer', 'charm'] },
 	{ id: 'achievements', name: 'Achievement hunter', description: 'All 63 achievements, and on Here what still helps toward them.', categories: [], achievements: true },
 	{ id: 'completion', name: '112% essentials', description: 'Only what counts toward the completion percentage.', categories: COMPLETION_CATS() },
-	{ id: 'collector', name: 'Collector', description: 'Grubs, mask shards, vessels, ore, notches, roots, relics and eggs.', categories: ['grub', 'mask', 'vessel', 'ore', 'notch', 'root', 'relic', 'egg'] },
+	{ id: 'collector', name: 'Collector', description: 'Grubs, mask shards, vessels, ore, notches, relics, eggs and more.', categories: ['grub', 'mask', 'vessel', 'ore', 'notch', 'root', 'relic', 'egg'] },
 	{ id: 'explorer', name: 'Explorer', description: 'Maps, benches, stags, trams, keys, secrets and chests.', categories: ['map', 'bench', 'stag', 'travel', 'key', 'secret', 'chest'] },
 	{ id: 'hunter', name: 'Hunter', description: "The Hunter's Journal.", categories: ['journal'] },
 	{ id: 'godhome', name: 'Godhome', description: 'Pantheons, bindings and the Hall of Gods.', categories: ['pantheon', 'hall-of-gods'] }

@@ -6,7 +6,7 @@
 	import type { AreaId } from '#lib/data/types.ts';
 	import { app } from '#lib/store/app.svelte.ts';
 	import { itemStatus } from '#lib/logic/evaluate.ts';
-	import { search, revealed } from '#lib/logic/guide.ts';
+	import { search, areaKnown, achievementName } from '#lib/logic/guide.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import ItemRow from '#lib/ui/ItemRow.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
@@ -55,7 +55,7 @@
 		<div class="list">
 			{#each areas as h (h.id)}
 				{@const a = AREA_BY_ID.get(h.id as AreaId)!}
-				<a class="link-row" href={to.area(h.id)}><Icon name="map" size={18} /><span class="grow">{revealed(a, spoil.level) ? a.name : h.name}</span><span class="small muted">Area</span></a>
+				<a class="link-row" href={to.area(h.id)}><Icon name="map" size={18} /><span class="grow">{areaKnown(a, spoil.level, app.profile) || h.exact ? a.name : 'Undiscovered area'}</span><span class="small muted">Area</span></a>
 			{/each}
 		</div>
 	{/if}
@@ -64,7 +64,7 @@
 		<div class="list">
 			{#each items as h (h.id)}
 				{@const it = ITEM_BY_ID.get(h.id)!}
-				<ItemRow item={it} status={itemStatus(app.profile, it)} />
+				<ItemRow item={it} status={itemStatus(app.profile, it)} named={h.exact} />
 			{/each}
 		</div>
 	{/if}
@@ -74,7 +74,7 @@
 		<div class="list">
 			{#each achs as h (h.id)}
 				{@const a = ACHIEVEMENT_BY_ID.get(h.id)!}
-				<a class="link-row" href={to.achievement(h.id)}><Icon name="trophy" size={18} /><span class="grow">{a.name}</span>{#if app.profile.achievements[a.id]}<span class="badge done">Unlocked</span>{/if}</a>
+				<a class="link-row" href={to.achievement(h.id)}><Icon name="trophy" size={18} /><span class="grow">{h.exact ? a.name : achievementName(a, spoil.level, app.profile)}</span>{#if app.profile.achievements[a.id]}<span class="badge done">Unlocked</span>{/if}</a>
 			{/each}
 		</div>
 	{/if}

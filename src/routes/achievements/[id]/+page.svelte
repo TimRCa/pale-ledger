@@ -4,27 +4,21 @@
 	import { ACHIEVEMENT_BY_ID, ITEM_BY_ID, CHOICES } from '#lib/data/index.ts';
 	import { app } from '#lib/store/app.svelte.ts';
 	import { achievementStatus, achievementProgress, globalAchievements, itemStatus, ACHIEVEMENT_STATUS_LABEL, STATUS_LABEL } from '#lib/logic/evaluate.ts';
-	import { achievementName, displayName, revealed } from '#lib/logic/guide.ts';
+	import { achievementName, achievementKnown, achievementVeiled, displayName, revealKey } from '#lib/logic/guide.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
-	import Reveal from '#lib/ui/Reveal.svelte';
 	import SpoilerToggle from '#lib/ui/SpoilerToggle.svelte';
 	import type { SpoilerLevel } from '#lib/logic/progress.ts';
 	import { to } from '#lib/ui/nav.ts';
 
 	const a = $derived(ACHIEVEMENT_BY_ID.get(page.params.id ?? ''));
-	// Name and guide have their own switches; both close again on another achievement.
-	let nameOpen = $state(false);
-	let howLevel = $state<SpoilerLevel>(0);
-	$effect.pre(() => {
-		void page.params.id;
-		nameOpen = false;
-		howLevel = 0;
-	});
+	// One spoiler switch for name and guide, remembered on the profile like the cards.
+	const key = $derived(a ? revealKey.achievement(a.id) : '');
+	const howLevel = $derived(a ? app.reveal(key) : 0);
 	const unlocked = $derived(a ? !!app.profile.achievements[a.id] : false);
-	const hidden = $derived(a ? !revealed(a, spoil.level, unlocked) : false);
-	const shown = $derived(a ? nameOpen || !hidden : false);
-	const level = $derived<SpoilerLevel>(nameOpen ? 2 : spoil.level);
+	const shown = $derived(a ? achievementKnown(a, spoil.level, app.profile) : false);
+	const veiled = $derived(a ? achievementVeiled(a, spoil.level, app.profile) : false);
+	const level = $derived<SpoilerLevel>(Math.max(howLevel, spoil.level) as SpoilerLevel);
 	const status = $derived(a ? achievementStatus(a, app.profile) : 'locked');
 	const prog = $derived(a ? achievementProgress(a, app.profile) : undefined);
 	const owners = $derived(a ? (globalAchievements(app.profiles).get(a.id) ?? []) : []);
@@ -32,7 +26,7 @@
 	const RUN: Record<string, string> = { 'steel-soul': 'Needs a Steel Soul save (permadeath).', speedrun: 'Timed: the save\'s play time counts.', any: '' };
 </script>
 
-<TopBar title={a ? achievementName(a, level, unlocked) : 'Not found'} back={to.achievements()} />
+<TopBar title={a ? achievementName(a, spoil.level, app.profile) : 'Not found'} back={to.achievements()} />
 
 <main class="page stack">
 	{#if a}
@@ -40,8 +34,8 @@
 			<div class="row">
 				<span class="trophy" class:on={unlocked}><Icon name="trophy" size={28} /></span>
 				<div class="grow">
-					<div class="small muted">{a.group}{a.pack !== 'base' ? ` · ${a.pack.replace('-', ' ')}` : ''}</div>
-					<div>{shown ? a.condition : a.hint}</div>
+					<div class="small muted">{veiled ? 'Achievement' : a.group}{a.pack !== 'base' ? ` · ${a.pack.replace('-', ' ')}` : ''}</div>
+					<div>{shown ? a.condition : veiled ? 'Hidden. Hint below tells what it is about.' : a.hint}</div>
 				</div>
 			</div>
 			<span class="badge" class:done={unlocked} class:gold={status === 'ready'}>{ACHIEVEMENT_STATUS_LABEL[status]}</span>
@@ -51,7 +45,6 @@
 			<button class="btn block" class:primary={!unlocked} onclick={() => app.setAchievement(a!.id, !unlocked, a!.name)}>
 				<Icon name={unlocked ? 'undo' : 'check'} />{unlocked ? 'Remove confirmation' : 'Confirm unlocked'}
 			</button>
-			{#if hidden}<Reveal bind:open={nameOpen} show="Show name" hide="Hide name" />{/if}
 		</section>
 
 		{#if RUN[a.run]}<div class="card small"><Icon name="info" size={16} /> {RUN[a.run]}</div>{/if}
@@ -59,7 +52,7 @@
 
 		<section class="card how">
 			<h2>How</h2>
-			<SpoilerToggle bind:level={howLevel} label="Guide" />
+			<SpoilerToggle bind:level={() => howLevel, (l) => app.setReveal(key, l)} label="Spoilers for this" />
 			<p>{howLevel === 2 ? a.how : howLevel === 1 ? a.hint : 'Spoiler-free: choose Hint or Full guide to see how.'}</p>
 		</section>
 
@@ -85,7 +78,7 @@
 				<h2>Exclusive</h2>
 				{#if a.excludes?.length}
 					<p class="small">Cannot be earned on the same save as:
-						{#each a.excludes as x, i (x)}{@const o = ACHIEVEMENT_BY_ID.get(x)}{#if o}<a href={to.achievement(x)}>{achievementName(o, level, !!app.profile.achievements[x])}</a>{i < a.excludes.length - 1 ? ', ' : ''}{/if}{/each}.
+						{#each a.excludes as x, i (x)}{@const o = ACHIEVEMENT_BY_ID.get(x)}{#if o}<a href={to.achievement(x)}>{achievementName(o, level, app.profile)}</a>{i < a.excludes.length - 1 ? ', ' : ''}{/if}{/each}.
 						Use another profile for the other side.
 					</p>
 				{/if}

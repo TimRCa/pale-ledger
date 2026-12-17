@@ -75,8 +75,16 @@ test('Here follows the player and opens hints step by step', async ({ page }) =>
 	await expect(page.getByText(/This session/)).toBeVisible();
 	const card = page.locator('article.hint').first();
 	await card.getByRole('button', { name: /^Hint for/ }).click();
+	// From the hint straight back to spoiler-free, without the full guide.
+	await card.getByRole('button', { name: /^Hide again/ }).click();
+	await expect(card.getByRole('button', { name: /^Full guide for/ })).toHaveCount(0);
+	await card.getByRole('button', { name: /^Hint for/ }).click();
 	await card.getByRole('button', { name: /^Full guide for/ }).click();
-	await expect(card.getByRole('button', { name: /^Hide for/ })).toBeVisible();
+	await expect(card.getByRole('button', { name: /^Hide again/ })).toBeVisible();
+	await expect(card.getByRole('button', { name: /^Full guide for/ })).toHaveCount(0);
+	// The opened guide is remembered, also after leaving the page.
+	await page.reload();
+	await expect(page.locator('article.hint').first().getByRole('button', { name: /^Hide again/ })).toBeVisible();
 	await page.getByRole('button', { name: 'Change' }).click();
 	await page.getByRole('dialog', { name: 'Where are you?' }).getByRole('button', { name: /Forgotten Crossroads/ }).click();
 	await expect(page.getByRole('heading', { name: 'Forgotten Crossroads' })).toBeVisible();
@@ -183,7 +191,8 @@ test('after a boss, Here asks about its reward without naming it', async ({ page
 	await expect(box).toContainText('Mark of Pride');
 	await box.getByRole('button', { name: 'Got Mark of Pride' }).click();
 	await expect.poll(() => storedLevel(page, 'charm-mark-of-pride')).toBe(1);
-	await expect(box).not.toContainText('Mark of Pride');
+	// Once marked it is no longer asked about (the box goes away when nothing else is left).
+	await expect(box.filter({ hasText: 'Mark of Pride' })).toHaveCount(0);
 });
 
 test('live search finds items by name and alias', async ({ page }) => {
@@ -239,20 +248,19 @@ test('works offline after the first visit', async ({ page, context }) => {
 	await context.setOffline(false);
 });
 
-test('spoiler switches open and close per field and reset on a new page', async ({ page }) => {
+test('a thing remembers its own spoiler level; list peeks reset on a new page', async ({ page }) => {
 	await ready(page, '/item/charm-lifeblood-core');
 	await expect(page.getByRole('heading', { level: 1 })).not.toContainText('Lifeblood Core');
-	await page.getByRole('button', { name: 'Show name', exact: true }).click();
+	const own = page.getByRole('radiogroup', { name: 'Spoilers for this' });
+	await expect(own.getByRole('radio', { name: 'Spoiler-free' })).toHaveAttribute('aria-checked', 'true');
+	await own.getByRole('radio', { name: 'Full guide' }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toContainText('Lifeblood Core');
-	await page.getByRole('button', { name: 'Hide name', exact: true }).click();
-	await expect(page.getByRole('heading', { level: 1 })).not.toContainText('Lifeblood Core');
-
-	const guide = page.getByRole('radiogroup', { name: 'Guide' });
-	await expect(guide.getByRole('radio', { name: 'Spoiler-free' })).toHaveAttribute('aria-checked', 'true');
-	await guide.getByRole('radio', { name: 'Full guide' }).click();
 	await expect(page.getByRole('heading', { name: 'How to get it' })).toBeVisible();
-	await guide.getByRole('radio', { name: 'Spoiler-free' }).click();
+	await page.reload();
+	await expect(page.getByRole('heading', { name: 'How to get it' })).toBeVisible();
+	await page.getByRole('radiogroup', { name: 'Spoilers for this' }).getByRole('radio', { name: 'Spoiler-free' }).click();
 	await expect(page.getByRole('heading', { name: 'Where' })).toBeVisible();
+	await expect(page.getByRole('heading', { level: 1 })).not.toContainText('Lifeblood Core');
 
 	await ready(page, '/checklist/charm');
 	const list = page.getByRole('radiogroup', { name: 'Spoilers' });
@@ -269,12 +277,12 @@ test('warnings open hint and full guide in place', async ({ page }) => {
 	await ready(page, '/areas/greenpath');
 	const card = page.getByRole('article', { name: 'A choice with consequences' }).filter({ hasText: 'boastful knight' });
 	await expect(card).not.toContainText("Zote's fate");
-	await card.getByRole('button', { name: /^Hint:/ }).click();
+	await card.getByRole('button', { name: /^Hint for/ }).click();
 	const open = page.getByRole('article', { name: "Zote's fate" });
 	await expect(open).toBeVisible();
-	await open.getByRole('button', { name: /^Full guide:/ }).click();
+	await open.getByRole('button', { name: /^Full guide for/ }).click();
 	await expect(open.locator('.option')).toHaveCount(2);
-	await open.getByRole('button', { name: /^Hide:/ }).click();
+	await open.getByRole('button', { name: /^Hide again/ }).click();
 	await expect(card).toBeVisible();
 	await expect(page).toHaveURL(/areas\/greenpath/);
 });
@@ -289,4 +297,50 @@ test('a warning link opens that warning on the choices page', async ({ page }) =
 	await expect(card).toContainText("Zote's fate");
 	await card.getByRole('button', { name: 'Hide details' }).click();
 	await expect(card).not.toContainText("Zote's fate");
+});
+
+test('a secret category stays unnamed until the game tells you, and Here can still mark it', async ({ page }) => {
+	await ready(page, '/checklist');
+	await expect(page.getByRole('link', { name: /Dreamers/ })).toHaveCount(0);
+	await expect(page.getByRole('link', { name: /Undiscovered category/ }).first()).toBeVisible();
+
+	await ready(page, '/');
+	const find = page.getByRole('searchbox', { name: 'Find something to mark' });
+	await find.fill('herr');
+	const quick = page.getByRole('region', { name: 'Mark something you got' });
+	await expect(quick.getByRole('button', { name: 'Mark Something undiscovered' })).toBeVisible();
+	await expect(quick).not.toContainText('Herrah');
+	await find.fill('herrah');
+	await quick.getByRole('button', { name: 'Mark Herrah the Beast' }).click();
+	await expect(quick.getByRole('button', { name: 'Unmark Herrah the Beast' })).toHaveAttribute('aria-pressed', 'true');
+
+	// Marking one Dreamer tells you the category; the others keep their names hidden until the Dream Nail.
+	await ready(page, '/checklist/dreamer');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dreamers');
+	await expect(page.getByText('Undiscovered dreamer').first()).toBeVisible();
+	await ready(page, '/item/dn-dream-nail');
+	await page.getByRole('button', { name: 'Mark as done' }).click();
+	await ready(page, '/checklist/dreamer');
+	await expect(page.getByText('Monomon the Teacher')).toBeVisible();
+});
+
+test('spoiler protections can be lifted for the whole app in More', async ({ page }) => {
+	const nav = page.getByRole('navigation', { name: 'Main' });
+	await ready(page, '/more');
+	const box = page.getByRole('region', { name: 'Spoiler protection' });
+	const always = box.getByRole('group', { name: 'Categories' }).getByRole('button', { name: 'Always' });
+	await always.click();
+	await expect(always).toHaveAttribute('aria-pressed', 'true');
+	await nav.getByRole('link', { name: 'Checklist' }).click();
+	await expect(page.getByRole('link', { name: /Dreamers/ })).toBeVisible();
+	await nav.getByRole('link', { name: 'More' }).click();
+	const all = page.getByRole('region', { name: 'Spoiler protection' }).getByRole('group', { name: 'Names of things not found yet' }).getByRole('button', { name: 'All' });
+	await all.click();
+	await expect(all).toHaveAttribute('aria-pressed', 'true');
+	await nav.getByRole('link', { name: 'Checklist' }).click();
+	await page.getByRole('link', { name: /Dreamers/ }).click();
+	await expect(page.getByText('Herrah the Beast')).toBeVisible();
+	// Settings survive a reload.
+	await page.reload();
+	await expect(page.getByText('Herrah the Beast')).toBeVisible();
 });

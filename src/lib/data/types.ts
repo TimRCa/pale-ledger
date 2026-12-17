@@ -108,6 +108,24 @@ export interface CategoryDef {
 	description: string;
 	/** Scope statement shown in the checklist header. */
 	scope: string;
+	/**
+	 * Set when the category itself is a spoiler (that Dreamers exist, that there is a White Palace).
+	 * Until the player knows about it, its elements show as "Something undiscovered" and the
+	 * category name stays hidden. It is known once any element of it is marked, or `knownWhen`
+	 * is met, or `area` is known.
+	 */
+	secret?: CategorySecret;
+}
+
+export interface CategorySecret {
+	/** Progress after which the game has told the player about the category. */
+	knownWhen?: Req;
+	/** The category is known once this area is known (visited or something marked there). */
+	area?: AreaId;
+	/** Progress after which the game shows every element of the category (names and places). */
+	revealWhen?: Req;
+	/** Where in the game the player learns about it (for the dataset, not shown). */
+	note: string;
 }
 
 export interface CharmInfo {
