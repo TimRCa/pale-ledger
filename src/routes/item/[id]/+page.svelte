@@ -5,7 +5,7 @@
 	import { app } from '#lib/store/app.svelte.ts';
 	import { maxLevel, type SpoilerLevel } from '#lib/logic/progress.ts';
 	import { itemStatus, missingReqs, completionFor, DEPENDENTS, STATUS_LABEL, impliedBy } from '#lib/logic/evaluate.ts';
-	import { displayName, itemKnown, knownWithoutAsking, categoryOf, guideText, markerUrl, itemWiki, wikiFileUrl, achievementName } from '#lib/logic/guide.ts';
+	import { displayName, itemKnown, knownWithoutAsking, canAskName, nameOnly, revealKey, categoryOf, guideText, markerUrl, itemWiki, wikiFileUrl, achievementName } from '#lib/logic/guide.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import Missing from '#lib/ui/Missing.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
@@ -37,6 +37,8 @@
 	const max = $derived(item ? maxLevel(item) : 1);
 	const status = $derived(item ? itemStatus(app.profile, item) : 'locked');
 	const known = $derived(item ? itemKnown(item, spoil.level, app.profile) : false);
+	const askName = $derived(item ? canAskName(item, spoil.level, app.profile) : false);
+	const onlyName = $derived(item ? nameOnly(item, app.profile) : false);
 	const catName = $derived(item ? categoryOf(item, spoil.level, app.profile) : undefined);
 	const guide = $derived(item ? guideText(item, guideLevel) : { text: '', kind: 'none' as const });
 	const moreLevel = $derived<SpoilerLevel>(moreOpen ? 2 : spoil.level);
@@ -99,8 +101,13 @@
 			</div>
 			<div class="stack-s">
 				<SpoilerToggle bind:level={() => guideLevel, setLevel} label="Spoilers for this" />
+				{#if askName}
+					<button class="chip" onclick={() => app.setReveal(revealKey.name(item!.id), 1)}><Icon name="eye" size={16} />Show only the name</button>
+				{:else if onlyName}
+					<button class="chip" onclick={() => app.setReveal(item!.id, 0)}><Icon name="eyeoff" size={16} />Hide the name again</button>
+				{/if}
 				<p class="tiny faint">
-					{#if !known}Spoiler-free shows only the area. The name shows at {(item.spoiler ?? 0) >= 2 ? 'Full guide' : 'Hint'}.{:else}Remembered for this save, everywhere in the app.{/if}
+					{#if !known}Spoiler-free shows only the area. {(item.spoiler ?? 0) >= 2 ? 'This is a big story spoiler: the name shows at Full guide.' : 'Hint shows the name and where to look.'}{:else}Remembered for this save, everywhere in the app.{/if}
 				</p>
 			</div>
 		</section>

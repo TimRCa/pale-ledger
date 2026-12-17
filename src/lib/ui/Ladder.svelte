@@ -5,9 +5,9 @@
 	/**
 	 * The spoiler steps of one card: Hint → Full guide, and Hide straight back to spoiler-free from
 	 * either. `level` is the remembered level; `set` stores a new one. `what` names the card for
-	 * screen readers.
+	 * screen readers. `named`: only the name was asked for, so Hide can take that back too.
 	 */
-	let { level, set, what }: { level: SpoilerLevel; set: (l: SpoilerLevel) => void; what: string } = $props();
+	let { level, set, what, named = false }: { level: SpoilerLevel; set: (l: SpoilerLevel) => void; what: string; named?: boolean } = $props();
 </script>
 
 {#if level < 2}
@@ -15,7 +15,7 @@
 		<Icon name="eye" size={16} />{level === 0 ? 'Hint' : 'Full guide'}
 	</button>
 {/if}
-{#if level > 0}
+{#if level > 0 || named}
 	<button class="step" onclick={() => set(0)} aria-label={`Hide again: ${what}`}>
 		<Icon name="eyeoff" size={16} />Hide
 	</button>

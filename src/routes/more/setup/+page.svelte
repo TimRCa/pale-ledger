@@ -23,6 +23,13 @@
 	];
 
 	let step = $state(0);
+	// Setup is for saves already under way, where hidden names make it hard to find what you have: ask first.
+	let answered = $state(false);
+	const ask = $derived(!answered && spoil.level === 0 && (app.profile.lift?.names ?? 0) === 0);
+	function showNames(show: boolean) {
+		if (show) spoil.level = 1;
+		answered = true;
+	}
 	const s = $derived(STEPS[step]);
 	const groups = $derived(
 		s
@@ -52,11 +59,23 @@
 		<div>
 			<h2>{s.title}</h2>
 			<p class="small muted">{s.text}</p>
+			{#if !ask}
 			<div class="spoil-row">
 				<SpoilerToggle bind:level={spoil.level} label="Names" />
 				{#if spoil.level < 2}<p class="tiny faint">Hidden names show as ???. Hint and Full guide show more of them.</p>{/if}
 			</div>
+			{/if}
 		</div>
+		{#if ask}
+			<section class="card stack" aria-label="Show names?">
+				<strong>Show the names?</strong>
+				<p class="small muted">This save hides the names of things you have not marked. To find what you already have, it helps to see them, but they also name what you have not found yet. Big story spoilers stay hidden either way.</p>
+				<div class="row">
+					<button class="btn primary grow" onclick={() => showNames(true)}>Show names</button>
+					<button class="btn grow" onclick={() => showNames(false)}>Keep them hidden</button>
+				</div>
+			</section>
+		{:else}
 		{#each groups as g (g.c)}
 			{#if g.items.length}
 				<div class="section-title"><span>{!categoryKnown(g.c, app.profile, spoil.level) ? 'Undiscovered category' : (groupName[g.c] ?? g.items[0].category.replace('-', ' '))}</span><span>{g.items.filter((i) => app.level(i.id) >= maxLevel(i)).length}/{g.items.length}</span></div>
@@ -71,6 +90,7 @@
 				</div>
 			{/if}
 		{/each}
+		{/if}
 		<div class="row nav">
 			<button class="btn" disabled={step === 0} onclick={() => (step -= 1)}>Back</button>
 			<button class="btn primary grow" onclick={() => (step += 1)}>Next</button>

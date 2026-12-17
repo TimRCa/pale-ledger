@@ -28,9 +28,14 @@ import {
 	achievementVeiled,
 	areaKnown,
 	useLift,
+	canAskName,
+	nameOnly,
+	knownWithoutAsking,
+	shownByGame,
 	SOMETHING
 } from '#lib/logic/guide.ts';
-import { NO_LIFT, type Lift } from '#lib/logic/progress.ts';
+import { NO_LIFT, PROTECTIONS, protectionOf, suggestedProtection, type Lift } from '#lib/logic/progress.ts';
+import { SHOPS, shopOf } from '#lib/data/shops.ts';
 import { AREA_BY_ID, CATEGORIES } from '#lib/data/index.ts';
 
 const mark = (p: Profile, ...ids: string[]) => {
@@ -305,6 +310,65 @@ describe('guidance', () => {
 		} finally {
 			useLift(() => NO_LIFT);
 		}
+	});
+	it('protection Full hides even harmless names until a hint or a mark', () => {
+		const p = createProfile('t', 'main');
+		const fury = ITEM_BY_ID.get('charm-fury-of-the-fallen')!;
+		const fk = ITEM_BY_ID.get('boss-false-knight')!;
+		expect(fury.spoiler ?? 0).toBe(0);
+		expect(displayName(fury, 0, p)).toBe('Undiscovered charm');
+		expect(displayName(fk, 0, p)).toBe('Undiscovered boss');
+		expect(knownWithoutAsking(fury, p)).toBe(false);
+		// A hint (page or remembered) names harmless and mild things, not the big story spoilers.
+		expect(displayName(fury, 1, p)).toBe('Fury of the Fallen');
+		p.reveal = { [fk.id]: 1 };
+		expect(displayName(fk, 0, p)).toBe('False Knight');
+		expect(displayName(ITEM_BY_ID.get('charm-void-heart')!, 1, p)).toBe('Undiscovered charm');
+		mark(p, fury.id);
+		expect(displayName(fury, 0, p)).toBe('Fury of the Fallen');
+	});
+	it('shows only the name of one thing when asked, never of a big story spoiler', () => {
+		const p = createProfile('t', 'main');
+		const claw = ITEM_BY_ID.get('ability-mantis-claw')!;
+		const vh = ITEM_BY_ID.get('charm-void-heart')!;
+		const herrah = ITEM_BY_ID.get('dreamer-herrah')!;
+		expect(canAskName(claw, 0, p)).toBe(true);
+		expect(canAskName(vh, 0, p)).toBe(false);
+		// Not while the category itself is a secret: the name would give it away.
+		expect(canAskName(herrah, 0, p)).toBe(false);
+		p.reveal = { 'name:ability-mantis-claw': 1, 'name:charm-void-heart': 1 };
+		expect(displayName(claw, 0, p)).toBe('Mantis Claw');
+		expect(nameOnly(claw, p)).toBe(true);
+		expect(canAskName(claw, 0, p)).toBe(false);
+		expect(displayName(vh, 0, p)).toBe('Undiscovered charm');
+		// Asking for the name is still asking: the description keeps its own switch.
+		expect(knownWithoutAsking(claw, p)).toBe(false);
+		p.reveal = { 'name:ability-mantis-claw': 1, 'ability-mantis-claw': 1 };
+		expect(nameOnly(claw, p)).toBe(false);
+	});
+	it('knows what a shop sells once the player has bought something there', () => {
+		const p = mark(createProfile('t', 'main'), 'quest-rescue-sly');
+		const swarm = ITEM_BY_ID.get('charm-gathering-swarm')!;
+		const sprint = ITEM_BY_ID.get('charm-sprintmaster')!;
+		expect(shopOf(swarm)?.id).toBe('sly');
+		expect(shopOf(ITEM_BY_ID.get('key-lumafly-lantern')!)?.id).toBe('sly');
+		expect(shownByGame(swarm, p)).toBe(false);
+		mark(p, 'mask-sly-1');
+		expect(displayName(swarm, 0, p)).toBe('Gathering Swarm');
+		expect(displayName(ITEM_BY_ID.get('key-lumafly-lantern')!, 0, p)).toBe('Lumafly Lantern');
+		// Not what he only sells after the Shopkeeper's Key, and not other shops.
+		expect(itemKnown(sprint, 0, p)).toBe(false);
+		expect(itemKnown(ITEM_BY_ID.get('charm-quick-focus')!, 0, p)).toBe(false);
+		mark(p, 'key-shopkeepers-key');
+		expect(itemKnown(sprint, 0, p)).toBe(true);
+		for (const s of SHOPS) expect(ITEMS.filter((i) => shopOf(i) === s).length).toBeGreaterThan(1);
+	});
+	it('maps the answers to "played before?" onto a protection', () => {
+		expect(protectionOf(undefined)).toBe('full');
+		for (const o of PROTECTIONS) expect(protectionOf(o.lift)).toBe(o.id);
+		expect(protectionOf({ ...NO_LIFT, areas: true })).toBeUndefined();
+		expect(suggestedProtection('main')).toBe('full');
+		expect(suggestedProtection('steel-soul')).toBe('light');
 	});
 	it('warns before reachable points of no return', () => {
 		const p = mark(createProfile('t', 'main'), 'charm-kingsoul', 'ability-kings-brand', 'ability-shade-cloak', 'world-abyss-gate');
