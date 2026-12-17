@@ -78,7 +78,10 @@ export interface Lift {
 	categories: boolean;
 	/** Always show area names. */
 	areas: boolean;
-	/** Names of things not found yet: 0 hidden, 1 also mild spoilers, 2 everything. */
+	/**
+	 * Names of things not found yet, by spoiler tier: 0 = protection Full (only harmless names),
+	 * 1 = Light (only the big story spoilers stay hidden), 2 = Off. Never names a secret category.
+	 */
 	names: SpoilerLevel;
 	/** Names and conditions of achievements not earned yet, as for `names`. */
 	achievements: SpoilerLevel;

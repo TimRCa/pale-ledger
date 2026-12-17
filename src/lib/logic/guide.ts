@@ -55,11 +55,17 @@ export function remembered(p: Profile | undefined, key: string): SpoilerLevel {
 	return (p?.reveal?.[key] ?? 0) as SpoilerLevel;
 }
 
-/** The level a thing is seen at: the page's peek, what the player chose for it, and the global lift. */
+/** What the player asked to see of one thing: the page's peek or the level they chose for it. */
+const asked = (p: Profile | undefined, key: string, level: SpoilerLevel) => Math.max(level, remembered(p, key)) as SpoilerLevel;
+
+/**
+ * The level a thing's name is seen at: what the player asked for, and the global lift for names.
+ * Only for names: the global name lift never names a secret category (that has its own lift).
+ */
 const peek = (p: Profile | undefined, key: string, level: SpoilerLevel) => {
 	const l = lift();
 	const global = key.startsWith('ach:') ? l.achievements : key.includes(':') ? 0 : l.names;
-	return Math.max(level, remembered(p, key), global) as SpoilerLevel;
+	return Math.max(asked(p, key, level), global) as SpoilerLevel;
 };
 
 /** Whether the player knows the area: visited, something marked there, its name asked for, or harmless. */
@@ -91,13 +97,12 @@ export function shownByGame(item: ItemDef, p: Profile): boolean {
 export function itemKnown(item: ItemDef, level: SpoilerLevel, p?: Profile): boolean {
 	if (!p) return revealed(item, level);
 	if (levelOf(p, item.id) > 0 || shownByGame(item, p)) return true;
-	const lv = peek(p, item.id, level);
-	return categoryKnown(item.category, p, lv) && revealed(item, lv);
+	return categoryKnown(item.category, p, asked(p, item.id, level)) && revealed(item, peek(p, item.id, level));
 }
 
 /** The category name of an item, or undefined while the player does not know the category. */
 export function categoryOf(item: ItemDef, level: SpoilerLevel, p: Profile): string | undefined {
-	return itemKnown(item, level, p) || categoryKnown(item.category, p, peek(p, item.id, level)) ? CATEGORY_BY_ID.get(item.category)!.name : undefined;
+	return itemKnown(item, level, p) || categoryKnown(item.category, p, asked(p, item.id, level)) ? CATEGORY_BY_ID.get(item.category)!.name : undefined;
 }
 
 /** A category's name for lists of categories. */
@@ -109,7 +114,7 @@ export const SOMETHING = 'Something undiscovered';
 
 export function displayName(item: ItemDef, level: SpoilerLevel, p?: Profile): string {
 	if (itemKnown(item, level, p)) return item.name;
-	if (p && !categoryKnown(item.category, p, peek(p, item.id, level))) return SOMETHING;
+	if (p && !categoryKnown(item.category, p, asked(p, item.id, level))) return SOMETHING;
 	return `Undiscovered ${CATEGORY_BY_ID.get(item.category)!.noun}`;
 }
 
@@ -123,13 +128,12 @@ function achievementSecret(a: AchievementDef, p: Profile, level: SpoilerLevel): 
 export function achievementKnown(a: AchievementDef, level: SpoilerLevel, p?: Profile): boolean {
 	if (!p) return revealed(a, level);
 	if (p.achievements[a.id]) return true;
-	const lv = peek(p, revealKey.achievement(a.id), level);
-	return !achievementSecret(a, p, lv) && revealed(a, lv);
+	return !achievementSecret(a, p, asked(p, revealKey.achievement(a.id), level)) && revealed(a, peek(p, revealKey.achievement(a.id), level));
 }
 
 /** Whether even the achievement's group and hint would give a hidden category away. */
 export function achievementVeiled(a: AchievementDef, level: SpoilerLevel, p: Profile): boolean {
-	return !p.achievements[a.id] && achievementSecret(a, p, peek(p, revealKey.achievement(a.id), level));
+	return !p.achievements[a.id] && achievementSecret(a, p, asked(p, revealKey.achievement(a.id), level));
 }
 
 export function achievementName(a: AchievementDef, level: SpoilerLevel, p?: Profile): string {

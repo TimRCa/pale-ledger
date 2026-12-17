@@ -328,13 +328,13 @@ test('spoiler protections can be lifted for the whole app in More', async ({ pag
 	const nav = page.getByRole('navigation', { name: 'Main' });
 	await ready(page, '/more');
 	const box = page.getByRole('region', { name: 'Spoiler protection' });
-	const always = box.getByRole('group', { name: 'Categories' }).getByRole('button', { name: 'Always' });
-	await always.click();
-	await expect(always).toHaveAttribute('aria-pressed', 'true');
+	const off = box.getByRole('group', { name: 'Secret categories' }).getByRole('button', { name: 'Off' });
+	await off.click();
+	await expect(off).toHaveAttribute('aria-pressed', 'true');
 	await nav.getByRole('link', { name: 'Checklist' }).click();
 	await expect(page.getByRole('link', { name: /Dreamers/ })).toBeVisible();
 	await nav.getByRole('link', { name: 'More' }).click();
-	const all = page.getByRole('region', { name: 'Spoiler protection' }).getByRole('group', { name: 'Names of things not found yet' }).getByRole('button', { name: 'All' });
+	const all = page.getByRole('region', { name: 'Spoiler protection' }).getByRole('group', { name: 'Things not found yet' }).getByRole('button', { name: 'Off' });
 	await all.click();
 	await expect(all).toHaveAttribute('aria-pressed', 'true');
 	await nav.getByRole('link', { name: 'Checklist' }).click();

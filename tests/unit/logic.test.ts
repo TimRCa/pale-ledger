@@ -285,10 +285,22 @@ describe('guidance', () => {
 			l = { ...NO_LIFT, areas: true };
 			expect(areaKnown(AREA_BY_ID.get('the-abyss')!, 0, p)).toBe(true);
 			expect(displayName(herrah, 0, p)).toBe(SOMETHING);
+			// Names off: names show, but a secret category keeps its own protection.
 			l = { ...NO_LIFT, names: 2 };
+			expect(displayName(herrah, 0, p)).toBe(SOMETHING);
+			expect(displayName(ITEM_BY_ID.get('charm-void-heart')!, 0, p)).toBe('Void Heart');
+			l = { ...NO_LIFT, names: 1 };
+			expect(displayName(herrah, 0, p)).toBe(SOMETHING);
+			expect(displayName(ITEM_BY_ID.get('charm-void-heart')!, 0, p)).toBe('Undiscovered charm');
+			expect(displayName(ITEM_BY_ID.get('ability-monarch-wings')!, 0, p)).toBe('Monarch Wings');
+			l = { ...NO_LIFT, categories: true, names: 2 };
 			expect(displayName(herrah, 0, p)).toBe('Herrah the Beast');
 			expect(achievementName(ACHIEVEMENT_BY_ID.get('teacher')!, 0, p)).toBe('Hidden achievement');
 			l = { ...NO_LIFT, achievements: 2 };
+			expect(achievementName(ACHIEVEMENT_BY_ID.get('void')!, 0, p)).toBe('Void');
+			// Still hidden: it would name the Dreamers, and secret categories have their own switch.
+			expect(achievementName(ACHIEVEMENT_BY_ID.get('teacher')!, 0, p)).toBe('Hidden achievement');
+			l = { ...NO_LIFT, categories: true, achievements: 2 };
 			expect(achievementName(ACHIEVEMENT_BY_ID.get('teacher')!, 0, p)).toBe('Teacher');
 		} finally {
 			useLift(() => NO_LIFT);
