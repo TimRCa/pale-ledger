@@ -80,12 +80,15 @@
 		</section>
 	{/if}
 
-	{#if !p.setupDone}
-		<a class="card banner" href={to.setup()}>
-			<Icon name="wand" />
-			<span class="grow"><strong>Already playing?</strong><br /><span class="muted small">Quick setup marks what you already have in a few taps.</span></span>
-			<Icon name="chevron" />
-		</a>
+	{#if !p.setupDone && !p.log?.length}
+		<div class="card banner setup">
+			<a class="banner-link grow" href={to.setup()}>
+				<Icon name="wand" />
+				<span class="grow"><strong>Already playing?</strong><br /><span class="muted small">Quick setup marks what you already have in a few taps.</span></span>
+				<Icon name="chevron" />
+			</a>
+			<button class="dismiss" aria-label="Hide Quick setup" title="Hide. Quick setup stays under More." onclick={() => app.updateProfile(p.id, { setupDone: true })}><Icon name="x" size={18} /></button>
+		</div>
 	{/if}
 
 	<section class="card where" aria-label="Where you are">
@@ -255,6 +258,32 @@
 	.grow {
 		flex: 1;
 		min-width: 0;
+	}
+	.banner.setup {
+		gap: 4px;
+		padding-right: 6px;
+	}
+	.banner-link {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		color: inherit;
+		text-decoration: none;
+	}
+	.dismiss {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 40px;
+		height: 40px;
+		border: 0;
+		border-radius: 999px;
+		background: transparent;
+		color: var(--muted);
+		cursor: pointer;
+	}
+	.dismiss:hover {
+		background: color-mix(in srgb, var(--text) 8%, transparent);
 	}
 	.where {
 		display: flex;
