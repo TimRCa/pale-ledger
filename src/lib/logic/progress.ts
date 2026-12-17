@@ -28,6 +28,12 @@ export interface Profile {
 	/** Follow-up suggestions the player waved off, as `source>item` (e.g. after a boss: its reward). */
 	dismissed?: string[];
 	/**
+	 * Items that are done only because something else implied them (an upgrade marks what it
+	 * builds on), not because the player marked them. Unmarking the item that implied them takes
+	 * these back again, unless something still marked implies them too.
+	 */
+	implied?: string[];
+	/**
 	 * What the player chose to see of things they have not found yet, remembered across the app:
 	 * 1 = hint, 2 = full guide. Absent = spoiler-free. Keys: an item id, `name:<id>` for only an
 	 * item's name, `ach:<id>` for an achievement, `area:<id>` for an area name, `warn:<id>` for a
