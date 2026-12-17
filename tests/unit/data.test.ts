@@ -45,6 +45,20 @@ describe('dataset integrity', () => {
 		expect(new Set(COMPLETION.map((c) => c.id)).size).toBe(COMPLETION.length);
 	});
 
+	it('keeps a fight\'s reward locked until the fight is won', () => {
+		// Something you pick up after a boss (an ability, a charm, a shard) must require that boss,
+		// so it is never shown in reach before the fight. Items that are the fight itself (a trial
+		// ending with it, an ending, a rescue) only imply it: they are done at the same moment.
+		const sameMoment = ['colosseum', 'ending', 'quest'];
+		const open: string[] = [];
+		for (const i of ITEMS) {
+			if (sameMoment.includes(i.category)) continue;
+			const req = new Set(reqIds(i.requires));
+			for (const y of i.implies ?? []) if (ITEM_BY_ID.get(y)?.category === 'boss' && !req.has(y)) open.push(`${i.id} implies ${y} but does not require it`);
+		}
+		expect(open).toEqual([]);
+	});
+
 	it('has no broken internal references', () => {
 		const areaIds = new Set(AREAS.map((a) => a.id));
 		const catIds = new Set(CATEGORIES.map((c) => c.id));

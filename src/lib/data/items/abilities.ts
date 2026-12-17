@@ -7,7 +7,7 @@ export const ABILITY_ITEMS: ItemDef[] = [
 		summary: 'Lets you dash horizontally, in the air or on the ground.',
 		how: 'Defeat Hornet Protector in her arena in central Greenpath; the cloak lies where she fled. The usual route there is through Greenpath from the Crossroads.',
 		hint: 'Guarded by a skilled protector in a lush green land.',
-		requires: 'spell-vengeful-spirit', reqNote: 'Vengeful Spirit is the usual way past the early Greenpath obstacles; skilled players can skip it.', approx: true,
+		requires: { all: ['boss-hornet-protector', 'spell-vengeful-spirit'] }, reqNote: 'Vengeful Spirit is the usual way past the early Greenpath obstacles; skilled players can skip it.', approx: true,
 		implies: ['boss-hornet-protector'], markers: ['ability-mothwing-cloak'], spoiler: 0
 	},
 	{
@@ -29,7 +29,7 @@ export const ABILITY_ITEMS: ItemDef[] = [
 		summary: 'Lets you jump a second time in mid-air.',
 		how: 'Defeat Broken Vessel in the Ancient Basin. The wings are in the room past its arena.',
 		hint: 'Something light was dropped far below the rainy city.',
-		requires: { all: ['ability-mantis-claw', 'ability-crystal-heart'] }, implies: ['boss-broken-vessel'], markers: ['ability-monarch-wings'], spoiler: 1
+		requires: { all: ['boss-broken-vessel', 'ability-mantis-claw', 'ability-crystal-heart'] }, implies: ['boss-broken-vessel'], markers: ['ability-monarch-wings'], spoiler: 1
 	},
 	{
 		id: 'ability-ismas-tear', name: "Isma's Tear", aliases: ['Acid armour', 'Acid swim'], category: 'ability', area: 'royal-waterways', place: "Isma's Grove",
@@ -50,7 +50,7 @@ export const ABILITY_ITEMS: ItemDef[] = [
 		summary: 'A royal mark that opens the way into the Abyss. Counts as equipment (2%).',
 		how: 'Defeat Hornet Sentinel in the far east of Kingdom\'s Edge, then continue into the Cast-Off Shell where the brand lies.',
 		hint: 'A mark of royalty waits at the edge of the world.',
-		requires: 'ability-monarch-wings', implies: ['boss-hornet-sentinel'], markers: ['key-kings-brand'], spoiler: 2
+		requires: { all: ['boss-hornet-sentinel', 'ability-monarch-wings'] }, implies: ['boss-hornet-sentinel'], markers: ['key-kings-brand'], spoiler: 2
 	},
 
 	// ── Spells (1% each) ──
@@ -66,14 +66,14 @@ export const ABILITY_ITEMS: ItemDef[] = [
 		summary: 'Upgrade of Vengeful Spirit: larger, stronger projectile.',
 		how: 'Use the Elegant Key on the locked door in the Soul Sanctum. Defeat the Soul Warrior behind it and take the spell.',
 		hint: 'Locked away in a sanctum of soul researchers.',
-		requires: { all: ['spell-vengeful-spirit', 'key-elegant-key', 'ability-mantis-claw'] }, markers: ['ability-shade-soul'], spoiler: 1
+		requires: { all: ['boss-soul-warrior', 'spell-vengeful-spirit', 'key-elegant-key', 'ability-mantis-claw'] }, markers: ['ability-shade-soul'], spoiler: 1
 	},
 	{
 		id: 'spell-desolate-dive', name: 'Desolate Dive', aliases: ['Dive', 'Quake'], category: 'spell', area: 'city-of-tears', place: 'Soul Sanctum',
 		summary: 'Slam downwards with soul; breaks weak floors.',
 		how: 'Defeat the Soul Master at the top of the Soul Sanctum. You fall through the floor and pick up the spell in the room below.',
 		hint: 'Held by the master of a soul sanctum.',
-		requires: 'ability-mantis-claw', implies: ['boss-soul-master'], markers: ['ability-desolate-dive'], spoiler: 1
+		requires: { all: ['boss-soul-master', 'ability-mantis-claw'] }, implies: ['boss-soul-master'], markers: ['ability-desolate-dive'], spoiler: 1
 	},
 	{
 		id: 'spell-descending-dark', name: 'Descending Dark', category: 'spell', area: 'crystal-peak', place: 'Crystallised Mound',
