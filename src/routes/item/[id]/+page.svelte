@@ -26,9 +26,10 @@
 	let missOpen = $state(false);
 	let reqOpen = $state(false);
 	let moreOpen = $state(false);
+	let descOpen = $state(false);
 	$effect.pre(() => {
 		void page.params.id;
-		nameOpen = missOpen = reqOpen = moreOpen = false;
+		nameOpen = missOpen = reqOpen = moreOpen = descOpen = false;
 		guideLevel = 0;
 	});
 
@@ -102,7 +103,15 @@
 		</section>
 
 		{#if known}
-			<p>{item.summary}</p>
+			<!-- Showing a hidden name must not also show what the item leads to: the description has its own switch. -->
+			{#if !hidden}
+				<p>{item.summary}</p>
+			{:else}
+				<div class="row desc">
+					<span class="grow" class:small={!descOpen} class:muted={!descOpen}>{descOpen ? item.summary : 'The description can reveal what this leads to.'}</span>
+					<Reveal bind:open={descOpen} show="Show description" hide="Hide" />
+				</div>
+			{/if}
 		{/if}
 
 		{#if item.missable && status !== 'done'}
@@ -281,6 +290,10 @@
 		flex-direction: column;
 		gap: 8px;
 		align-items: flex-start;
+	}
+	.desc {
+		align-items: center;
+		gap: 8px;
 	}
 	.head {
 		align-items: center;

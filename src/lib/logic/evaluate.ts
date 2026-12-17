@@ -137,7 +137,7 @@ export const STATUS_LABEL: Record<ItemStatus, string> = {
 	partial: 'In progress',
 	available: 'Reachable now',
 	uncertain: 'Maybe reachable',
-	locked: 'Needs more',
+	locked: 'Locked',
 	excluded: 'Excluded by a choice',
 	missed: 'Missed on this save'
 };

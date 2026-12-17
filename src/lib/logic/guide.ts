@@ -5,6 +5,7 @@ import { ITEMS, ITEM_BY_ID, AREAS, AREA_BY_ID, CATEGORY_BY_ID, ACHIEVEMENTS, POI
 import type { AchievementDef, AreaDef, CategoryId, ItemDef, PointOfNoReturn, ChoiceDef } from '#lib/data/types.ts';
 import { COMPLETION_ITEM_IDS, DEPENDENTS, itemStatus, choiceTaken, type ItemStatus } from './evaluate';
 import { isDone, levelOf, type Profile, type SpoilerLevel } from './progress';
+import { hintFor } from '#lib/data/hints.ts';
 
 /* ------------------------------------------------------------------ links */
 
@@ -32,10 +33,10 @@ export function achievementName(a: AchievementDef, level: SpoilerLevel, unlocked
 	return revealed(a, level, unlocked) ? a.name : 'Hidden achievement';
 }
 
-/** Guide text for the spoiler level: full instructions, a hint, or nothing. */
+/** Guide text for the spoiler level: full instructions, a nudge in the right direction, or only the area. */
 export function guideText(item: ItemDef, level: SpoilerLevel): { text: string; kind: 'full' | 'hint' | 'none' } {
 	if (level === 2) return { text: item.how, kind: 'full' };
-	if (level === 1) return { text: item.hint ?? `Look around ${AREA_BY_ID.get(item.area)!.name}${item.place ? ` (${item.place})` : ''}.`, kind: 'hint' };
+	if (level === 1) return { text: hintFor(item), kind: 'hint' };
 	return { text: `Somewhere in ${AREA_BY_ID.get(item.area)!.name}.`, kind: 'none' };
 }
 
