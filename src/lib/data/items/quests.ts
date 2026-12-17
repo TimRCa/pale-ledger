@@ -64,7 +64,6 @@ export const QUEST_ITEMS: ItemDef[] = [
 			area,
 			summary: 'A strange herald who appears in seven places in a fixed order. Seeing him off at the last one earns Passing of the Age.',
 			how: `Find Mister Mushroom ${where} and talk to him until he leaves.${i === 6 ? ' This is his final appearance.' : ''}`,
-			hint: `Appearance ${i + 1} of 7.`,
 			requires: i === 0 ? 'charm-spore-shroom' : `quest-mr-mushroom-${i}`,
 			approx: i === 0 ? true : undefined,
 			reqNote: i === 0 ? 'Reference trackers tie his first appearance to owning the Spore Shroom charm.' : 'He only appears here after the previous appearance.',

@@ -47,7 +47,7 @@
 			<div class="list">{#each reachable as c (c.area.id)}{@render row(c)}{/each}</div>
 		{/if}
 		{#if other.length}
-			<div class="section-title"><span>Needs more first</span></div>
+			<div class="section-title"><span>Locked</span></div>
 			<div class="list">{#each other as c (c.area.id)}{@render row(c)}{/each}</div>
 		{/if}
 	</div>

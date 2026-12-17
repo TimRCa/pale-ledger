@@ -71,7 +71,7 @@
 	<div class="legend tiny">
 		<span><i class="done"></i>Done</span>
 		<span><i class="open"></i>To do</span>
-		<span><i class="locked"></i>Probably locked</span>
+		<span><i class="locked"></i>Locked</span>
 		<span class="faint">{total} on the map{unplaced ? ` · ${unplaced} without a position` : ''}</span>
 	</div>
 

@@ -233,3 +233,25 @@ describe('one list per item', () => {
 		expect(cats.find((c) => c.category === 'charm')?.total).toBe(40);
 	});
 });
+
+describe('hints', async () => {
+	const { hintFor, HINT_IDS } = await import('../../src/lib/data/hints');
+	const areaName = new Map(AREAS.map((a) => [a.id, a.name]));
+
+	it('every item has a real hint, not just the area', () => {
+		for (const i of ITEMS) {
+			const h = hintFor(i);
+			expect(h, i.id).not.toMatch(/^Look around /);
+			expect(h, i.id).not.toBe(`Somewhere in ${areaName.get(i.area)}.`);
+			expect(h, i.id).not.toBe(i.how);
+		}
+	});
+
+	it('hints for hidden items do not give away their name', () => {
+		for (const i of ITEMS) if ((i.spoiler ?? 0) > 0 && i.name.length > 4) expect(hintFor(i).toLowerCase(), i.id).not.toContain(i.name.toLowerCase());
+	});
+
+	it('hand-written hints only name items that exist', () => {
+		for (const id of HINT_IDS) expect(ITEM_BY_ID.has(id), id).toBe(true);
+	});
+});

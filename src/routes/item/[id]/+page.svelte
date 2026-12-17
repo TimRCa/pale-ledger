@@ -5,7 +5,7 @@
 	import { app } from '#lib/store/app.svelte.ts';
 	import { maxLevel, type SpoilerLevel } from '#lib/logic/progress.ts';
 	import { itemStatus, missingReqs, completionFor, DEPENDENTS, STATUS_LABEL, impliedBy } from '#lib/logic/evaluate.ts';
-	import { displayName, itemKnown, categoryOf, guideText, markerUrl, itemWiki, wikiFileUrl, achievementName } from '#lib/logic/guide.ts';
+	import { displayName, itemKnown, knownWithoutAsking, categoryOf, guideText, markerUrl, itemWiki, wikiFileUrl, achievementName } from '#lib/logic/guide.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import Missing from '#lib/ui/Missing.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
@@ -27,9 +27,10 @@
 	let missOpen = $state(false);
 	let reqOpen = $state(false);
 	let moreOpen = $state(false);
+	let descOpen = $state(false);
 	$effect.pre(() => {
 		void page.params.id;
-		missOpen = reqOpen = moreOpen = false;
+		missOpen = reqOpen = moreOpen = descOpen = false;
 	});
 
 	const lvl = $derived(item ? app.level(item.id) : 0);
@@ -105,7 +106,15 @@
 		</section>
 
 		{#if known}
-			<p>{item.summary}</p>
+			<!-- A name shown only because the player asked must not also show what the item leads to: the description has its own switch. -->
+			{#if knownWithoutAsking(item, app.profile)}
+				<p>{item.summary}</p>
+			{:else}
+				<div class="row desc">
+					<span class="grow" class:small={!descOpen} class:muted={!descOpen}>{descOpen ? item.summary : 'The description can reveal what this leads to.'}</span>
+					<Reveal bind:open={descOpen} show="Show description" hide="Hide" />
+				</div>
+			{/if}
 		{/if}
 
 		{#if item.missable && status !== 'done'}
@@ -283,6 +292,10 @@
 		flex-direction: column;
 		gap: 8px;
 		align-items: flex-start;
+	}
+	.desc {
+		align-items: center;
+		gap: 8px;
 	}
 	.head {
 		align-items: center;

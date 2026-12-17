@@ -164,7 +164,7 @@ export interface ItemDef {
 	summary: string;
 	/** Exact location and how to obtain it (Full guide level). */
 	how: string;
-	/** Vague hint (Hints level). Defaults to the area name. */
+	/** Hint (Hint level): more than the area, less than the full guide. Defaults to hints.ts. */
 	hint?: string;
 	requires?: Req;
 	/** Alternative routes, skips or uncertainty about the requirement. */
