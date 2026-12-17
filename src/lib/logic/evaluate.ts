@@ -359,11 +359,24 @@ export function globalAchievements(profiles: Profile[]): Map<string, string[]> {
 
 /* ------------------------------------------------------------------ toggling helpers */
 
-/** All items implied by finishing `id`, recursively (not including `id`). */
+/**
+ * Quests an item cannot be had without: those its `requires` names outright or in an `all`.
+ * Alternatives (`any`) are left out, as nothing says which one the player took.
+ */
+export function requiredQuests(req: Req | undefined, out: string[] = []): string[] {
+	if (!req) return out;
+	if (typeof req === 'string') {
+		if (ITEM_BY_ID.get(req)?.category === 'quest') out.push(req);
+	} else if ('all' in req) req.all.forEach((r) => requiredQuests(r, out));
+	return out;
+}
+
+/** All items implied by finishing `id`, recursively (not including `id`): what it implies, and the quests it requires. */
 export function impliedBy(id: string): string[] {
 	const seen = new Set<string>();
 	const walk = (x: string) => {
-		for (const y of ITEM_BY_ID.get(x)?.implies ?? []) {
+		const item = ITEM_BY_ID.get(x);
+		for (const y of [...(item?.implies ?? []), ...requiredQuests(item?.requires)]) {
 			if (y === id || seen.has(y)) continue;
 			seen.add(y);
 			walk(y);

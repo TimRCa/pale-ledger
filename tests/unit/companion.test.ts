@@ -134,6 +134,14 @@ describe('tracker presets', () => {
 		expect(comp.categories).toContain('boss');
 		expect(comp.categories).not.toContain('grub');
 	});
+	it('recommends all of 112%, plus what leads there, and leaves the long side lists out', () => {
+		const rec = PRESETS.find((x) => x.id === 'recommended')!;
+		const comp = PRESETS.find((x) => x.id === 'completion')!;
+		expect(PRESETS[0]).toBe(rec);
+		for (const c of comp.categories) expect(rec.categories).toContain(c);
+		for (const c of ['notch', 'ore', 'grub', 'quest', 'ending'] as const) expect(rec.categories).toContain(c);
+		for (const c of ['journal', 'hall-of-gods', 'bench', 'chest'] as const) expect(rec.categories).not.toContain(c);
+	});
 	it('orders charms by number', () => {
 		const n = trackerItems('charm').map((i) => i.charm!.number);
 		expect(n).toEqual([...n].sort((a, b) => a - b));
@@ -308,12 +316,21 @@ describe('stored companion state', () => {
 		expect(migrateProfile({ name: 'x' }).log).toBeUndefined();
 		expect(migrateProfile({ name: 'x', dismissed: ['a>b', 'a>b', 'junk', 3] }).dismissed).toEqual(['a>b']);
 		const s = migrateSettings({ focus: ['charm', 'nope', 'charm', 'boss'], follow: false });
-		expect(s.focus).toEqual(['charm', 'boss']);
+		expect(s.focus).toEqual(['charm', 'boss', 'quest']);
 		expect(s.follow).toBe(false);
 		expect(s.keepAwake).toBe(false);
 		expect(s.trackAchievements).toBe(false);
 		expect(migrateSettings({ trackAchievements: true }).trackAchievements).toBe(true);
 		expect(migrateSettings({}).follow).toBe(true);
+	});
+	it('adds quests to a saved choice once, and keeps them off when unticked later', () => {
+		const once = migrateSettings({ focus: ['charm'] });
+		expect(once.focus).toEqual(['charm', 'quest']);
+		expect(once.questsAdded).toBe(true);
+		expect(migrateSettings({ focus: ['charm'], questsAdded: true }).focus).toEqual(['charm']);
+		// Nothing chosen yet: the chooser adds them on the first pick.
+		expect(migrateSettings({}).focus).toEqual([]);
+		expect(migrateSettings({}).questsAdded).toBe(false);
 	});
 	it('logs marks, follows the area, and forgets a mark on undo', async () => {
 		await app.init(await openStore());
@@ -328,5 +345,17 @@ describe('stored companion state', () => {
 		app.toggle('ability-mantis-claw');
 		expect(app.profile.lastArea).toBe('greenpath');
 		app.updateSettings({ follow: true });
+	});
+});
+
+describe('required quests', () => {
+	it('marks the quest an item needs along with it, in one undo step', async () => {
+		await app.init(await openStore());
+		app.toggle('charm-gathering-swarm');
+		expect(app.level('charm-gathering-swarm')).toBe(1);
+		expect(app.level('quest-rescue-sly')).toBe(1);
+		app.undo();
+		expect(app.level('charm-gathering-swarm')).toBe(0);
+		expect(app.level('quest-rescue-sly')).toBe(0);
 	});
 });

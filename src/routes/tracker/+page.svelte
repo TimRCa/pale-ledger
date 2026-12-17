@@ -72,17 +72,26 @@
 		return true;
 	}
 
+	/** Quests are tracked by default: a fresh choice starts with them. */
+	const withQuests = (cats: CategoryId[]): CategoryId[] => (cats.includes('quest') ? cats : [...cats, 'quest']);
 	function setFocus(cats: CategoryId[], achievements = trackAch) {
 		// Stay in the chooser until the player confirms, even on the very first pick.
 		editing = true;
-		app.updateSettings({ focus: categoryOrder(cats), trackAchievements: achievements });
+		app.updateSettings({ focus: categoryOrder(cats), trackAchievements: achievements, questsAdded: true });
 	}
-	const pickPreset = (pr: Preset) => setFocus(pr.categories, !!pr.achievements);
+	const pickPreset = (pr: Preset) => setFocus(withQuests(pr.categories), !!pr.achievements);
 	function toggleCat(c: CategoryId) {
-		setFocus(focus.includes(c) ? focus.filter((x) => x !== c) : [...focus, c]);
+		if (focus.includes(c)) setFocus(focus.filter((x) => x !== c));
+		else setFocus(focus.length || trackAch ? [...focus, c] : withQuests([c]));
 	}
-	const samePreset = (pr: Preset) => !!pr.achievements === trackAch && pr.categories.length === focus.length && pr.categories.every((c) => focus.includes(c));
+	/** A preset counts as chosen with or without the quests added to it. */
+	const samePreset = (pr: Preset) => {
+		const rest = focus.filter((c) => c !== 'quest' || pr.categories.includes('quest'));
+		return !!pr.achievements === trackAch && pr.categories.length === rest.length && pr.categories.every((c) => rest.includes(c));
+	};
 	const chosen = $derived(focus.length + (trackAch ? 1 : 0));
+	/** Categories still unnamed at the page's spoiler level. */
+	const unnamed = $derived(CATEGORIES.filter((c) => !categoryKnown(c.id, p, spoil.level)).length);
 	function open(item: ItemDef) {
 		openId = item.id;
 		openAch = null;
@@ -124,7 +133,7 @@
 		<section class="stack" aria-label="Choose what to track">
 			<div>
 				<h2>What do you want to track?</h2>
-				<p class="small muted">Pick a set, or your own mix of categories. Here and this page then show just that. You can change it any time.</p>
+				<p class="small muted">Pick a set, or your own mix of categories. Here and this page then show just that, along with NPC quests. You can change it any time.</p>
 			</div>
 			<div class="presets">
 				{#each PRESETS.filter((pr) => !pr.categories.length || pr.categories.some((c) => categoryKnown(c, p, spoil.level))) as pr (pr.id)}
@@ -138,7 +147,12 @@
 			<div class="section-title"><span>Or pick categories</span><span>{chosen} chosen</span></div>
 			<div class="row names-row">
 				<SpoilerToggle bind:level={spoil.level} label="Names" max={1} />
-				<span class="tiny faint">Categories you have not come across yet stay unnamed.</span>
+				{#if unnamed}
+					<span class="tiny faint">{unnamed} categor{unnamed > 1 ? 'ies' : 'y'} you have not come across yet stay unnamed. Pick Hint to name them here, or:</span>
+					<button class="chip" onclick={() => (app.setLift({ categories: true }), app.notify('Categories are named on this save. Change it under More → Spoiler protection.'))}><Icon name="eye" size={14} />Always name categories</button>
+				{:else}
+					<span class="tiny faint">Every category is named.</span>
+				{/if}
 			</div>
 			<div class="cats" role="group" aria-label="Categories to track">
 				<button class="chip" aria-pressed={trackAch} onclick={() => setFocus(focus, !trackAch)}><Icon name="trophy" size={16} />Achievements</button>

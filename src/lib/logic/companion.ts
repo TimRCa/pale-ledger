@@ -374,7 +374,16 @@ export const categoryOrder = (cats: CategoryId[]): CategoryId[] => CATEGORIES.ma
 
 const COMPLETION_CATS = (): CategoryId[] => categoryOrder([...new Set(COMPLETION.map(completionCategory))]);
 
+/**
+ * What we suggest for a playthrough: everything that counts toward 112%, what leads there
+ * (notches and ore to use it, grubs for their rewards, NPC quests that open shops and fights)
+ * and the endings. Left out: long lists that are their own goal (journal, Hall of Gods, roots…)
+ * and conveniences (maps, benches, stags, relics, chests).
+ */
+const RECOMMENDED_CATS = (): CategoryId[] => categoryOrder([...COMPLETION_CATS(), 'notch', 'ore', 'grub', 'quest', 'ending']);
+
 export const PRESETS: Preset[] = [
+	{ id: 'recommended', name: 'Recommended', description: 'Everything for 112%, plus the notches, ore, grubs and quests that lead there, and the endings.', categories: RECOMMENDED_CATS() },
 	{ id: 'bosses-charms', name: 'Bosses & charms', description: 'Every fight and every charm.', categories: ['boss', 'warrior', 'dreamer', 'charm'] },
 	{ id: 'achievements', name: 'Achievement hunter', description: 'All 63 achievements, and on Here what still helps toward them.', categories: [], achievements: true },
 	{ id: 'completion', name: '112% essentials', description: 'Only what counts toward the completion percentage.', categories: COMPLETION_CATS() },

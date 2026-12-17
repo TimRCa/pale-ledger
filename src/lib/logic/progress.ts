@@ -67,6 +67,11 @@ export interface Settings {
 	focus: CategoryId[];
 	/** Also track achievements (Tracker tiles, and on Here what still helps toward them). */
 	trackAchievements: boolean;
+	/**
+	 * Quests have been added to `focus` once. They are tracked by default, so saved choices from
+	 * before get them too; after that the player may untick them for good.
+	 */
+	questsAdded: boolean;
 	/** Here follows the area of whatever you mark. */
 	follow: boolean;
 	/** Ask the browser to keep the screen on while the app is open. */
@@ -124,6 +129,7 @@ export const DEFAULT_SETTINGS: Settings = {
 	showExcluded: true,
 	focus: [],
 	trackAchievements: false,
+	questsAdded: false,
 	follow: true,
 	keepAwake: false,
 	lift: { ...NO_LIFT }
