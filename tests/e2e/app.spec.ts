@@ -378,6 +378,23 @@ test('a first playthrough hides even harmless names, and one tap shows only the 
 	await expect(page.locator('article.hint').first().getByRole('button', { name: /^Show the name of this/ })).toBeVisible();
 });
 
+test('the Quick setup banner goes once you mark something, or when closed', async ({ page, browser }) => {
+	const banner = (p: Page) => p.getByRole('link', { name: /Already playing\?/ });
+	await markCharm(page);
+	await ready(page, '/');
+	await expect(banner(page)).toHaveCount(0);
+
+	const fresh = await browser.newPage();
+	await played(fresh);
+	await expect(banner(fresh)).toBeVisible();
+	await fresh.getByRole('button', { name: 'Hide Quick setup' }).click();
+	await expect(banner(fresh)).toHaveCount(0);
+	await fresh.reload();
+	await expect(fresh.getByRole('navigation', { name: 'Main' })).toBeVisible();
+	await expect(banner(fresh)).toHaveCount(0);
+	await fresh.close();
+});
+
 test('a new save asks whether you have played before, and Quick setup asks before showing names', async ({ page }) => {
 	await played(page, 'No, first time');
 	await ready(page, '/more/setup');
