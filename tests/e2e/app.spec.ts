@@ -155,6 +155,9 @@ test('achievements as tracker tiles: looks earned, confirm from the tile', async
 	await ready(page, '/');
 	const earned = page.getByRole('region', { name: 'Looks earned' });
 	await expect(earned).toContainText('Falsehood');
+	// What it is for, right on Here, with hint and guide a tap away.
+	await expect(earned).toContainText('Defeat the False Knight');
+	await expect(earned.getByRole('button', { name: 'Hint for Falsehood' })).toBeVisible();
 
 	await ready(page, '/tracker');
 	await page.getByRole('group', { name: 'Categories to track' }).getByRole('button', { name: 'Achievements' }).click();

@@ -35,7 +35,9 @@
 				<span class="trophy" class:on={unlocked}><Icon name="trophy" size={28} /></span>
 				<div class="grow">
 					<div class="small muted">{veiled ? 'Achievement' : a.group}{a.pack !== 'base' ? ` · ${a.pack.replace('-', ' ')}` : ''}</div>
+					<h1 class="ach-name">{achievementName(a, spoil.level, app.profile)}</h1>
 					<div>{shown ? a.condition : veiled ? 'Hidden. Hint below tells what it is about.' : a.hint}</div>
+					{#if !shown}<button class="chip reveal" onclick={() => app.setReveal(key, Math.max(1, howLevel, a!.spoiler ?? 0) as SpoilerLevel)}><Icon name="eye" size={14} />Show name</button>{/if}
 				</div>
 			</div>
 			<span class="badge" class:done={unlocked} class:gold={status === 'ready'}>{ACHIEVEMENT_STATUS_LABEL[status]}</span>
@@ -109,6 +111,17 @@
 	.trophy.on {
 		background: var(--gold);
 		color: #1b1406;
+	}
+	.ach-name {
+		margin: 2px 0 4px;
+		font-size: 1.3rem;
+		line-height: 1.2;
+	}
+	.reveal {
+		margin-top: 8px;
+		min-height: 34px;
+		padding: 0 12px;
+		font-size: 0.82rem;
 	}
 	.grow {
 		flex: 1;

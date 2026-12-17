@@ -3,7 +3,7 @@
  */
 import { ITEMS, ITEM_BY_ID, AREAS, AREA_BY_ID, CATEGORY_BY_ID, ACHIEVEMENTS, POINTS_OF_NO_RETURN, CHOICES, ITEMS_BY_AREA, ITEMS_BY_CATEGORY, ACHIEVEMENT_BY_ID } from '#lib/data/index.ts';
 import type { AchievementDef, AreaDef, CategoryId, ItemDef, PointOfNoReturn, ChoiceDef } from '#lib/data/types.ts';
-import { COMPLETION_ITEM_IDS, DEPENDENTS, itemStatus, choiceTaken, reqMet, type ItemStatus } from './evaluate';
+import { COMPLETION_ITEM_IDS, DEPENDENTS, itemStatus, choiceTaken, reqMet, achievementRuleMet, type ItemStatus } from './evaluate';
 import { isDone, levelOf, NO_LIFT, type Lift, type Profile, type SpoilerLevel } from './progress';
 import { hintFor } from '#lib/data/hints.ts';
 import { SHOPS, shopOf } from '#lib/data/shops.ts';
@@ -176,16 +176,19 @@ function achievementSecret(a: AchievementDef, p: Profile, level: SpoilerLevel): 
 	return !!first && !categoryKnown(first.category, p, level);
 }
 
-/** Whether an achievement's name may be shown. */
+/**
+ * Whether an achievement's name may be shown: confirmed, or everything it asks for is marked (the
+ * player has done it, so the game has shown it), or asked for like any other hidden thing.
+ */
 export function achievementKnown(a: AchievementDef, level: SpoilerLevel, p?: Profile): boolean {
 	if (!p) return revealed(a, level);
-	if (p.achievements[a.id]) return true;
+	if (p.achievements[a.id] || achievementRuleMet(a.rule, p)) return true;
 	return !achievementSecret(a, p, asked(p, revealKey.achievement(a.id), level)) && revealed(a, peek(p, revealKey.achievement(a.id), level));
 }
 
 /** Whether even the achievement's group and hint would give a hidden category away. */
 export function achievementVeiled(a: AchievementDef, level: SpoilerLevel, p: Profile): boolean {
-	return !p.achievements[a.id] && achievementSecret(a, p, asked(p, revealKey.achievement(a.id), level));
+	return !achievementKnown(a, level, p) && achievementSecret(a, p, asked(p, revealKey.achievement(a.id), level));
 }
 
 export function achievementName(a: AchievementDef, level: SpoilerLevel, p?: Profile): string {

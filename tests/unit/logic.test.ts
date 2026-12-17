@@ -262,6 +262,13 @@ describe('guidance', () => {
 		// Only that one thing.
 		expect(itemKnown(ITEM_BY_ID.get('charm-kingsoul')!, 0, p)).toBe(false);
 	});
+	it('names an achievement once everything it asks for is marked', () => {
+		const p = createProfile('t', 'main');
+		const rivalry = ACHIEVEMENT_BY_ID.get('zote')!;
+		expect(achievementName(rivalry, 0, p)).toBe('Hidden achievement');
+		mark(p, 'boss-zote-colosseum');
+		expect(achievementName(rivalry, 0, p)).toBe('Rivalry');
+	});
 	it('veils achievements that would give a hidden category away', () => {
 		const p = createProfile('t', 'main');
 		const teacher = ACHIEVEMENT_BY_ID.get('teacher')!;

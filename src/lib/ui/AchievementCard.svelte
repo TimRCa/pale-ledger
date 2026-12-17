@@ -17,7 +17,7 @@
 	 * the achievement is hidden) → hint → full guide with the things it needs, remembered per
 	 * achievement. Confirm from here.
 	 */
-	let { a, flat = false }: { a: AchievementDef; flat?: boolean } = $props();
+	let { a, flat = false, badge = true }: { a: AchievementDef; flat?: boolean; badge?: boolean } = $props();
 
 	const key = $derived(revealKey.achievement(a.id));
 	const level = $derived(app.reveal(key));
@@ -45,7 +45,7 @@
 			<a class="name" href={to.achievement(a.id)}>{name}</a>
 			<span class="sub">{veiled ? 'Achievement' : a.group}{a.pack !== 'base' ? ` · ${a.pack.replace('-', ' ')}` : ''}</span>
 		</div>
-		<span class="badge {statusClass}">{ACHIEVEMENT_STATUS_LABEL[status]}</span>
+		{#if badge}<span class="badge {statusClass}">{ACHIEVEMENT_STATUS_LABEL[status]}</span>{/if}
 	</div>
 
 	<div class="guide" class:open={level > 0}>
