@@ -4,7 +4,7 @@
  */
 import { ACHIEVEMENTS, AREAS, AREA_BY_ID, CATEGORIES, CHOICES, COMPLETION, ITEMS, ITEMS_BY_AREA, ITEM_BY_ID, POINTS_OF_NO_RETURN } from '#lib/data/index.ts';
 import type { AchievementDef, AreaDef, AreaId, CategoryId, ChoiceDef, ItemDef, PointOfNoReturn } from '#lib/data/types.ts';
-import { DEPENDENTS, achievementStatus, choiceTaken, completion, completionCategory, itemStatus, reqMet, ruleItems, tally, type AchievementStatus, type ItemStatus, type Tally } from './evaluate';
+import { DEPENDENTS, achievementStatus, impliedBy, choiceTaken, completion, completionCategory, itemStatus, reqMet, ruleItems, tally, type AchievementStatus, type ItemStatus, type Tally } from './evaluate';
 import { priority } from './guide';
 import { isDone, levelOf, type LogEntry, type Profile } from './progress';
 
@@ -188,8 +188,9 @@ export interface FollowUp {
 }
 
 /**
- * "Did you also get…?" after a fight: its rewards, and things in the same area that needed the
- * fight and are reachable now. Only open items, never ones the player waved off; at most `limit`.
+ * "Did you also get…?" after a fight: its rewards, and things in the same area that the fight
+ * opened (reachable now, not reachable without it). Only open items, never ones the player
+ * waved off; at most `limit`.
  */
 export function followUps(p: Profile, sourceId: string, limit = 3, focus?: Focus): FollowUp[] {
 	const src = ITEM_BY_ID.get(sourceId);
@@ -203,13 +204,37 @@ export function followUps(p: Profile, sourceId: string, limit = 3, focus?: Focus
 	};
 	const out: FollowUp[] = [];
 	for (const i of ITEMS) if (i.implies?.includes(sourceId) && open(i)) out.push({ item: i, kind: 'reward' });
+	// Only what the fight itself opened, judged as things stood when it was marked: a later mark
+	// (an ability, say) that opens more things behind an old fight must not bring its card back.
+	const then = asMarked(p, sourceId);
+	const before = withLevels(then, { [sourceId]: 0 });
 	for (const id of DEPENDENTS.get(sourceId) ?? []) {
 		const i = ITEM_BY_ID.get(id)!;
 		if (out.some((o) => o.item.id === id)) continue;
 		if (!inArea(i, src.area) && !(src.extraAreas ?? []).some((a) => inArea(i, a))) continue;
-		if (open(i) && isOpen(itemStatus(p, i))) out.push({ item: i, kind: 'nearby' });
+		if (open(i) && isOpen(itemStatus(p, i)) && isOpen(itemStatus(then, i)) && !isOpen(itemStatus(before, i))) out.push({ item: i, kind: 'nearby' });
 	}
 	return out.slice(0, limit);
+}
+
+/**
+ * The profile as it was right after `id` was last marked: marks logged after it are taken back,
+ * with what they implied. Without a logged mark of `id`, the profile as it is.
+ */
+function asMarked(p: Profile, id: string): Profile {
+	const log = p.log ?? [];
+	const k = log.findLastIndex((e) => e.id === id && e.level > 0);
+	if (k < 0) return p;
+	const earlier = log.slice(0, k + 1);
+	const levels: Record<string, number> = {};
+	const back = (x: string) => {
+		if (x !== id) levels[x] = earlier.findLast((e) => e.id === x)?.level ?? 0;
+	};
+	for (const e of log.slice(k + 1)) {
+		back(e.id);
+		impliedBy(e.id).forEach(back);
+	}
+	return withLevels(p, levels);
 }
 
 /** Recent fights (newest first) from the given log entries that still have follow-ups. */

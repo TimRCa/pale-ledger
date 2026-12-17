@@ -210,6 +210,32 @@ describe('you might have missed', () => {
 		expect(charms.map((x) => x.item.id)).toEqual(['charm-mark-of-pride']);
 		expect(followUps(p, 'boss-mantis-lords', 3, makeFocus(p, ['grub'], false))).toEqual([]);
 	});
+	it('an old fight does not come back when a later mark opens things behind it', () => {
+		// Salubra's charms need Gruz Mother and a way across (the Mothwing Cloak, for one).
+		const p = mark(createProfile('t', 'main'), 'boss-gruz-mother');
+		expect(followUps(p, 'boss-gruz-mother', 99).map((x) => x.item.id)).not.toContain('charm-quick-focus');
+		mark(p, 'boss-hornet-protector', 'ability-mothwing-cloak');
+		p.log = [
+			{ id: 'boss-gruz-mother', level: 1, at: 1 },
+			{ id: 'ability-mothwing-cloak', level: 1, at: 2 }
+		];
+		expect(followUps(p, 'boss-gruz-mother', 99).filter((x) => x.kind === 'nearby')).toEqual([]);
+		expect(recentFollowUps(p, p.log).map((x) => x.source.id)).not.toContain('boss-gruz-mother');
+	});
+	it('the fight still lists what it opened when the way there was already open', () => {
+		const p = mark(createProfile('t', 'main'), 'boss-hornet-protector', 'ability-mothwing-cloak', 'boss-gruz-mother');
+		p.log = [
+			{ id: 'ability-mothwing-cloak', level: 1, at: 1 },
+			{ id: 'boss-gruz-mother', level: 1, at: 2 }
+		];
+		const ids = followUps(p, 'boss-gruz-mother', 99).map((x) => x.item.id);
+		expect(ids).toContain('charm-quick-focus');
+		expect(ids).toContain('charm-steady-body');
+		expect(recentFollowUps(p, p.log).map((x) => x.source.id)).toEqual(['boss-gruz-mother']);
+		// Marked without the log (quick setup): judged as things are now.
+		p.log = undefined;
+		expect(followUps(p, 'boss-gruz-mother', 99).map((x) => x.item.id)).toContain('charm-quick-focus');
+	});
 	it('only abilities and other non-fights give no follow-ups', () => {
 		const p = mark(createProfile('t', 'main'), 'ability-mothwing-cloak');
 		expect(followUps(p, 'ability-mothwing-cloak')).toEqual([]);
