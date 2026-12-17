@@ -142,9 +142,9 @@ describe('tracker presets', () => {
 		for (const c of ['notch', 'ore', 'grub', 'quest', 'ending'] as const) expect(rec.categories).toContain(c);
 		for (const c of ['journal', 'hall-of-gods', 'bench', 'chest'] as const) expect(rec.categories).not.toContain(c);
 	});
-	it('orders charms by number', () => {
-		const n = trackerItems('charm').map((i) => i.charm!.number);
-		expect(n).toEqual([...n].sort((a, b) => a - b));
+	it('orders charms like the inventory and bosses like the journal', () => {
+		expect(trackerItems('charm')[0].id).toBe('charm-wayward-compass');
+		expect(trackerItems('boss')[0].id).toBe('boss-vengefly-king');
 	});
 });
 

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { CATEGORY_BY_ID, ITEMS_BY_CATEGORY } from '#lib/data/index.ts';
+	import { CATEGORY_BY_ID, ITEMS_BY_CATEGORY, inGameOrder, hasInGameOrder } from '#lib/data/index.ts';
 	import type { CategoryId } from '#lib/data/types.ts';
 	import { app } from '#lib/store/app.svelte.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
@@ -13,7 +13,9 @@
 
 	const id = $derived(page.params.category as CategoryId);
 	const cat = $derived(CATEGORY_BY_ID.get(id));
-	const all = $derived(ITEMS_BY_CATEGORY.get(id) ?? []);
+	// Charms and fights follow the game's own list, so headings would only break it up.
+	const all = $derived(inGameOrder(id, ITEMS_BY_CATEGORY.get(id) ?? []));
+	const groupBy = $derived(app.settings.groupBy === 'area' ? 'area' : hasInGameOrder(id) ? 'none' : 'group');
 	const items = $derived(focusItems(all, listFocus()));
 	let showInfo = $state(false);
 	const known = $derived(cat ? categoryKnown(cat.id, app.profile, spoil.level) : false);
@@ -36,7 +38,7 @@
 			<p class="muted small">You have not come across this in the game yet. Switch to Hint below to see what it is.</p>
 		{/if}
 		<TrackScope hidden={all.length - items.length} />
-		<ItemList {items} groupBy={app.settings.groupBy === 'area' ? 'area' : 'group'} emptyText={items.length ? undefined : 'Nothing here is tracked. Choose Everything to see this category.'} />
+		<ItemList {items} {groupBy} emptyText={items.length ? undefined : 'Nothing here is tracked. Choose Everything to see this category.'} />
 	{:else}
 		<div class="card empty">Unknown category.</div>
 	{/if}

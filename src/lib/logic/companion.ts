@@ -2,7 +2,7 @@
  * Companion logic: what matters where the player is standing, what just opened up, what the
  * last session brought, and the preset groups for the Tracker. Pure functions over (data, profile).
  */
-import { ACHIEVEMENTS, AREAS, AREA_BY_ID, CATEGORIES, CHOICES, COMPLETION, ITEMS, ITEMS_BY_AREA, ITEM_BY_ID, POINTS_OF_NO_RETURN } from '#lib/data/index.ts';
+import { ACHIEVEMENTS, AREAS, AREA_BY_ID, CATEGORIES, CHOICES, COMPLETION, ITEMS, ITEMS_BY_AREA, inGameOrder, ITEM_BY_ID, POINTS_OF_NO_RETURN } from '#lib/data/index.ts';
 import type { AchievementDef, AreaDef, AreaId, CategoryId, ChoiceDef, ItemDef, PointOfNoReturn } from '#lib/data/types.ts';
 import { DEPENDENTS, achievementStatus, impliedBy, choiceTaken, completion, completionCategory, itemStatus, reqMet, ruleItems, tally, type AchievementStatus, type ItemStatus, type Tally } from './evaluate';
 import { priority } from './guide';
@@ -393,8 +393,7 @@ export const PRESETS: Preset[] = [
 	{ id: 'godhome', name: 'Godhome', description: 'Pantheons, bindings and the Hall of Gods.', categories: ['pantheon', 'hall-of-gods'] }
 ];
 
-/** Items of a category in tracker order (charms by number, others as in the dataset). */
+/** Items of a category in tracker order: as the game lists them where it has an order, else as in the dataset. */
 export function trackerItems(category: CategoryId): ItemDef[] {
-	const list = ITEMS.filter((i) => i.category === category);
-	return category === 'charm' ? [...list].sort((a, b) => a.charm!.number - b.charm!.number) : list;
+	return inGameOrder(category, ITEMS.filter((i) => i.category === category));
 }

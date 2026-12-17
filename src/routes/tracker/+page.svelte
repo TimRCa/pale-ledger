@@ -214,7 +214,6 @@
 								<span class="pic"><Picture item={t.item} size={44} /></span>
 								{#if lvl >= m}<span class="tick"><Icon name="check" size={12} /></span>{:else if m > 1 && lvl > 0}<span class="lv">{lvl}/{m}</span>{/if}
 								{#if t.status === 'locked'}<span class="lock"><Icon name="lock" size={12} /></span>{/if}
-								{#if t.item.charm && known}<span class="num">{t.item.charm.number}</span>{/if}
 								<span class="label">{known ? t.item.name : '?'}</span>
 							</button>
 						{/each}
@@ -443,8 +442,7 @@
 	}
 	.tick,
 	.lock,
-	.lv,
-	.num {
+	.lv {
 		position: absolute;
 		font-size: 0.62rem;
 		font-weight: 700;
@@ -472,11 +470,6 @@
 		border-radius: 99px;
 		background: var(--accent);
 		color: #0b0f17;
-	}
-	.num {
-		top: 5px;
-		left: 7px;
-		color: var(--faint);
 	}
 	.group-name {
 		margin: 10px 2px 6px;
