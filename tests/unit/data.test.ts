@@ -269,3 +269,26 @@ describe('hints', async () => {
 		for (const id of HINT_IDS) expect(ITEM_BY_ID.has(id), id).toBe(true);
 	});
 });
+
+import { CHARM_INVENTORY_ORDER, inGameOrder, journalEntry } from '../../src/lib/data/index.ts';
+describe('in-game order', () => {
+	it('places each of the 40 charm slots exactly once', () => {
+		expect([...CHARM_INVENTORY_ORDER].sort((a, b) => a - b)).toEqual(Array.from({ length: 40 }, (_, i) => i + 1));
+	});
+	it('lists charms like the inventory and keeps shared-slot forms together', () => {
+		const names = inGameOrder('charm', byCat('charm')).map((i) => i.name);
+		expect(names.slice(0, 3)).toEqual(['Wayward Compass', 'Gathering Swarm', 'Stalwart Shell']);
+		expect(names.indexOf('Unbreakable Heart')).toBe(names.indexOf('Fragile Heart') + 1);
+		expect(names.at(-1)).toBe('Void Heart');
+	});
+	it('ties every boss and warrior to a Hunter\'s Journal entry', () => {
+		const missing = [...byCat('boss'), ...byCat('warrior')].filter((i) => !journalEntry(i)).map((i) => i.id);
+		expect(missing).toEqual([]);
+	});
+	it('lists bosses in journal order, dream versions after the original', () => {
+		const ids = inGameOrder('boss', byCat('boss')).map((i) => i.id);
+		expect(ids.slice(0, 2)).toEqual(['boss-vengefly-king', 'boss-gruz-mother']);
+		expect(ids.indexOf('boss-failed-champion')).toBe(ids.indexOf('boss-false-knight') + 1);
+		expect(ids.indexOf('boss-soul-tyrant')).toBe(ids.indexOf('boss-soul-master') + 1);
+	});
+});

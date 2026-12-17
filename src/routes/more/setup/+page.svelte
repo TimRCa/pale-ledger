@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { spoil } from '#lib/ui/spoil.svelte.ts';
-	import { ITEMS } from '#lib/data/index.ts';
+	import { ITEMS, inGameOrder } from '#lib/data/index.ts';
 	import type { CategoryId, ItemDef } from '#lib/data/types.ts';
 	import { app } from '#lib/store/app.svelte.ts';
 	import { maxLevel } from '#lib/logic/progress.ts';
@@ -15,8 +15,8 @@
 
 	const STEPS: { title: string; text: string; cats: CategoryId[]; filter?: (i: ItemDef) => boolean }[] = [
 		{ title: 'Abilities & spells', text: 'Tap everything you already have. Upgrades also mark what they build on.', cats: ['ability', 'spell', 'dream-nail', 'nail', 'nail-art'] },
-		{ title: 'Bosses & other fights', text: 'Bosses you have defeated and other fights you have won.', cats: ['boss', 'warrior', 'dreamer'] },
-		{ title: 'Charms', text: 'Charms you own. Unbreakable versions also mark the fragile ones.', cats: ['charm'] },
+		{ title: 'Bosses & other fights', text: 'Bosses you have defeated and other fights you have won, in Hunter\'s Journal order.', cats: ['boss', 'warrior', 'dreamer'] },
+		{ title: 'Charms', text: 'Charms you own, in the same order as your inventory. Unbreakable versions also mark the fragile ones.', cats: ['charm'] },
 		{ title: 'Masks, vessels & upgrades', text: 'Shards and fragments by where you got them, plus Pale Ore and notches.', cats: ['mask', 'vessel', 'ore', 'notch'] },
 		{ title: 'Travel, maps & keys', text: 'Stag Stations you have opened, maps you have bought and key items.', cats: ['stag', 'map', 'key'], filter: (i) => i.category !== 'map' || i.group === 'Area maps' || i.id === 'map-quill' },
 		{ title: 'Late game', text: 'Late challenges, endings and story quests.', cats: ['colosseum', 'grimm', 'pantheon', 'ending', 'quest'], filter: (i) => i.category !== 'pantheon' || i.id.endsWith('-complete') }
@@ -33,7 +33,7 @@
 	const s = $derived(STEPS[step]);
 	const groups = $derived(
 		s
-			? s.cats.map((c) => ({ c, items: ITEMS.filter((i) => i.category === c && (!s.filter || s.filter(i))) }))
+			? s.cats.map((c) => ({ c, items: inGameOrder(c, ITEMS.filter((i) => i.category === c && (!s.filter || s.filter(i)))) }))
 			: []
 	);
 	const pct = $derived(completion(app.profile).percent);

@@ -1,6 +1,17 @@
 import type { ItemDef } from '../types';
 
 /**
+ * Charm numbers in the order the game's inventory shows them: four rows of ten, read left to right.
+ * Used where a player checks the list against their own save, such as Quick setup.
+ */
+export const CHARM_INVENTORY_ORDER: readonly number[] = [
+	2, 1, 4, 20, 19, 21, 31, 37, 3, 35, // Wayward Compass … Grubberfly's Elegy
+	23, 24, 25, 33, 14, 15, 32, 18, 13, 6, // Fragile Heart … Fury of the Fallen
+	12, 5, 11, 10, 22, 7, 34, 8, 9, 27, // Thorns of Agony … Joni's Blessing
+	29, 17, 16, 28, 26, 39, 30, 38, 40, 36 // Hiveblood … Kingsoul
+];
+
+/**
  * The 40 charm slots (charm.number = the game's internal charm id 1–40, not the inventory order)
  * and their variant forms. Variants share a slot and never add completion on their own:
  * see completion.ts for the slot rules.
