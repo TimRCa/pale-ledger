@@ -22,7 +22,8 @@ Success: the player can keep playing with the phone beside them, mark things in 
 
 ## Positioning
 
-- Spoiler protection based on what this player knows: unfound things stay unnamed, secret categories stay unnamed until the game reveals them, and a hint is always one tap away on a per-thing ladder (spoiler-free → hint → full guide) remembered per save.
+- Spoiler protection based on what this player knows: unfound things stay unnamed, secret categories stay unnamed until the game reveals them, and help is always one tap away on a per-thing ladder (spoiler-free → whisper → hint → full guide) remembered per save. A whisper is a few fragments that point the way without naming the thing.
+- A companion that doesn't take over the game: it offers one thing at a time, keeps the screen dark and quiet, and answers only when asked, so the exploring stays the player's.
 - Built around the moment of play: **Here** follows the area being played, and companion prompts ("Did you also get…?" after a fight, "New paths" after an ability) react to what was just marked.
 - Honest about uncertainty: requirements and routes that are not certain are marked approximate and shown as guidance; achievements are only ever suggested, never claimed, because the app cannot read the save.
 - No account, server, ads, tracking or payments. Progress stays on the device.
@@ -36,10 +37,10 @@ Success: the player can keep playing with the phone beside them, mark things in 
 
 ## Capabilities and Constraints
 
-- Screens: **Here** (start screen), **Tracker** (chosen subset as a picture grid), **Checklist** (by category), **Areas** (list, area pages, world map), **Achievements**, item and achievement detail pages, **More** (profiles, spoiler protection, choices & warnings, completion, everything, backup, about).
+- Screens: **Here** (start screen: one thing in reach at a time, the rest waiting as silhouettes and under Further), **Tracker** (chosen subset as a picture grid), **Checklist** (by category), **Areas** (places, area pages, world map), **Achievements**, item and achievement detail pages, **More** (profiles, spoiler protection, choices & warnings, completion, everything, backup, about).
 - Stack: SvelteKit 3 + Svelte 5 + TypeScript, static output (`adapter-static`, SPA fallback), IndexedDB via `idb`, service worker precaches everything (map and pictures included, about 1.5 MB). Hosted on GitHub Pages under a `BASE_PATH`.
 - Data, logic and store are strictly separate layers; every element is defined once and referenced by stable id. Ids are stored in users' progress and backups and must not change without an alias.
-- Terminology to keep: Here, Tracker, Checklist, Got it, Not now, Hint, Full guide, Hide, Spoiler-free, Locked, In reach, Maybe reachable, Come back later, Heads-up, New paths, Did you also get…?, Looks earned, Confirm, Follow me, Screen on, Tracked · Everything.
+- Terminology to keep: Here, Tracker, Checklist, Got it, Not now, Whisper, Hint, Full guide, Hide, Spoiler-free, Locked, In reach, Maybe reachable, Come back later, Heads-up, Further, Got something?, Where are you?, New paths, Did you also get…?, Looks earned, Confirm, Follow me, Screen on, World map, Tracked · Everything.
 - Spoiler levels and protections (Secret categories, Area names, Things not found yet, Achievements not earned yet) are product behavior, not presentation; design work must not expose a name the logic hides.
 - Tests: unit (data integrity, rules, storage) and e2e on Pixel 7, a 360 px wide phone and desktop; every screen must render without errors or sideways scrolling.
 - English only; no translation planned.
@@ -48,6 +49,7 @@ Success: the player can keep playing with the phone beside them, mark things in 
 
 - Name: Pale Ledger. Unofficial; must say it is not affiliated with or endorsed by Team Cherry.
 - Voice: calm and plain. Short sentences, nothing hyped; the start screen stays quiet.
+- Feel: a quiet dream you visit between moments of play ("Dream Nail", recorded in DESIGN.md). Dark, calm and sparing with light, so it sits beside the game without competing with it; never bright, crowded, too quick to answer, or like homework.
 - Free and non-commercial, per Team Cherry's fan content FAQ.
 - Interface icons are original. No sprites, music or game files. Game art appears only as small identifying pictures (item icons, boss pictures, the world map) with attribution.
 - Existing assets: app icons in `static/icons/`, world map and item/boss pictures in `static/art/`.
@@ -61,11 +63,12 @@ Success: the player can keep playing with the phone beside them, mark things in 
 
 ## Product Principles
 
-1. **Never spoil.** Nothing is named before the player knows it; a hint is always one tap away, and what the player opened is remembered.
-2. **Glance and mark.** Marking something just done takes seconds, one-handed, without leaving the game for long.
-3. **Accuracy over guessing.** Uncertain requirements are shown as approximate guidance; no invented coordinates, facts or claims about the player's save.
-4. **Calm, plain voice.** Short, plain copy; the start screen shows only what helps right now.
-5. **Progress is the player's.** Offline, on-device, no account, and updates never lose progress.
+1. **Never spoil.** Nothing is named before the player knows it; a whisper or hint is always one tap away, and what the player opened is remembered.
+2. **Leave the exploring to the player.** One thing at a time, nothing bright, answers only when asked. The app helps in small ways and never pulls attention from the game.
+3. **Glance and mark.** Marking something just done takes seconds, one-handed, without leaving the game for long.
+4. **Accuracy over guessing.** Uncertain requirements are shown as approximate guidance; no invented coordinates, facts or claims about the player's save.
+5. **Calm, plain voice.** Short, plain copy; the start screen shows only what helps right now.
+6. **Progress is the player's.** Offline, on-device, no account, and updates never lose progress.
 
 ## Accessibility & Inclusion
 
