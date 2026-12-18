@@ -319,7 +319,7 @@ A violet-black dream with muted lavender ink, where the only bright values are e
 **Body Font:** the platform system sans (system-ui, -apple-system, Segoe UI, Roboto, Noto Sans) for everything you operate: names, buttons, chips, fields, badges, navigation.
 
 ### Hierarchy
-- **Area Name** (Alegreya 600, 2.1rem, line-height 1.05, Lavender Bright, balanced wrap): the place you are, on Here only.
+- **Area Name** (Alegreya 600, 2.1rem, line-height 1.05, Lavender Bright, balanced wrap): the place you are, on Here. An area's own page uses it at 1.9rem; the Areas list sets each place in Alegreya 600 at 1.14rem in Ink (Ink Muted while probably locked). An area the player has not discovered stays in system sans as "Undiscovered area": the dream voice is only for places you know.
 - **Whisper Feature** (Alegreya italic 400, 1.3rem, 1.45, 0.01em, Essence with a 14px Essence Glow text-shadow): a whisper on the featured card. Elsewhere a whisper is 1.12rem (**Whisper**). Fragments sit between ellipses.
 - **Further Label** (Alegreya italic, 1.15rem, Lavender Bright): the fold that holds everything beyond this place.
 - **Headline** (650, 1.35rem, 0.01em): screen headings. The top bar title is 1.1rem.

@@ -47,12 +47,17 @@
 
 	<div class="list">
 		{#each rows as r (r.a.id)}
-			<a class="link-row" href={to.area(r.a.id)}>
+			{@const left = r.t.total - r.t.done}
+			{@const named = areaKnown(r.a, spoil.level, app.profile)}
+			<a class="link-row place" class:locked={!r.open} href={to.area(r.a.id)}>
 				<span class="grow">
-					<span class="row between"><span>{name(r.a)}</span><span class="muted small">{r.t.total - r.t.done ? `${r.t.total - r.t.done} left` : 'Done'}</span></span>
+					<span class="row between">
+						<span class="name" class:dream-name={named}>{name(r.a)}</span>
+						<span class="left small" class:all={!left}>{left ? `${left} left` : 'All done'}</span>
+					</span>
 					<span class="bar"><span style:width="{(r.t.done / r.t.total) * 100}%"></span></span>
 				</span>
-				{#if !r.open}<Icon name="lock" size={16} />{/if}
+				{#if !r.open}<span class="lock" title="Probably locked for now"><Icon name="lock" size={16} /></span>{/if}
 			</a>
 		{/each}
 	</div>
@@ -65,6 +70,32 @@
 	}
 	.between {
 		justify-content: space-between;
-		margin-bottom: 6px;
+		align-items: baseline;
+		margin-bottom: 8px;
+	}
+	.name {
+		font-size: 1rem;
+	}
+	.name.dream-name {
+		font-size: 1.14rem;
+		line-height: 1.2;
+	}
+	.left {
+		color: var(--muted);
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+	.left.all {
+		color: var(--essence);
+	}
+	.place .bar {
+		height: 4px;
+	}
+	.place.locked .name {
+		color: var(--muted);
+	}
+	.lock {
+		display: grid;
+		color: var(--faint);
 	}
 </style>
