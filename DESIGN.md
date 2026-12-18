@@ -394,6 +394,9 @@ Pills at 2px by 8px, Badge type, Surface High with Ink Muted. **Earned** is Pale
 ### Navigation
 A frosted top bar (56px) with a one-line title, the save as a small Hairline pill and 48px icon buttons. A frosted bottom nav (64px, five equal tabs: Here, Tracker, Checklist, Achievements, More) with 24px icons over Nav Label in Ink Faint; the active tab is Lavender Bright with the Nav glow.
 
+### Map
+Pins follow the light rules: found is Essence, to do is Lavender (wayfinding), locked is Locked, each with a black stroke so it reads on the map art. Gold never marks a pin.
+
 ### Further fold
 A full-width 52px row with a Hairline above: Further in Alegreya italic, a muted note of what waits (most in reach, maybe here, for later), and a chevron. Inside: Maybe reachable here and Come back later as collapsible 48px rows, Where next, Worth a trip.
 

@@ -226,13 +226,13 @@
 		stroke: #000;
 	}
 	.dot.open {
-		fill: var(--gold);
+		fill: var(--accent);
 	}
 	.dot.done {
 		fill: var(--done);
 	}
 	.dot.locked {
-		fill: #9aa3b2;
+		fill: var(--locked);
 	}
 	.dot.sel {
 		stroke: #fff;

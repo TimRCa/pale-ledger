@@ -117,10 +117,10 @@
 		background: var(--done);
 	}
 	.legend .open {
-		background: var(--gold);
+		background: var(--accent);
 	}
 	.legend .locked {
-		background: #9aa3b2;
+		background: var(--locked);
 	}
 	.sel {
 		display: flex;
