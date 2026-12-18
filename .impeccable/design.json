@@ -1,342 +1,442 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-18T16:41:59+00:00",
+  "generatedAt": "2026-12-18T18:39:38+00:00",
   "title": "Design System: Pale Ledger",
   "extensions": {
     "colorMeta": {
-      "night-ground": {
+      "dream-ground": {
         "role": "neutral",
-        "displayName": "Night Ground",
-        "canonical": "#0b0f17",
-        "oklch": "oklch(16.8% 0.018 263.9)",
+        "displayName": "Dream Ground",
+        "canonical": "#0d0a13",
+        "oklch": "oklch(15.3% 0.019 299.4)",
         "tonalRamp": [
-          "#0a0b0e",
-          "#22252a",
-          "#3e4249",
-          "#5c616b",
-          "#7d828d",
-          "#a1a5ae",
-          "#c6c9d0",
-          "#eceef3"
-        ]
+          "#0c0a0f",
+          "#26242a",
+          "#434049",
+          "#625f6a",
+          "#84808c",
+          "#a6a3ad",
+          "#cac7d0",
+          "#efedf4"
+        ],
+        "cssVar": "--bg"
       },
-      "ground-glow": {
+      "dream-glow": {
         "role": "neutral",
-        "displayName": "Ground Glow",
-        "canonical": "#17213a",
-        "oklch": "oklch(25.2% 0.050 266.4)",
+        "displayName": "Dream Glow",
+        "canonical": "#1d1530",
+        "oklch": "oklch(22.1% 0.052 295.5)",
         "tonalRamp": [
-          "#070b14",
-          "#1f2533",
-          "#394256",
-          "#55617c",
-          "#76829e",
-          "#9aa5bd",
-          "#c1c9dc",
-          "#e8effc"
+          "#0c0915",
+          "#262233",
+          "#433e55",
+          "#635c7a",
+          "#847d9d",
+          "#a7a0bc",
+          "#cac5dd",
+          "#efebfe"
         ]
       },
       "surface": {
         "role": "neutral",
         "displayName": "Surface",
-        "canonical": "#121925",
-        "oklch": "oklch(21.3% 0.026 261.0)",
+        "canonical": "#141019",
+        "oklch": "oklch(18.2% 0.019 304.8)",
         "tonalRamp": [
-          "#090b10",
-          "#21252c",
-          "#3c424d",
-          "#5a626f",
-          "#7a8391",
-          "#9ea5b2",
-          "#c4c9d3",
-          "#ebeff6"
-        ]
+          "#0c0a0e",
+          "#26242a",
+          "#444049",
+          "#635f6a",
+          "#85808b",
+          "#a7a3ad",
+          "#cbc7d0",
+          "#f0edf4"
+        ],
+        "cssVar": "--surface"
       },
       "surface-raised": {
         "role": "neutral",
         "displayName": "Surface Raised",
-        "canonical": "#1a2231",
-        "oklch": "oklch(25.2% 0.031 262.6)",
+        "canonical": "#1b1524",
+        "oklch": "oklch(21.1% 0.030 302.2)",
         "tonalRamp": [
-          "#080b10",
-          "#20252e",
-          "#3b424f",
-          "#596272",
-          "#798394",
-          "#9da5b4",
-          "#c3c9d5",
-          "#eaeff7"
-        ]
+          "#0c0a10",
+          "#27232d",
+          "#443f4d",
+          "#645e6f",
+          "#857f91",
+          "#a8a2b2",
+          "#cbc6d4",
+          "#f0ecf7"
+        ],
+        "cssVar": "--surface-2"
       },
       "surface-high": {
         "role": "neutral",
         "displayName": "Surface High",
-        "canonical": "#232d3f",
-        "oklch": "oklch(29.6% 0.036 261.9)",
+        "canonical": "#262033",
+        "oklch": "oklch(25.9% 0.036 298.4)",
         "tonalRamp": [
-          "#080b11",
-          "#20252f",
-          "#3a4250",
-          "#576274",
-          "#788397",
-          "#9ca6b6",
-          "#c2cad7",
-          "#e9eff8"
-        ]
+          "#0c0a12",
+          "#26232f",
+          "#443f4f",
+          "#635d72",
+          "#857e94",
+          "#a7a2b5",
+          "#cbc6d6",
+          "#f0ecf9"
+        ],
+        "cssVar": "--surface-3"
       },
       "hairline": {
         "role": "neutral",
         "displayName": "Hairline",
-        "canonical": "#263043",
-        "oklch": "oklch(30.9% 0.037 262.9)",
+        "canonical": "#261f31",
+        "oklch": "oklch(25.6% 0.035 301.9)",
         "tonalRamp": [
-          "#080b12",
-          "#202530",
-          "#3a4251",
-          "#576275",
-          "#788397",
-          "#9ca5b7",
-          "#c2c9d7",
-          "#e9eff9"
-        ]
+          "#0c0911",
+          "#27232e",
+          "#443f4e",
+          "#645d71",
+          "#867e93",
+          "#a8a1b4",
+          "#cbc6d5",
+          "#f0ecf8"
+        ],
+        "cssVar": "--line"
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "canonical": "#352b45",
+        "oklch": "oklch(31.2% 0.047 301.4)",
+        "tonalRamp": [
+          "#0d0913",
+          "#282231",
+          "#453e53",
+          "#655c77",
+          "#877d99",
+          "#a9a0b9",
+          "#ccc5da",
+          "#f1ebfc"
+        ],
+        "cssVar": "--line-2"
       },
       "ink": {
         "role": "neutral",
         "displayName": "Ink",
-        "canonical": "#e7eaf0",
-        "oklch": "oklch(93.6% 0.009 264.5)",
+        "canonical": "#e2dcef",
+        "oklch": "oklch(90.5% 0.026 300.2)",
         "tonalRamp": [
-          "#0a0b0d",
-          "#242528",
-          "#404246",
-          "#5f6166",
-          "#808287",
-          "#a3a5a9",
-          "#c7c9cc",
-          "#edeef1"
-        ]
+          "#0c0a10",
+          "#26232c",
+          "#44404c",
+          "#635e6d",
+          "#847f8f",
+          "#a7a2b0",
+          "#cbc7d3",
+          "#f0edf6"
+        ],
+        "cssVar": "--text"
       },
       "ink-muted": {
         "role": "neutral",
         "displayName": "Ink Muted",
-        "canonical": "#9aa5b8",
-        "oklch": "oklch(71.9% 0.030 261.4)",
+        "canonical": "#9d93b4",
+        "oklch": "oklch(68.3% 0.049 299.0)",
         "tonalRamp": [
-          "#080b10",
-          "#20252e",
-          "#3b424e",
-          "#596271",
-          "#798393",
-          "#9da5b4",
-          "#c3c9d5",
-          "#eaeff7"
-        ]
+          "#0d0914",
+          "#272232",
+          "#453e54",
+          "#655c78",
+          "#867d9a",
+          "#a8a0ba",
+          "#ccc5db",
+          "#f0ebfd"
+        ],
+        "cssVar": "--muted"
       },
       "ink-faint": {
         "role": "neutral",
         "displayName": "Ink Faint",
-        "canonical": "#6b7589",
-        "oklch": "oklch(56.1% 0.033 264.3)",
+        "canonical": "#857b9e",
+        "oklch": "oklch(60.4% 0.054 297.9)",
         "tonalRamp": [
-          "#080b11",
-          "#20252f",
-          "#3b4250",
-          "#596173",
-          "#798395",
-          "#9da5b5",
-          "#c3c9d6",
-          "#eaeff8"
-        ]
+          "#0c0915",
+          "#272134",
+          "#443d56",
+          "#645b7a",
+          "#867c9d",
+          "#a8a0bd",
+          "#cbc5dd",
+          "#f0ebfe"
+        ],
+        "cssVar": "--faint"
       },
-      "soul-white": {
+      "lavender": {
         "role": "primary",
-        "displayName": "Soul White",
-        "canonical": "#c6d3f0",
-        "oklch": "oklch(86.6% 0.043 266.3)",
+        "displayName": "Lavender",
+        "canonical": "#bfaef5",
+        "oklch": "oklch(79.1% 0.101 295.0)",
         "tonalRamp": [
-          "#080b12",
-          "#1f2531",
-          "#3a4253",
-          "#576178",
-          "#77829a",
-          "#9ca5ba",
-          "#c2c9da",
-          "#e9eefa"
-        ]
+          "#0d061d",
+          "#281e41",
+          "#453867",
+          "#655691",
+          "#8677b5",
+          "#a89cd2",
+          "#ccc2ef",
+          "#efebff"
+        ],
+        "cssVar": "--accent"
       },
-      "soul-white-bright": {
+      "lavender-bright": {
         "role": "primary",
-        "displayName": "Soul White Bright",
-        "canonical": "#e9efff",
-        "oklch": "oklch(95.2% 0.022 269.4)",
+        "displayName": "Lavender Bright",
+        "canonical": "#e9e2ff",
+        "oklch": "oklch(92.7% 0.040 296.7)",
         "tonalRamp": [
-          "#0a0b0f",
-          "#22252b",
-          "#3e424b",
-          "#5c616d",
-          "#7d828f",
-          "#a1a5b0",
-          "#c6c9d2",
-          "#eceef5"
-        ]
+          "#0c0912",
+          "#262330",
+          "#433f51",
+          "#635d74",
+          "#847e96",
+          "#a7a1b7",
+          "#cac6d8",
+          "#efecfa"
+        ],
+        "cssVar": "--accent-strong"
       },
-      "relic-gold": {
+      "essence": {
+        "role": "primary",
+        "displayName": "Essence",
+        "canonical": "#ece6fa",
+        "oklch": "oklch(93.6% 0.027 299.5)",
+        "tonalRamp": [
+          "#0c0a10",
+          "#26232c",
+          "#43404c",
+          "#635e6e",
+          "#847f90",
+          "#a7a2b1",
+          "#cac7d3",
+          "#f0edf6"
+        ],
+        "cssVar": "--essence (also --done)"
+      },
+      "essence-glow": {
+        "role": "primary",
+        "displayName": "Essence Glow",
+        "canonical": "rgb(228 217 255 / 0.35)",
+        "tonalRamp": [
+          "#0d0915",
+          "#272133",
+          "#453d55",
+          "#655b7a",
+          "#867c9c",
+          "#a8a0bc",
+          "#ccc5dd",
+          "#f0ebfe"
+        ],
+        "cssVar": "--essence-glow"
+      },
+      "pale-gold": {
         "role": "secondary",
-        "displayName": "Relic Gold",
-        "canonical": "#e5c46b",
-        "oklch": "oklch(83.1% 0.115 89.5)",
+        "displayName": "Pale Gold",
+        "canonical": "#e6c987",
+        "oklch": "oklch(84.6% 0.090 86.8)",
         "tonalRamp": [
           "#130900",
-          "#322300",
-          "#543f00",
-          "#795d00",
-          "#9b7f2c",
-          "#baa365",
-          "#dac898",
-          "#fbeecc"
-        ]
+          "#312300",
+          "#523f0b",
+          "#765e21",
+          "#987f44",
+          "#b8a371",
+          "#d9c79f",
+          "#fbedcd"
+        ],
+        "cssVar": "--gold"
       },
-      "moss-done": {
+      "infection-orange": {
         "role": "tertiary",
-        "displayName": "Moss",
-        "canonical": "#79c9a5",
-        "oklch": "oklch(77.4% 0.095 163.7)",
+        "displayName": "Infection Orange",
+        "canonical": "#e0833a",
+        "oklch": "oklch(69.8% 0.143 55.4)",
         "tonalRamp": [
-          "#001007",
-          "#022d1e",
-          "#134e38",
-          "#277154",
-          "#4b9374",
-          "#7bb399",
-          "#a9d5c0",
-          "#d8f7e8"
-        ]
-      },
-      "ember-warn": {
-        "role": "tertiary",
-        "displayName": "Ember",
-        "canonical": "#e9a35c",
-        "oklch": "oklch(76.9% 0.121 64.7)",
-        "tonalRamp": [
-          "#180600",
-          "#3b1c00",
-          "#623600",
-          "#8b5101",
-          "#af7332",
-          "#cc9968",
-          "#e9c09a",
-          "#ffe9cd"
-        ]
+          "#1c0300",
+          "#3d1a00",
+          "#653204",
+          "#934b03",
+          "#b86d33",
+          "#db925e",
+          "#f8ba90",
+          "#feeade"
+        ],
+        "cssVar": "--warn"
       },
       "rose-danger": {
         "role": "tertiary",
         "displayName": "Rose",
-        "canonical": "#e77b7b",
-        "oklch": "oklch(70.4% 0.134 21.0)",
+        "canonical": "#ef8a8a",
+        "oklch": "oklch(74.1% 0.123 20.4)",
         "tonalRamp": [
-          "#1d0103",
-          "#431114",
-          "#6d282a",
-          "#9b3f42",
-          "#c16162",
-          "#dd8c8a",
-          "#f7b6b4",
-          "#ffe1df"
+          "#1f0002",
+          "#441014",
+          "#6c292b",
+          "#974245",
+          "#bd6465",
+          "#db8c8b",
+          "#f8b5b4",
+          "#fee9e8"
+        ],
+        "cssVar": "--danger"
+      },
+      "locked-violet": {
+        "role": "neutral",
+        "displayName": "Locked Violet",
+        "canonical": "#6b6182",
+        "oklch": "oklch(51.5% 0.053 298.4)",
+        "tonalRamp": [
+          "#0d0915",
+          "#272133",
+          "#453d55",
+          "#655b7a",
+          "#867c9c",
+          "#a8a0bc",
+          "#cbc5dd",
+          "#f0ebfe"
+        ],
+        "cssVar": "--locked"
+      },
+      "shade-black": {
+        "role": "neutral",
+        "displayName": "Shade Black",
+        "canonical": "#050308",
+        "oklch": "oklch(10.6% 0.018 305.2)",
+        "tonalRamp": [
+          "#0c0a0e",
+          "#26242a",
+          "#444048",
+          "#635f69",
+          "#84808a",
+          "#a7a3ac",
+          "#cbc7cf",
+          "#f0edf3"
         ]
       },
-      "locked-slate": {
+      "on-light": {
         "role": "neutral",
-        "displayName": "Locked Slate",
-        "canonical": "#5e687c",
-        "oklch": "oklch(51.6% 0.034 264.2)",
+        "displayName": "On Light",
+        "canonical": "#120d1a",
+        "oklch": "oklch(17.2% 0.027 301.3)",
         "tonalRamp": [
-          "#080b11",
-          "#20252f",
-          "#3b4250",
-          "#586173",
-          "#798396",
-          "#9da5b5",
-          "#c3c9d6",
-          "#eaeff8"
-        ]
-      },
-      "on-soul": {
-        "role": "neutral",
-        "displayName": "Ink on Soul White",
-        "canonical": "#0b0f17",
-        "oklch": "oklch(16.8% 0.018 263.9)",
-        "tonalRamp": [
-          "#0a0b0e",
-          "#22252a",
-          "#3e4249",
-          "#5c616b",
-          "#7d828d",
-          "#a1a5ae",
-          "#c6c9d0",
-          "#eceef3"
-        ]
+          "#0c0a10",
+          "#26232c",
+          "#443f4c",
+          "#645e6e",
+          "#857f90",
+          "#a7a2b1",
+          "#cbc7d3",
+          "#f0edf6"
+        ],
+        "cssVar": "--on-light"
       },
       "on-gold": {
         "role": "neutral",
-        "displayName": "Ink on Relic Gold",
+        "displayName": "On Gold",
         "canonical": "#1b1406",
         "oklch": "oklch(19.6% 0.028 84.1)",
         "tonalRamp": [
-          "#0d0b06",
-          "#29251c",
-          "#474136",
+          "#0e0b05",
+          "#29241b",
+          "#474135",
           "#686051",
           "#8a8171",
-          "#aba497",
-          "#cec8be",
-          "#f2eee6"
+          "#aba496",
+          "#cfc8bc",
+          "#f3eee4"
         ]
       },
-      "on-moss": {
+      "on-orange": {
         "role": "neutral",
-        "displayName": "Ink on Moss",
-        "canonical": "#06140e",
-        "oklch": "oklch(17.6% 0.024 165.1)",
+        "displayName": "On Orange",
+        "canonical": "#1c1006",
+        "oklch": "oklch(18.7% 0.028 61.3)",
         "tonalRamp": [
-          "#080c0a",
-          "#1f2723",
-          "#394540",
-          "#56655e",
-          "#77877f",
-          "#9ba9a2",
-          "#c1ccc7",
-          "#e9f1ed"
+          "#0f0a06",
+          "#2c231c",
+          "#4b4036",
+          "#6c5e53",
+          "#8e7f73",
+          "#b0a298",
+          "#d2c7be",
+          "#f6ede5"
         ]
       }
     },
     "typographyMeta": {
-      "display": {
-        "displayName": "Display",
-        "purpose": "Big totals on the completion, everything and achievement overviews."
+      "area-name": {
+        "displayName": "Area Name",
+        "purpose": "The place you are, on Here only; Lavender Bright, balanced wrap."
+      },
+      "whisper-feature": {
+        "displayName": "Whisper Feature",
+        "purpose": "Italic. A whisper on the featured card, Essence with a 14px Essence Glow text-shadow.",
+        "fontStyle": "italic"
+      },
+      "whisper": {
+        "displayName": "Whisper",
+        "purpose": "Italic. A whisper on a standard card; fragments between ellipses.",
+        "fontStyle": "italic"
+      },
+      "further-label": {
+        "displayName": "Further Label",
+        "purpose": "Italic. The Further fold label, Lavender Bright.",
+        "fontStyle": "italic"
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Screen headings; the area name on Here."
+        "purpose": "Screen headings (h1)."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Card and sheet headings; the top bar title."
+        "purpose": "Card and sheet headings (h2)."
+      },
+      "feature-name": {
+        "displayName": "Feature Name",
+        "purpose": "The name under the featured plate."
+      },
+      "subtitle": {
+        "displayName": "Subtitle",
+        "purpose": "Small headings (h3)."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Guide text and paragraphs; item names at 550."
+        "purpose": "Guide text and paragraphs."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Ladder steps and Got it."
       },
       "body-small": {
         "displayName": "Body Small",
-        "purpose": "Explanations, chips, secondary paragraphs."
-      },
-      "meta": {
-        "displayName": "Meta",
-        "purpose": "Sub-lines under names: area, category, count."
+        "purpose": "Explanations and chips."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Uppercase section titles; the only uppercase text."
+        "purpose": "Uppercase list headings (Heads-up, Where next); never an eyebrow."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Sub-lines under names."
+      },
+      "tiny": {
+        "displayName": "Tiny",
+        "purpose": "Fine print."
+      },
+      "badge": {
+        "displayName": "Badge",
+        "purpose": "Badges."
       },
       "nav-label": {
         "displayName": "Nav Label",
@@ -345,215 +445,244 @@
     },
     "shadows": [
       {
+        "name": "plate-glow",
+        "value": "0 6px 26px -6px rgb(228 217 255 / 0.35)",
+        "purpose": "A lit silhouette plate (found, heard or opened)."
+      },
+      {
+        "name": "whisper-glow",
+        "value": "text-shadow: 0 0 14px rgb(228 217 255 / 0.35)",
+        "purpose": "Whisper text."
+      },
+      {
+        "name": "shade-rim",
+        "value": "drop-shadow(0 0 1px color-mix(in srgb, var(--essence) 22%, transparent))",
+        "purpose": "Outline of a category glyph in shadow; 40% on a named shape; 70% plus drop-shadow(0 0 8px var(--essence-glow)) when lit."
+      },
+      {
         "name": "toast-lift",
         "value": "0 8px 24px #0008",
         "purpose": "The undo toast above the bottom nav."
       },
       {
-        "name": "earned-glow",
-        "value": "0 0 0 1px color-mix(in srgb, var(--gold) 30%, transparent), 0 0 14px color-mix(in srgb, var(--gold) 20%, transparent)",
-        "purpose": "A Tracker tile whose achievement looks earned."
-      },
-      {
         "name": "gold-inset",
         "value": "inset 0 0 0 1px color-mix(in srgb, var(--gold) 50%, transparent)",
-        "purpose": "An achievement picture once earned."
+        "purpose": "An earned achievement picture."
       },
       {
         "name": "nav-glow",
         "value": "drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 60%, transparent))",
-        "purpose": "The active bottom-nav icon (filter)."
+        "purpose": "The active bottom-nav icon."
       },
       {
-        "name": "scroll-fade",
-        "value": "0 -12px 12px -4px var(--bg)",
-        "purpose": "Fades content under a sticky bottom edge."
+        "name": "frosted-bars",
+        "value": "backdrop-filter: blur(10px); top bar color-mix(in srgb, var(--bg) 88%, transparent); bottom nav color-mix(in srgb, var(--surface) 94%, transparent)",
+        "purpose": "The fixed top bar and bottom nav."
       },
       {
-        "name": "focus-ring",
-        "value": "outline: 2px solid var(--accent); outline-offset: 2px",
-        "purpose": "Every :focus-visible."
-      },
-      {
-        "name": "frosted-bar",
-        "value": "backdrop-filter: blur(10px)",
-        "purpose": "Top bar (88% Night Ground) and bottom nav (94% Surface)."
-      },
-      {
-        "name": "sheet-backdrop",
-        "value": "background: rgb(4 6 10 / 0.6); backdrop-filter: blur(2px)",
-        "purpose": "Behind the bottom sheet."
+        "name": "dream-glow-ground",
+        "value": "radial-gradient(120% 55% at 50% -12%, #1d1530 0%, var(--bg) 62%) fixed",
+        "purpose": "The body background."
       }
     ],
     "motion": [
       {
-        "name": "sheet-rise",
-        "value": "translateY(30px) + opacity 0 → rest, 0.18s ease-out",
-        "purpose": "Bottom sheet opening."
+        "name": "whisper-surface",
+        "value": "900ms cubic-bezier(0.22, 1, 0.36, 1) both; from opacity 0, blur(5px), translateY(3px)",
+        "purpose": "Each whisper fragment surfacing."
       },
       {
-        "name": "tile-light",
-        "value": "transition: filter 0.2s",
-        "purpose": "Tracker tile picture lighting up."
+        "name": "whisper-stagger",
+        "value": "320ms",
+        "purpose": "Delay between whisper fragments (calc(var(--i) * 320ms))."
+      },
+      {
+        "name": "plate-light",
+        "value": "box-shadow 700ms ease-out, border-color 700ms ease-out",
+        "purpose": "A plate lighting up."
+      },
+      {
+        "name": "sheet-rise",
+        "value": "0.18s ease-out",
+        "purpose": "The bottom sheet opening."
+      },
+      {
+        "name": "press-scale",
+        "value": "scale(0.96)",
+        "purpose": "A waiting plate pressed."
       },
       {
         "name": "reduced-motion",
         "value": "@media (prefers-reduced-motion: reduce) { transition: none; animation: none }",
-        "purpose": "Turns off all motion."
+        "purpose": "No motion at all; whispers appear without surfacing."
       }
     ],
     "breakpoints": [
       {
         "name": "page-max",
         "value": "760px"
-      },
-      {
-        "name": "small-phone",
-        "value": "360px (tested floor)"
       }
     ]
   },
   "components": [
     {
+      "name": "Silhouette Plate",
+      "kind": "custom",
+      "refersTo": "silhouette-plate",
+      "description": "Signature: a thing on a round dream plate. Unlit holds a shadow glyph; lit (found, heard or opened) glows with essence.",
+      "html": "<div class=\"ds-plates\"><span class=\"ds-plate\"><svg width=\"52\" height=\"52\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3a9 9 0 100 18 9 9 0 000-18zM9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1.2-1.5 2.5M12 17h.01\"/></svg></span><span class=\"ds-plate ds-lit\"><svg width=\"52\" height=\"52\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11\"/></svg></span></div>",
+      "css": ".ds-plates{display:flex;gap:16px;padding:16px;background:#0d0a13}.ds-plate{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#262033,#141019 72%);border:1px solid #352b45;color:#0d0a13;transition:box-shadow 700ms ease-out,border-color 700ms ease-out}.ds-plate svg{filter:drop-shadow(0 0 1px rgb(236 230 250 / 0.22))}.ds-plate:hover{border-color:#6b6182}.ds-plate.ds-lit{border-color:color-mix(in srgb,#ece6fa 30%,#352b45);background:radial-gradient(circle at 50% 42%,color-mix(in srgb,#ece6fa 16%,#262033),#141019 74%);box-shadow:0 6px 26px -6px rgb(228 217 255 / 0.35);color:#050308}.ds-plate.ds-lit svg{filter:drop-shadow(0 0 6px rgb(228 217 255 / 0.35))}@media (prefers-reduced-motion:reduce){.ds-plate{transition:none}}"
+    },
+    {
+      "name": "Featured Hint Card",
+      "kind": "card",
+      "refersTo": "hint-card-feature",
+      "description": "The one thing Here offers: plate, name, whisper and the ladder, centred on a 22px card.",
+      "html": "<article class=\"ds-feature\"><span class=\"ds-fplate\"></span><div class=\"ds-fname\">Undiscovered journal entry</div><div class=\"ds-fsub\">Hunter's Journal · King's Pass</div><p class=\"ds-fwhisper\"><span>…prey that roams…</span> <span>…the hunter wants more…</span></p><div class=\"ds-factions\"><button class=\"ds-fgot\">Got it</button><button class=\"ds-fstep\">Hint</button><button class=\"ds-fhide\" aria-label=\"Hide again\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 3l18 18M10.6 6.1A9.8 9.8 0 0112 6c6 0 10 6 10 6a17 17 0 01-3.3 3.8M6.4 7.5C3.8 9.3 2 12 2 12s4 6 10 6c1.4 0 2.7-.3 3.9-.8\"/></svg></button></div></article>",
+      "css": ".ds-feature{background:#141019;border:1px solid #352b45;border-radius:22px;padding:20px 16px 16px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;color:#e2dcef;font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif;max-width:360px}.ds-fplate{width:104px;height:104px;border-radius:50%;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,#ece6fa 16%,#262033),#141019 74%);border:1px solid color-mix(in srgb,#ece6fa 30%,#352b45);box-shadow:0 6px 26px -6px rgb(228 217 255 / 0.35)}.ds-fname{font-size:1.08rem;font-weight:600}.ds-fsub{font-size:0.78rem;color:#9d93b4}.ds-fwhisper{margin:0;max-width:34ch;font-family:Alegreya,Georgia,'Times New Roman',serif;font-style:italic;font-size:1.3rem;line-height:1.45;letter-spacing:0.01em;color:#ece6fa;text-shadow:0 0 14px rgb(228 217 255 / 0.35)}.ds-fwhisper span{display:inline-block;animation:ds-surface 900ms cubic-bezier(0.22,1,0.36,1) both}.ds-fwhisper span+span{animation-delay:320ms}@keyframes ds-surface{from{opacity:0;filter:blur(5px);transform:translateY(3px)}}.ds-factions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.ds-fgot,.ds-fstep,.ds-fhide{font:inherit;font-size:0.88rem;font-weight:600;min-height:40px;padding:0 14px;border-radius:999px;background:transparent;cursor:pointer}.ds-fgot{border:1px solid color-mix(in srgb,#ece6fa 34%,#352b45);color:#ece6fa}.ds-fstep,.ds-fhide{border:1px solid #352b45;color:#e2dcef}.ds-fhide{position:relative;width:40px;padding:0;display:grid;place-items:center}.ds-fhide svg{color:#9d93b4}.ds-fhide::after{content:'';position:absolute;inset:-5px;border-radius:50%}.ds-fstep:hover,.ds-fhide:hover{border-color:#6b6182}.ds-fgot:active{background:color-mix(in srgb,#ece6fa 10%,transparent)}.ds-fstep:active,.ds-fhide:active{background:#1b1524}.ds-fgot:focus-visible,.ds-fstep:focus-visible,.ds-fhide:focus-visible{outline:2px solid #bfaef5;outline-offset:2px}@media (prefers-reduced-motion:reduce){.ds-fwhisper span{animation:none}}"
+    },
+    {
+      "name": "Ladder Step",
+      "kind": "button",
+      "refersTo": "ladder-step",
+      "description": "One spoiler step: Whisper, Hint or Full guide; Hide returns to spoiler-free.",
+      "html": "<div class=\"ds-ladder\"><button class=\"ds-step\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z\"/></svg>Full guide</button><button class=\"ds-step\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 3l18 18M10.6 6.1A9.8 9.8 0 0112 6c6 0 10 6 10 6a17 17 0 01-3.3 3.8M6.4 7.5C3.8 9.3 2 12 2 12s4 6 10 6c1.4 0 2.7-.3 3.9-.8\"/></svg>Hide</button></div>",
+      "css": ".ds-ladder{display:flex;gap:8px;padding:12px;background:#141019}.ds-step{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif;font-size:0.88rem;font-weight:600;border:1px solid #352b45;background:transparent;color:#e2dcef;cursor:pointer}.ds-step svg{color:#9d93b4}.ds-step:hover{border-color:#6b6182}.ds-step:active{background:#1b1524}.ds-step:focus-visible{outline:2px solid #bfaef5;outline-offset:2px}"
+    },
+    {
+      "name": "Got It",
+      "kind": "button",
+      "refersTo": "got-it",
+      "description": "Marks the thing; an essence outline that fills solid essence once done.",
+      "html": "<div class=\"ds-gots\"><button class=\"ds-got\">Got it</button><button class=\"ds-got ds-on\" aria-pressed=\"true\">Done</button></div>",
+      "css": ".ds-gots{display:flex;gap:8px;padding:12px;background:#141019}.ds-got{min-height:40px;padding:0 14px;border-radius:999px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif;font-size:0.88rem;font-weight:600;background:transparent;border:1px solid color-mix(in srgb,#ece6fa 34%,#352b45);color:#ece6fa;cursor:pointer}.ds-got:hover{border-color:color-mix(in srgb,#ece6fa 50%,#352b45)}.ds-got:active{background:color-mix(in srgb,#ece6fa 10%,transparent)}.ds-got:focus-visible{outline:2px solid #bfaef5;outline-offset:2px}.ds-got.ds-on{background:#ece6fa;color:#120d1a}"
+    },
+    {
       "name": "Button",
       "kind": "button",
       "refersTo": "button",
-      "description": "Default action: plain, sturdy, 48px.",
-      "html": "<button class=\"ds-btn\">Download backup</button>",
-      "css": ".ds-btn { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif; display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:0 16px; border-radius:10px; background:#1a2231; border:1px solid #263043; color:#e7eaf0; font-size:16px; font-weight:600; cursor:pointer; } .ds-btn:hover { background:#232d3f; } .ds-btn:active { background:#121925; } .ds-btn:focus-visible { outline: 2px solid #c6d3f0; outline-offset: 2px; } .ds-btn:disabled { opacity:.5; }"
+      "description": "A 48px pill; primary fills Lavender.",
+      "html": "<div class=\"ds-btns\"><button class=\"ds-btn\">Change</button><button class=\"ds-btn ds-primary\">Continue</button><button class=\"ds-btn ds-danger\">Reset</button></div>",
+      "css": ".ds-btns{display:flex;gap:8px;padding:12px;background:#0d0a13}.ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 16px;border-radius:999px;background:#1b1524;border:1px solid #352b45;color:#e2dcef;font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif;font-size:1rem;font-weight:600;cursor:pointer}.ds-btn:hover{border-color:#6b6182}.ds-btn:active{background:#262033}.ds-btn:focus-visible{outline:2px solid #bfaef5;outline-offset:2px}.ds-btn.ds-primary{background:#bfaef5;color:#120d1a;border-color:#bfaef5}.ds-btn.ds-danger{color:#ef8a8a}"
     },
     {
-      "name": "Primary Button",
-      "kind": "button",
-      "refersTo": "button-primary",
-      "description": "The one main action on a screen, filled Soul White.",
-      "html": "<button class=\"ds-btn-primary\">Start tracking</button>",
-      "css": ".ds-btn-primary { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif; display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 16px; border-radius:10px; background:#c6d3f0; border:1px solid #c6d3f0; color:#0b0f17; font-size:16px; font-weight:600; cursor:pointer; } .ds-btn-primary:hover { background:#e9efff; } .ds-btn-primary:active { background:#aebbd8; } .ds-btn-primary:focus-visible { outline: 2px solid #c6d3f0; outline-offset: 2px; }"
-    },
-    {
-      "name": "Danger Button",
-      "kind": "button",
-      "refersTo": "button-danger",
-      "description": "Destructive actions such as Reset progress or Replace all.",
-      "html": "<button class=\"ds-btn-danger\">Reset progress</button>",
-      "css": ".ds-btn-danger { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif; display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 16px; border-radius:10px; background:#1a2231; border:1px solid #263043; color:#e77b7b; font-size:16px; font-weight:600; cursor:pointer; } .ds-btn-danger:hover { background:#232d3f; } .ds-btn-danger:focus-visible { outline: 2px solid #c6d3f0; outline-offset: 2px; }"
-    },
-    {
-      "name": "Filter Chips",
+      "name": "Chip",
       "kind": "chip",
       "refersTo": "chip",
-      "description": "Pill filters and scopes; pressed fills Soul White.",
-      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">All</button><button class=\"ds-chip\" aria-pressed=\"false\">Missing</button><button class=\"ds-chip\" aria-pressed=\"false\">In reach</button></div>",
-      "css": ".ds-chips { display:flex; gap:8px; } .ds-chip { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif; display:inline-flex; align-items:center; min-height:36px; padding:0 12px; border-radius:999px; background:#1a2231; border:1px solid #263043; color:#9aa5b8; font-size:13.6px; white-space:nowrap; cursor:pointer; } .ds-chip:hover { color:#e7eaf0; } .ds-chip[aria-pressed=\"true\"] { background:#c6d3f0; border-color:#c6d3f0; color:#0b0f17; font-weight:600; } .ds-chip:focus-visible { outline: 2px solid #c6d3f0; outline-offset: 2px; }"
+      "description": "A 36px toggle pill; pressed is an essence hairline, not a fill.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">Follow me</button><button class=\"ds-chip\" aria-pressed=\"false\">Screen on</button><a class=\"ds-chip\" href=\"#\">Area</a></div>",
+      "css": ".ds-chips{display:flex;gap:8px;padding:12px;background:#0d0a13}.ds-chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;background:#1b1524;border:1px solid #352b45;font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif;font-size:0.85rem;color:#9d93b4;white-space:nowrap;text-decoration:none;cursor:pointer}.ds-chip:hover{border-color:#6b6182}.ds-chip:focus-visible{outline:2px solid #bfaef5;outline-offset:2px}.ds-chip[aria-pressed='true']{background:color-mix(in srgb,#ece6fa 9%,#1b1524);color:#ece6fa;border-color:color-mix(in srgb,#ece6fa 55%,#352b45);font-weight:600}"
     },
     {
-      "name": "Hint Card",
-      "kind": "card",
-      "refersTo": "hint-card",
-      "description": "Signature: an unfound item with its spoiler ladder and Got it.",
-      "html": "<article class=\"ds-hint\"><div class=\"ds-hint-top\"><div class=\"ds-hint-art\">?</div><div class=\"ds-hint-title\"><button class=\"ds-hint-ask\">Undiscovered charm</button><span class=\"ds-hint-sub\">Greenpath · In reach</span></div></div><div class=\"ds-hint-guide\"><span class=\"ds-dots\"><i class=\"on\"></i><i></i><i></i></span><p>A short hint says where to look, without naming the thing.</p></div><div class=\"ds-hint-actions\"><button class=\"ds-step\">Full guide</button><button class=\"ds-step\">Hide</button><span style=\"flex:1\"></span><button class=\"ds-got\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg>Got it</button></div></article>",
-      "css": ".ds-hint { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif; background:#121925; border:1px solid #263043; border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:8px; color:#e7eaf0; max-width:420px; } .ds-hint-top { display:flex; align-items:center; gap:10px; } .ds-hint-art { flex:0 0 52px; height:52px; border-radius:12px; display:grid; place-items:center; background:radial-gradient(circle at 50% 40%, #232d3f, #1a2231); color:#c6d3f0; font-weight:700; } .ds-hint-title { display:flex; flex-direction:column; min-width:0; } .ds-hint-ask { font:inherit; font-weight:600; color:#e7eaf0; background:none; border:0; padding:0; text-align:left; text-decoration:underline dotted #6b7589; text-underline-offset:3px; cursor:pointer; } .ds-hint-sub { font-size:12.5px; color:#9aa5b8; } .ds-hint-guide { display:flex; gap:10px; align-items:flex-start; } .ds-hint-guide p { margin:0; flex:1; font-size:16px; line-height:1.4; } .ds-dots { display:flex; flex-direction:column; gap:3px; padding-top:5px; } .ds-dots i { width:6px; height:6px; border-radius:50%; background:#232d3f; } .ds-dots i.on { background:#c6d3f0; } .ds-hint-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; } .ds-step, .ds-got { font:inherit; display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:0 14px; border-radius:999px; font-size:14px; font-weight:600; border:1px solid #263043; background:#1a2231; color:#9aa5b8; cursor:pointer; } .ds-step:hover { color:#e7eaf0; } .ds-got { background:color-mix(in srgb, #79c9a5 16%, #1a2231); border-color:color-mix(in srgb, #79c9a5 45%, #263043); color:#79c9a5; } .ds-got:active { background:#79c9a5; color:#06140e; } .ds-step:focus-visible { outline: 2px solid #c6d3f0; outline-offset: 2px; } .ds-got:focus-visible { outline: 2px solid #c6d3f0; outline-offset: 2px; } .ds-hint-ask:focus-visible { outline: 2px solid #c6d3f0; outline-offset: 2px; }"
-    },
-    {
-      "name": "Item Row",
+      "name": "Badges",
       "kind": "custom",
-      "refersTo": "card",
-      "description": "A list row with the done checkbox: empty, done and locked.",
-      "html": "<div class=\"ds-list\"><div class=\"ds-row\"><button class=\"ds-check on\" aria-label=\"Done\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg></button><span class=\"ds-row-main\"><span class=\"ds-row-name\">Mothwing Cloak</span><span class=\"ds-row-sub\">Greenpath · Ability</span></span></div><div class=\"ds-row\"><button class=\"ds-check\" aria-label=\"Not done\"></button><span class=\"ds-row-main\"><span class=\"ds-row-name\">Vengeful Spirit</span><span class=\"ds-row-sub\">Forgotten Crossroads · Spell</span></span></div><div class=\"ds-row dim\"><button class=\"ds-check\" aria-label=\"Locked\"></button><span class=\"ds-row-main\"><span class=\"ds-row-name\">Undiscovered key</span><span class=\"ds-row-sub\">City of Tears · Locked</span></span></div></div>",
-      "css": ".ds-list { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif; background:#121925; border:1px solid #263043; border-radius:14px; overflow:hidden; color:#e7eaf0; max-width:420px; } .ds-list > * + * { border-top:1px solid #263043; } .ds-row { display:flex; align-items:stretch; min-height:58px; } .ds-row.dim { opacity:.55; } .ds-check { flex:0 0 56px; display:grid; place-items:center; position:relative; background:none; border:0; color:#06140e; cursor:pointer; } .ds-check::before { content:\"\"; position:absolute; width:28px; height:28px; border-radius:8px; border:2px solid #5e687c; box-sizing:border-box; } .ds-check.on::before { background:#79c9a5; border-color:#79c9a5; } .ds-check svg { position:relative; } .ds-check:focus-visible { outline: 2px solid #c6d3f0; outline-offset: 2px; } .ds-row-main { flex:1; display:flex; flex-direction:column; justify-content:center; padding:8px 12px 8px 0; min-width:0; } .ds-row-main:active { background:#1a2231; } .ds-row-name { font-weight:550; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .ds-check.on + .ds-row-main .ds-row-name { color:#9aa5b8; } .ds-row-sub { font-size:12.5px; color:#9aa5b8; }"
+      "refersTo": "badge",
+      "description": "Small pills: plain, earned (gold), done (essence), warn (Infection orange).",
+      "html": "<div class=\"ds-badges\"><span class=\"ds-badge\">Locked</span><span class=\"ds-badge ds-gold\">1%</span><span class=\"ds-badge ds-done\">Done</span><span class=\"ds-badge ds-warn\">Missable</span></div>",
+      "css": ".ds-badges{display:flex;gap:8px;padding:12px;background:#141019}.ds-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif;font-size:0.72rem;font-weight:600;background:#262033;color:#9d93b4}.ds-badge.ds-gold{background:#e6c987;color:#1b1406}.ds-badge.ds-done{background:#ece6fa;color:#120d1a}.ds-badge.ds-warn{background:#e0833a;color:#1c1006}"
     },
     {
-      "name": "Tracker Tiles",
-      "kind": "custom",
-      "refersTo": "tracker-tile",
-      "description": "Signature: the picture wall where light tells state (done, reachable, locked, earned).",
-      "html": "<div class=\"ds-tiles\"><div class=\"ds-tile full\"><span class=\"ds-tick\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg></span><span class=\"ds-pic\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z\"/></svg></span><span class=\"ds-label\">Done</span></div><div class=\"ds-tile available\"><span class=\"ds-pic\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z\"/></svg></span><span class=\"ds-label\">In reach</span></div><div class=\"ds-tile locked\"><span class=\"ds-lock\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 017 0v3\"/></svg></span><span class=\"ds-pic\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z\"/></svg></span><span class=\"ds-label\">Locked</span></div><div class=\"ds-tile ready\"><span class=\"ds-tick gold\">!</span><span class=\"ds-pic gold\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z\"/></svg></span><span class=\"ds-label\">Looks earned</span></div><div class=\"ds-tile ach-full\"><span class=\"ds-tick gold\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg></span><span class=\"ds-pic gold\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z\"/></svg></span><span class=\"ds-label\">Confirmed</span></div></div>",
-      "css": ".ds-tiles { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif; display:grid; grid-template-columns:repeat(auto-fill, minmax(76px, 1fr)); gap:8px; max-width:440px; } .ds-tile { position:relative; display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px 4px 6px; border-radius:12px; background:#121925; border:1px solid #263043; min-height:92px; } .ds-pic { width:48px; height:48px; display:grid; place-items:center; color:#9aa5b8; filter:grayscale(.85) brightness(.7); } .ds-label { font-size:11px; color:#9aa5b8; text-align:center; } .ds-tile.full { border-color:color-mix(in srgb, #79c9a5 50%, #263043); background:radial-gradient(circle at 50% 35%, color-mix(in srgb, #79c9a5 14%, #121925), #121925 70%); } .ds-tile.full .ds-pic { filter:none; color:#e7eaf0; } .ds-tile.full .ds-label { color:#e7eaf0; } .ds-tile.available { border-color:color-mix(in srgb, #c6d3f0 35%, #263043); } .ds-tile.available .ds-pic { filter:grayscale(.4) brightness(.9); } .ds-tile.locked .ds-pic { filter:grayscale(1) brightness(.45); } .ds-tile.ready { border-color:color-mix(in srgb, #e5c46b 70%, #263043); box-shadow:0 0 0 1px color-mix(in srgb, #e5c46b 30%, transparent), 0 0 14px color-mix(in srgb, #e5c46b 20%, transparent); } .ds-tile.ready .ds-pic { filter:none; } .ds-tile.ach-full { border-color:color-mix(in srgb, #e5c46b 55%, #263043); background:radial-gradient(circle at 50% 35%, color-mix(in srgb, #e5c46b 14%, #121925), #121925 70%); } .ds-tile.ach-full .ds-pic { filter:none; } .ds-pic.gold { color:#e5c46b; } .ds-tick, .ds-lock { position:absolute; top:5px; right:5px; font-size:10px; font-weight:700; } .ds-tick { width:18px; height:18px; border-radius:50%; display:grid; place-items:center; background:#79c9a5; color:#06140e; } .ds-tick svg { width:12px; height:12px; } .ds-tick.gold { background:#e5c46b; color:#1b1406; } .ds-lock { color:#6b7589; }"
-    },
-    {
-      "name": "Search Input",
+      "name": "Area Name and Field",
       "kind": "input",
-      "refersTo": "input",
-      "description": "The Got something? field and every search box.",
-      "html": "<input class=\"ds-input\" type=\"search\" placeholder=\"Got something? Type a name\" aria-label=\"Got something?\">",
-      "css": ".ds-input { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif; width:100%; max-width:420px; min-height:48px; background:#1a2231; border:1px solid #263043; border-radius:10px; padding:10px 12px; color:#e7eaf0; font-size:16px; box-sizing:border-box; } .ds-input::placeholder { color:#6b7589; } .ds-input:hover { border-color:#5e687c; } .ds-input:focus-visible { outline: 2px solid #c6d3f0; outline-offset: 2px; }"
+      "refersTo": "quick-find",
+      "description": "Here's head: the area name in Alegreya with Change, then the Got something? field.",
+      "html": "<div class=\"ds-where\"><div class=\"ds-place\"><h1 class=\"ds-area\">Greenpath</h1><button class=\"ds-change\">Change</button></div><label class=\"ds-box\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4\"/></svg><input type=\"search\" placeholder=\"Got something? Type its name\"></label></div>",
+      "css": ".ds-where{display:flex;flex-direction:column;gap:12px;padding:16px 14px;background:radial-gradient(120% 55% at 50% -12%,#1d1530 0%,#0d0a13 62%);font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif}.ds-place{display:flex;align-items:flex-end;gap:12px}.ds-area{flex:1;margin:0;font-family:Alegreya,Georgia,'Times New Roman',serif;font-weight:600;font-size:2.1rem;line-height:1.05;color:#e9e2ff;text-wrap:balance}.ds-change{min-height:48px;padding:0 16px;border-radius:999px;background:#1b1524;border:1px solid #352b45;color:#e2dcef;font:inherit;font-weight:600;cursor:pointer}.ds-change:hover{border-color:#6b6182}.ds-change:focus-visible{outline:2px solid #bfaef5;outline-offset:2px}.ds-box{display:flex;align-items:center;gap:8px;padding:0 6px 0 12px;background:#1b1524;border:1px solid #261f31;border-radius:16px;color:#9d93b4}.ds-box:focus-within{outline:2px solid #bfaef5;outline-offset:2px}.ds-box input{flex:1;min-height:48px;border:0;background:transparent;color:#e2dcef;font:inherit;outline:none}.ds-box input::placeholder{color:#857b9e}"
     },
     {
-      "name": "Bottom Navigation",
+      "name": "Further Fold",
+      "kind": "custom",
+      "refersTo": "further-fold",
+      "description": "The fold that holds everything beyond this place.",
+      "html": "<button class=\"ds-further\" aria-expanded=\"false\"><span class=\"ds-fgrow\"><span class=\"ds-flabel\">Further</span><span class=\"ds-fnote\">most in reach: Fungal Wastes · 3 maybe here</span></span><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 5l7 7-7 7\"/></svg></button>",
+      "css": ".ds-further{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 4px;border:0;border-top:1px solid #261f31;background:#0d0a13;color:#e2dcef;text-align:left;font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif;cursor:pointer}.ds-further:focus-visible{outline:2px solid #bfaef5;outline-offset:2px}.ds-further:hover .ds-flabel{color:#ece6fa}.ds-fgrow{flex:1}.ds-flabel{display:block;font-family:Alegreya,Georgia,'Times New Roman',serif;font-style:italic;font-size:1.15rem;color:#e9e2ff}.ds-fnote{display:block;font-size:0.85rem;color:#9d93b4}"
+    },
+    {
+      "name": "Bottom Nav",
       "kind": "nav",
       "refersTo": "bottom-nav",
-      "description": "Frosted five-tab bar; the active tab is Soul White Bright with a soft glow.",
-      "html": "<nav class=\"ds-nav\"><a href=\"#\" class=\"active\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10\"/></svg><span>Here</span></a><a href=\"#\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z\"/></svg><span>Tracker</span></a><a href=\"#\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01\"/></svg><span>Checklist</span></a></nav>",
-      "css": ".ds-nav { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif; display:grid; grid-template-columns:repeat(3, 1fr); height:64px; max-width:420px; background:color-mix(in srgb, #121925 94%, transparent); backdrop-filter:blur(10px); border-top:1px solid #263043; } .ds-nav a { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; color:#6b7589; font-size:10.9px; font-weight:600; text-decoration:none; } .ds-nav a:hover { color:#9aa5b8; } .ds-nav a.active { color:#e9efff; } .ds-nav a.active svg { filter:drop-shadow(0 0 6px color-mix(in srgb, #c6d3f0 60%, transparent)); } .ds-nav a:focus-visible { outline: 2px solid #c6d3f0; outline-offset: 2px; }"
-    },
-    {
-      "name": "Undo Toast",
-      "kind": "custom",
-      "refersTo": "toast",
-      "description": "Floats above the bottom nav after a mark, with Undo.",
-      "html": "<div class=\"ds-toast\"><span class=\"ds-toast-text\">Marked Mothwing Cloak.</span><button class=\"ds-undo\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 7L4 12l5 5M4 12h11a5 5 0 010 10h-2\"/></svg>Undo</button></div>",
-      "css": ".ds-toast { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif; display:flex; align-items:center; gap:12px; max-width:420px; min-height:52px; padding:6px 6px 6px 16px; background:#232d3f; border:1px solid #263043; border-radius:14px; box-shadow:0 8px 24px #0008; color:#e7eaf0; } .ds-toast-text { flex:1; font-size:14.4px; } .ds-undo { font:inherit; display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 14px; border-radius:10px; background:none; border:0; color:#e9efff; font-weight:700; cursor:pointer; } .ds-undo:hover { background:#1a2231; } .ds-undo:focus-visible { outline: 2px solid #c6d3f0; outline-offset: 2px; }"
+      "description": "Five frosted tabs; the active one is Lavender Bright with a soft glow.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-tab ds-active\" href=\"#\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21zM12 7a2.5 2.5 0 100 5 2.5 2.5 0 000-5z\"/></svg>Here</a><a class=\"ds-tab\" href=\"#\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z\"/></svg>Tracker</a><a class=\"ds-tab\" href=\"#\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01\"/></svg>Checklist</a></nav>",
+      "css": ".ds-nav{display:grid;grid-template-columns:repeat(3,1fr);height:64px;background:color-mix(in srgb,#141019 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid #261f31}.ds-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#857b9e;font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif;font-size:0.68rem;font-weight:600;text-decoration:none}.ds-tab:hover{color:#9d93b4}.ds-tab:focus-visible{outline:2px solid #bfaef5;outline-offset:-2px}.ds-tab.ds-active{color:#e9e2ff}.ds-tab.ds-active svg{filter:drop-shadow(0 0 6px color-mix(in srgb,#bfaef5 60%,transparent))}"
     }
   ],
   "narrative": {
-    "northStar": "The Lamplit Ledger",
-    "overview": "A book kept open beside the console in a dark room. The page is deep blue-black and nearly silent; the ink is pale and plain; the rules are thin hairlines. Light is the only emphasis, and it is earned. Soul White falls on what you can reach now, what is selected, and how far you have come. Relic Gold is lamplight on achievements that look earned or are confirmed. Everything you have not found stays in shadow: greyed, dimmed, a ? where a name would be. The ledger fills in as you play.\n\nThe phone sits at arm's length while hands are on a controller, so every screen answers one glance: what state is this thing in? Done, reachable, locked, gone or earned is told first by light (lit, dim, darkened, struck through, gold), then by a mark (tick, lock, line-through), and only then by words. Nothing glows for decoration; a screen that lights up everything has said nothing.\n\nThe ledger is the player's own record, not a copy of the game. It rejects gamer RGB and neon (glowing gradients, saturated purples, esports chrome), the SaaS dashboard (stat tiles, bright white cards, KPI charts, growth-app polish), and wiki clutter (dense tables, link soup, banners, sidebars). Game art appears only as small identifying pictures inside the ledger's own frames.",
+    "northStar": "Dream Nail",
+    "overview": "**Creative North Star: \"Dream Nail\"**\n\nThe app is a dream you visit between moments of play, drawn from the Whispering Roots dream world, the Hunter's Journal and the Lumafly lantern's restraint. The ground is violet-black with a faint glow overhead; the ink is muted lavender; containers are drawn with hairlines. One thing in reach is offered at a time, as a silhouette on a round plate that you may ask to whisper. Then the screen lets you go back to the game.\n\nLight is spent sparingly. Essence white is the only light in the dream: it falls on what you opened (a whisper you heard, a hint you asked for) and what you found. Pale gold is kept for what you earned. Infection orange is the one warm warning. Everything else stays in shadow: an unfound thing is its own black shape or the heavy shadow of its kind, never its picture or its name. A screen that is bright, crowded, answers too soon or reads as homework has failed the dream.\n\nTwo voices carry the type. Alegreya, a literary italic and roman, speaks the dream's words: the place you are, the whisper, the Further fold. The platform system sans carries everything you operate. Game art appears only as small identifying pictures inside the app's own plates; the game's fonts, menus and frames are never imitated.",
     "keyCharacteristics": [
-      "One dark, cool ground with three tonal steps of surface; no light theme.",
-      "Light as state: Soul White for reachable and selected, Moss for done, Relic Gold for earned, slate and grey for locked and unfound.",
-      "System sans at modest sizes; hierarchy from weight and color, not scale.",
-      "Hairline borders on every container; shadows only for what floats.",
-      "Phone-first single column, 48px touch targets, fixed top bar and bottom nav."
+      "One violet-black ground (#0d0a13) lifted by a radial Dream Glow, with three tonal steps of surface; no light theme.",
+      "Essence white as the only light, on opened and found things; pale gold only on earned things; Infection orange only for warnings.",
+      "Alegreya for the area name, whispers and the Further label; system sans for every control.",
+      "Unfound things as silhouettes on round dim plates, lit with essence when found, heard or opened.",
+      "Pills for everything a thumb presses; hairline borders on every container; shadows only as glow or for what floats.",
+      "Phone-first single column at 760px max, 48px targets, fixed top bar and bottom nav."
     ],
     "rules": [
       {
-        "name": "The Earned Light Rule",
-        "body": "Light goes only to state. Soul White means reachable or selected, Moss means done, Relic Gold means earned; never use them as decoration, background washes or brand flourishes.",
+        "name": "The Essence-Only Light Rule",
+        "body": "Essence is the only light, and it goes only to what the player opened or found: a heard whisper, an asked hint, a found thing, a pressed toggle. Pale gold goes only to what was earned: the completion badge once done, and Looks earned. Nothing glows for decoration.",
         "section": "colors"
       },
       {
-        "name": "The Gold Is Kept Rule",
-        "body": "Relic Gold belongs to achievements (and the favourite star). If gold appears on anything else, it is wrong.",
+        "name": "The Hairline Not Fill Rule",
+        "body": "A pressed chip is an essence hairline (55% essence border, 9% essence tint, essence text at 600), never a solid fill. The only solid essence fill is Done.",
         "section": "colors"
       },
       {
-        "name": "The Tint, Don't Paint Rule",
-        "body": "Tinted states mix the hue into a surface with `color-mix` (12 to 18% fill, 35 to 55% border), so a lit item glows from within its frame rather than becoming a solid block. Solid fills are for the final state: confirmed, done, selected.",
+        "name": "The Orange Is A Warning Rule",
+        "body": "Infection orange means something can be missed or lost. It is never an accent, a highlight or a brand color.",
         "section": "colors"
       },
       {
-        "name": "The One Voice Rule",
-        "body": "One family, no display face, no imitation of the game's lettering. Emphasis is weight and ink, never a new font.",
+        "name": "The Two Voices Rule",
+        "body": "Alegreya is the dream's voice and never operates anything; system sans operates everything and never whispers. A button, chip, badge or field in Alegreya is wrong, and so is a whisper in sans.",
         "section": "typography"
       },
       {
-        "name": "The Arm's Length Rule",
-        "body": "Every screen must render at 360px wide without sideways scrolling, with one-thumb reach to Got it and the bottom nav.",
+        "name": "The Whisper Voice Rule",
+        "body": "A whisper is one to three fragments of at most nine words each. It never names the thing, never says more than its hint, and never gives a number the hint lacks (enforced in `tests/unit/data.test.ts`).",
+        "section": "typography"
+      },
+      {
+        "name": "The One Whisper Rule",
+        "body": "Here offers one thing at a time. Everything else in reach waits as small silhouettes, and everything beyond this place waits under Further.",
         "section": "layout"
       },
       {
-        "name": "The Only What Floats Rule",
-        "body": "Shadows belong to toasts, sheets and the fixed bars. A card on the page never gets a drop shadow; glow is reserved for earned gold and the active tab.",
+        "name": "The No Eyebrow Rule",
+        "body": "No kicker or eyebrow labels above headings. The area name stands alone; uppercase labels only head lists.",
+        "section": "layout"
+      },
+      {
+        "name": "The Arm's Length Rule",
+        "body": "Every screen renders at 360px without sideways scrolling, with Got it and the bottom nav in one-thumb reach.",
+        "section": "layout"
+      },
+      {
+        "name": "The Glow Is Earned Rule",
+        "body": "Glow belongs to lit plates, whispers, earned gold and the active tab. A card on the page never gets a drop shadow; only toasts, sheets and the fixed bars float.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do tell state with light first: Moss tick and bloom for done, Soul White border for reachable, grey and dim for missing, darker with a lock for locked, 35% and struck through for gone.",
-      "Do keep Relic Gold (#e5c46b) for achievements and the favourite star.",
-      "Do tint states with `color-mix` into a surface (12 to 18% fill, 35 to 55% border) and keep solid fills for the final state.",
-      "Do put a 1px Hairline (#263043) on every card, list, input and control.",
-      "Do keep every tappable target at least 48px and every screen free of sideways scrolling at 360px.",
-      "Do use the original 24×24 line icons (1.8 stroke, round caps) for interface actions.",
-      "Do honor `prefers-reduced-motion`; the app already turns off all transitions and animations under it."
+      "**Do** spend Essence (#ece6fa) only on what was opened or found, and Pale Gold (#e6c987) only on what was earned.",
+      "**Do** show unfound things as silhouettes: own shape in black with an essence rim once named, the heavy category glyph otherwise, a question mark for a secret category.",
+      "**Do** set the area name, whispers and the Further label in Alegreya, and every control in system sans.",
+      "**Do** mark a pressed chip with an essence hairline, not a fill.",
+      "**Do** keep pills at 999px, cards at 16px, small containers at 12px and the featured card at 22px.",
+      "**Do** keep whispers to one to three fragments of at most nine words, less than the hint, never naming the thing.",
+      "**Do** keep every target at least 48px (a 40px circle carries a 48px tap area) and every screen free of sideways scrolling at 360px.",
+      "**Do** honor `prefers-reduced-motion`; whispers appear without surfacing and plates light without easing."
     ],
     "donts": [
-      "Don't add neon, glowing gradients, saturated purples or esports chrome (gamer RGB).",
-      "Don't build stat tiles, bright white cards, KPI charts or growth-app polish (SaaS dashboard).",
-      "Don't pack screens with dense tables, link lists, banners or sidebars (wiki clutter).",
-      "Don't use Soul White, Moss or Relic Gold as decoration, washes or brand accents.",
-      "Don't drop shadows on cards that sit on the page; only toasts, sheets and the fixed bars float.",
-      "Don't add a second typeface or use large type jumps for emphasis; use weight and ink tone.",
-      "Don't show a picture or name for something the spoiler logic hides; hidden things get the category picture or a ?."
+      "**Don't** light anything for decoration: no essence or gold on borders, washes or headings that mark nothing opened, found or earned.",
+      "**Don't** use Infection Orange (#e0833a) for anything but warnings.",
+      "**Don't** put eyebrow or kicker labels above headings.",
+      "**Don't** show a picture or name for something the spoiler logic hides.",
+      "**Don't** use the game's fonts, menus or frames, or game art beyond small identifying pictures on plates.",
+      "**Don't** add neon, saturated purple fills, gamer RGB or esports chrome; the violet stays near black and the light stays pale.",
+      "**Don't** build a checklist-with-progress-bar start screen, stat tiles or KPI charts.",
+      "**Don't** drop shadows on cards that sit on the page."
     ]
   }
 }

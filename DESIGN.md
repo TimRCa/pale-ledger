@@ -1,31 +1,52 @@
 ---
 name: Pale Ledger
-description: A dim, quiet record kept beside the console, where light is spent only on what is reachable or earned.
+description: A violet-black dream you visit between moments of play, where light goes only to what you opened, found or earned.
 colors:
-  night-ground: "#0b0f17"
-  ground-glow: "#17213a"
-  surface: "#121925"
-  surface-raised: "#1a2231"
-  surface-high: "#232d3f"
-  hairline: "#263043"
-  ink: "#e7eaf0"
-  ink-muted: "#9aa5b8"
-  ink-faint: "#6b7589"
-  soul-white: "#c6d3f0"
-  soul-white-bright: "#e9efff"
-  relic-gold: "#e5c46b"
-  moss-done: "#79c9a5"
-  ember-warn: "#e9a35c"
-  rose-danger: "#e77b7b"
-  locked-slate: "#5e687c"
-  on-soul: "#0b0f17"
+  dream-ground: "#0d0a13"
+  dream-glow: "#1d1530"
+  surface: "#141019"
+  surface-raised: "#1b1524"
+  surface-high: "#262033"
+  hairline: "#261f31"
+  hairline-strong: "#352b45"
+  ink: "#e2dcef"
+  ink-muted: "#9d93b4"
+  ink-faint: "#857b9e"
+  lavender: "#bfaef5"
+  lavender-bright: "#e9e2ff"
+  essence: "#ece6fa"
+  essence-glow: "rgb(228 217 255 / 0.35)"
+  pale-gold: "#e6c987"
+  infection-orange: "#e0833a"
+  rose-danger: "#ef8a8a"
+  locked-violet: "#6b6182"
+  shade-black: "#050308"
+  on-light: "#120d1a"
   on-gold: "#1b1406"
-  on-moss: "#06140e"
+  on-orange: "#1c1006"
 typography:
-  display:
-    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif"
-    fontSize: "1.6rem"
-    fontWeight: 700
+  area-name:
+    fontFamily: "Alegreya, Georgia, 'Times New Roman', serif"
+    fontSize: "2.1rem"
+    fontWeight: 600
+    lineHeight: 1.05
+    letterSpacing: "0em"
+  whisper-feature:
+    fontFamily: "Alegreya, Georgia, 'Times New Roman', serif"
+    fontSize: "1.3rem"
+    fontWeight: 400
+    lineHeight: 1.45
+    letterSpacing: "0.01em"
+  whisper:
+    fontFamily: "Alegreya, Georgia, 'Times New Roman', serif"
+    fontSize: "1.12rem"
+    fontWeight: 400
+    lineHeight: 1.45
+    letterSpacing: "0.01em"
+  further-label:
+    fontFamily: "Alegreya, Georgia, 'Times New Roman', serif"
+    fontSize: "1.15rem"
+    fontWeight: 400
     lineHeight: 1.4
   headline:
     fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif"
@@ -39,19 +60,30 @@ typography:
     fontWeight: 650
     lineHeight: 1.4
     letterSpacing: "0.01em"
+  feature-name:
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif"
+    fontSize: "1.08rem"
+    fontWeight: 600
+    lineHeight: 1.4
+  subtitle:
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif"
+    fontSize: "0.95rem"
+    fontWeight: 650
+    lineHeight: 1.4
+    letterSpacing: "0.01em"
   body:
     fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.4
+  control:
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif"
+    fontSize: "0.88rem"
+    fontWeight: 600
+    lineHeight: 1.4
   body-small:
     fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif"
     fontSize: "0.85rem"
-    fontWeight: 400
-    lineHeight: 1.4
-  meta:
-    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif"
-    fontSize: "0.78rem"
     fontWeight: 400
     lineHeight: 1.4
   label:
@@ -60,6 +92,21 @@ typography:
     fontWeight: 600
     lineHeight: 1.4
     letterSpacing: "0.08em"
+  meta:
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif"
+    fontSize: "0.78rem"
+    fontWeight: 400
+    lineHeight: 1.4
+  tiny:
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 400
+    lineHeight: 1.4
+  badge:
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif"
+    fontSize: "0.72rem"
+    fontWeight: 600
+    lineHeight: 1.4
   nav-label:
     fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif"
     fontSize: "0.68rem"
@@ -67,17 +114,19 @@ typography:
     lineHeight: 1.4
 rounded:
   check: "8px"
-  radius-sm: "10px"
-  tile: "12px"
-  radius: "14px"
+  radius-sm: "12px"
+  radius: "16px"
   sheet: "20px"
+  feature: "22px"
   pill: "999px"
+  plate: "50%"
 spacing:
   hair: "4px"
   tight: "8px"
   row: "10px"
   stack: "12px"
   inset: "14px"
+  feature-inset: "16px"
   section: "18px"
   tap: "48px"
   top-bar: "56px"
@@ -87,19 +136,19 @@ components:
   button:
     backgroundColor: "{colors.surface-raised}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.radius-sm}"
+    rounded: "{rounded.pill}"
     padding: "0 16px"
     height: "48px"
   button-primary:
-    backgroundColor: "{colors.soul-white}"
-    textColor: "{colors.on-soul}"
-    rounded: "{rounded.radius-sm}"
+    backgroundColor: "{colors.lavender}"
+    textColor: "{colors.on-light}"
+    rounded: "{rounded.pill}"
     padding: "0 16px"
     height: "48px"
   button-danger:
     backgroundColor: "{colors.surface-raised}"
     textColor: "{colors.rose-danger}"
-    rounded: "{rounded.radius-sm}"
+    rounded: "{rounded.pill}"
     padding: "0 16px"
     height: "48px"
   chip:
@@ -109,27 +158,32 @@ components:
     rounded: "{rounded.pill}"
     padding: "0 12px"
     height: "36px"
-  chip-on:
-    backgroundColor: "{colors.soul-white}"
-    textColor: "{colors.on-soul}"
+  chip-pressed:
+    textColor: "{colors.essence}"
+    typography: "{typography.body-small}"
     rounded: "{rounded.pill}"
     padding: "0 12px"
     height: "36px"
   ladder-step:
-    backgroundColor: "{colors.surface-raised}"
-    textColor: "{colors.ink-muted}"
+    textColor: "{colors.ink}"
+    typography: "{typography.control}"
     rounded: "{rounded.pill}"
     padding: "0 14px"
     height: "40px"
-  got-it-on:
-    backgroundColor: "{colors.moss-done}"
-    textColor: "{colors.on-moss}"
+  ladder-hide-feature:
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    size: "40px"
+  got-it:
+    textColor: "{colors.essence}"
+    typography: "{typography.control}"
     rounded: "{rounded.pill}"
     padding: "0 14px"
     height: "40px"
-  confirm-on:
-    backgroundColor: "{colors.relic-gold}"
-    textColor: "{colors.on-gold}"
+  got-it-done:
+    backgroundColor: "{colors.essence}"
+    textColor: "{colors.on-light}"
+    typography: "{typography.control}"
     rounded: "{rounded.pill}"
     padding: "0 14px"
     height: "40px"
@@ -143,29 +197,58 @@ components:
     textColor: "{colors.ink}"
     rounded: "{rounded.radius}"
     padding: "12px"
-  input:
+  hint-card-feature:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.feature}"
+    padding: "20px 16px 16px"
+  silhouette-plate:
+    backgroundColor: "{colors.surface-high}"
+    rounded: "{rounded.plate}"
+    size: "104px"
+  silhouette-plate-small:
+    backgroundColor: "{colors.surface-high}"
+    rounded: "{rounded.plate}"
+    size: "48px"
+  quick-find:
     backgroundColor: "{colors.surface-raised}"
     textColor: "{colors.ink}"
+    rounded: "{rounded.radius}"
+    padding: "0 6px 0 12px"
+    height: "48px"
+  input:
+    backgroundColor: "{colors.dream-ground}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.radius-sm}"
-    padding: "10px 12px"
+    padding: "10px 14px"
     height: "48px"
   badge:
     backgroundColor: "{colors.surface-high}"
     textColor: "{colors.ink-muted}"
+    typography: "{typography.badge}"
     rounded: "{rounded.pill}"
     padding: "2px 8px"
-  tracker-tile:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink-muted}"
-    rounded: "{rounded.tile}"
-    padding: "8px 4px 6px"
-    height: "92px"
-  toast:
-    backgroundColor: "{colors.surface-high}"
+  badge-earned:
+    backgroundColor: "{colors.pale-gold}"
+    textColor: "{colors.on-gold}"
+    typography: "{typography.badge}"
+    rounded: "{rounded.pill}"
+    padding: "2px 8px"
+  badge-warn:
+    backgroundColor: "{colors.infection-orange}"
+    textColor: "{colors.on-orange}"
+    typography: "{typography.badge}"
+    rounded: "{rounded.pill}"
+    padding: "2px 8px"
+  further-fold:
     textColor: "{colors.ink}"
-    rounded: "{rounded.radius}"
-    padding: "6px 6px 6px 16px"
+    typography: "{typography.further-label}"
+    padding: "8px 4px"
     height: "52px"
+  top-bar:
+    backgroundColor: "{colors.dream-ground}"
+    textColor: "{colors.ink}"
+    height: "56px"
   bottom-nav:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink-faint}"
@@ -177,140 +260,161 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Lamplit Ledger"**
+**Creative North Star: "Dream Nail"**
 
-A book kept open beside the console in a dark room. The page is deep blue-black and nearly silent; the ink is pale and plain; the rules are thin hairlines. Light is the only emphasis, and it is earned. Soul White falls on what you can reach now, what is selected, and how far you have come. Relic Gold is lamplight on achievements that look earned or are confirmed. Everything you have not found stays in shadow: greyed, dimmed, a ? where a name would be. The ledger fills in as you play.
+The app is a dream you visit between moments of play, drawn from the Whispering Roots dream world, the Hunter's Journal and the Lumafly lantern's restraint. The ground is violet-black with a faint glow overhead; the ink is muted lavender; containers are drawn with hairlines. One thing in reach is offered at a time, as a silhouette on a round plate that you may ask to whisper. Then the screen lets you go back to the game.
 
-The phone sits at arm's length while hands are on a controller, so every screen answers one glance: what state is this thing in? Done, reachable, locked, gone or earned is told first by light (lit, dim, darkened, struck through, gold), then by a mark (tick, lock, line-through), and only then by words. Nothing glows for decoration; a screen that lights up everything has said nothing.
+Light is spent sparingly. Essence white is the only light in the dream: it falls on what you opened (a whisper you heard, a hint you asked for) and what you found. Pale gold is kept for what you earned. Infection orange is the one warm warning. Everything else stays in shadow: an unfound thing is its own black shape or the heavy shadow of its kind, never its picture or its name. A screen that is bright, crowded, answers too soon or reads as homework has failed the dream.
 
-The ledger is the player's own record, not a copy of the game. It rejects gamer RGB and neon (glowing gradients, saturated purples, esports chrome), the SaaS dashboard (stat tiles, bright white cards, KPI charts, growth-app polish), and wiki clutter (dense tables, link soup, banners, sidebars). Game art appears only as small identifying pictures inside the ledger's own frames.
+Two voices carry the type. Alegreya, a literary italic and roman, speaks the dream's words: the place you are, the whisper, the Further fold. The platform system sans carries everything you operate. Game art appears only as small identifying pictures inside the app's own plates; the game's fonts, menus and frames are never imitated.
 
 **Key Characteristics:**
-- One dark, cool ground with three tonal steps of surface; no light theme.
-- Light as state: Soul White for reachable and selected, Moss for done, Relic Gold for earned, slate and grey for locked and unfound.
-- System sans at modest sizes; hierarchy from weight and color, not scale.
-- Hairline borders on every container; shadows only for what floats.
-- Phone-first single column, 48px touch targets, fixed top bar and bottom nav.
+- One violet-black ground (#0d0a13) lifted by a radial Dream Glow, with three tonal steps of surface; no light theme.
+- Essence white as the only light, on opened and found things; pale gold only on earned things; Infection orange only for warnings.
+- Alegreya for the area name, whispers and the Further label; system sans for every control.
+- Unfound things as silhouettes on round dim plates, lit with essence when found, heard or opened.
+- Pills for everything a thumb presses; hairline borders on every container; shadows only as glow or for what floats.
+- Phone-first single column at 760px max, 48px targets, fixed top bar and bottom nav.
 
 ## Colors
 
-A near-black blue ground with cool pale ink, where each saturated hue is a state rather than a decoration.
+A violet-black dream with muted lavender ink, where the only bright values are essence (opened or found), pale gold (earned) and Infection orange (warning).
 
 ### Primary
-- **Soul White** (#c6d3f0): the path. Focus rings, selected chips, primary buttons, progress bars and rings, the active ladder dot, borders of tiles that are reachable now. Text on it is Night Ground (#0b0f17).
-- **Soul White Bright** (#e9efff): the active bottom-nav tab and the toast's Undo; the brightest ink in the app, used only where the eye must land.
+- **Essence** (#ece6fa): the dream's only light. Whisper text (with a soft Essence Glow, `rgb(228 217 255 / 0.35)`), the rim and glow of a lit silhouette plate, the Got it outline and text, the solid Done pill and done badge, a pressed chip's hairline and text, the lit ladder dots. It is the `--done` color too: found is lit.
+- **Lavender** (#bfaef5): wayfinding, not light. Focus rings, links, the caret, primary buttons, progress fills, the active-tab glow.
+- **Lavender Bright** (#e9e2ff): the area name, the Further label and the active bottom-nav tab; the brightest ink, kept for where the eye should land.
 
 ### Secondary
-- **Relic Gold** (#e5c46b): achievements only. A gold ring and soft glow when an achievement looks earned, a gold fill once confirmed, gold pictures on the trophy wall, the favourite star. Text on it is #1b1406.
+- **Pale Gold** (#e6c987): earned things only. The completion badge on a card once that thing is done, the Looks earned card's border and trophy, earned achievement pictures. Text on it is #1b1406.
 
 ### Tertiary
-- **Moss** (#79c9a5): done. The filled checkbox, the lit Got it pill, the tick on a finished Tracker tile, a faint moss bloom behind a complete tile. Text on it is #06140e.
-- **Ember** (#e9a35c): heads-up. Points of no return, missable notes and warning text.
-- **Rose** (#e77b7b): destructive actions and danger badges only (reset, replace all).
+- **Infection Orange** (#e0833a): warnings. Heads-up icons, the missable badge, "Can be missed" text, the not-saving notice. Text on it is #1c1006.
+- **Rose** (#ef8a8a): destructive actions and danger badges only.
 
 ### Neutral
-- **Night Ground** (#0b0f17): the page, the top bar (88% with blur) and ink on light fills; lifted at the top by a faint radial Ground Glow (#17213a).
-- **Surface** (#121925), **Surface Raised** (#1a2231), **Surface High** (#232d3f): cards and lists; buttons, chips and inputs; badges, toasts, empty tracks and unlit dots.
-- **Hairline** (#263043): every border and list divider.
-- **Ink** (#e7eaf0), **Ink Muted** (#9aa5b8), **Ink Faint** (#6b7589): primary text; secondary text, sub-lines and section labels; inactive nav, placeholders and fine print.
-- **Locked Slate** (#5e687c): the empty checkbox outline and locked states.
+- **Dream Ground** (#0d0a13): the page, the top bar (88% with a 10px blur), inputs, and the color of an unlit silhouette. The body carries a radial **Dream Glow** (#1d1530) at the top: `radial-gradient(120% 55% at 50% -12%, #1d1530 0%, #0d0a13 62%)`, fixed.
+- **Surface** (#141019), **Surface Raised** (#1b1524), **Surface High** (#262033): cards, lists and the bottom nav; buttons, chips and the Got something? field; badges, empty dots and the bright centre of a plate.
+- **Hairline** (#261f31) and **Hairline Strong** (#352b45): every container border; controls, the featured card and plates take the stronger line.
+- **Ink** (#e2dcef), **Ink Muted** (#9d93b4), **Ink Faint** (#857b9e): text; sub-lines, chips and section labels; inactive tabs, reason pills and placeholders.
+- **Locked Violet** (#6b6182): locked states and the hover border of controls and plates.
+- **Shade Black** (#050308): the silhouette glyph on a lit plate, darker than the ground so the essence glow can outline it.
+- **On Light** (#120d1a): text on Essence and Lavender fills.
 
 ### Named Rules
-**The Earned Light Rule.** Light goes only to state. Soul White means reachable or selected, Moss means done, Relic Gold means earned; never use them as decoration, background washes or brand flourishes.
-**The Gold Is Kept Rule.** Relic Gold belongs to achievements (and the favourite star). If gold appears on anything else, it is wrong.
-**The Tint, Don't Paint Rule.** Tinted states mix the hue into a surface with `color-mix` (12 to 18% fill, 35 to 55% border), so a lit item glows from within its frame rather than becoming a solid block. Solid fills are for the final state: confirmed, done, selected.
+**The Essence-Only Light Rule.** Essence is the only light, and it goes only to what the player opened or found: a heard whisper, an asked hint, a found thing, a pressed toggle. Pale gold goes only to what was earned: the completion badge once done, and Looks earned. Nothing glows for decoration.
+**The Hairline Not Fill Rule.** A pressed chip is an essence hairline (55% essence border, 9% essence tint, essence text at 600), never a solid fill. The only solid essence fill is Done.
+**The Orange Is A Warning Rule.** Infection orange means something can be missed or lost. It is never an accent, a highlight or a brand color.
 
 ## Typography
 
-**Body Font:** the platform system sans (system-ui, -apple-system, Segoe UI, Roboto, Noto Sans), so text looks native on Android and costs nothing offline.
+**Dream Font:** Alegreya (SIL OFL), self-hosted from `src/lib/fonts` as four woff2 files (roman and italic, latin and latin-ext, weights 400 to 800) and precached for offline use, with Georgia and Times New Roman as fallbacks. It is the dream speaking: places, whispers, what lies further.
 
-One family carries everything. Hierarchy comes from weight (400 body, 550 to 650 names and headings, 700 numbers) and from the three ink tones, not from large jumps in size.
+**Body Font:** the platform system sans (system-ui, -apple-system, Segoe UI, Roboto, Noto Sans) for everything you operate: names, buttons, chips, fields, badges, navigation.
 
 ### Hierarchy
-- **Display** (700, 1.6rem): big totals on the completion, everything and achievement overviews.
-- **Headline** (650, 1.35rem, 0.01em): screen headings; the area name on Here is a touch larger and tighter (1.45rem, line-height 1.15). Everything else inherits the root line-height of 1.4.
-- **Title** (650, 1.05rem, 0.01em): card and sheet headings; the top bar title is 1.1rem.
-- **Body** (400, 1rem, 1.4): guide text and paragraphs; item names in rows use 550.
-- **Body Small** (0.85rem): explanations, chips, secondary paragraphs.
-- **Meta** (0.78rem, Ink Muted): sub-lines under names (area, category, count).
-- **Label** (600, 0.8rem, uppercase, 0.08em, Ink Muted): section titles, the only uppercase text.
-- **Nav Label** (600, 0.68rem): bottom navigation.
+- **Area Name** (Alegreya 600, 2.1rem, line-height 1.05, Lavender Bright, balanced wrap): the place you are, on Here only.
+- **Whisper Feature** (Alegreya italic 400, 1.3rem, 1.45, 0.01em, Essence with a 14px Essence Glow text-shadow): a whisper on the featured card. Elsewhere a whisper is 1.12rem (**Whisper**). Fragments sit between ellipses.
+- **Further Label** (Alegreya italic, 1.15rem, Lavender Bright): the fold that holds everything beyond this place.
+- **Headline** (650, 1.35rem, 0.01em): screen headings. The top bar title is 1.1rem.
+- **Title** (650, 1.05rem, 0.01em) and **Subtitle** (650, 0.95rem): card and sheet headings.
+- **Feature Name** (600, 1.08rem): the name under the featured plate; card names elsewhere are 600 at body size, one line with ellipsis.
+- **Body** (400, 1rem, 1.4): guide text. **Body Small** (0.85rem): explanations and chips.
+- **Control** (600, 0.88rem): ladder steps and Got it.
+- **Label** (600, 0.8rem, uppercase, 0.08em, Ink Muted): headings of lists (Heads-up, Where next), the only uppercase text.
+- **Meta** (0.78rem, Ink Muted): sub-lines under names. **Tiny** (0.75rem): fine print. **Badge** (600, 0.72rem). **Nav Label** (600, 0.68rem).
 
-**The One Voice Rule.** One family, no display face, no imitation of the game's lettering. Emphasis is weight and ink, never a new font.
+**The Two Voices Rule.** Alegreya is the dream's voice and never operates anything; system sans operates everything and never whispers. A button, chip, badge or field in Alegreya is wrong, and so is a whisper in sans.
+
+**The Whisper Voice Rule.** A whisper is one to three fragments of at most nine words each. It never names the thing, never says more than its hint, and never gives a number the hint lacks (enforced in `tests/unit/data.test.ts`).
 
 ## Layout
 
-A single phone column. Pages are centered at a 760px maximum, padded 14px at the sides, and clear the fixed top bar (56px plus safe area) and bottom nav (64px plus safe area) with 12px and 24px of air. There are no breakpoints: wider screens get the same column, centered, with the Tracker grid adding columns on its own (tiles `minmax(76px, 1fr)`, 8px gap).
+A single phone column, centered at a 760px maximum, padded 14px at the sides, clearing the fixed top bar (56px plus safe area) by 12px and the bottom nav (64px plus safe area) by 24px. There are no breakpoints; on wide screens the bars' contents keep to the same column.
 
-Spacing runs on a small, tight scale: 4px inside clusters, 8px between chips and tiles, 10px between an icon and its text, 12px between stacked cards, 14px card insets, 18px above section labels. Rows are 56 to 58px tall; every tappable thing is at least 48px (pills 40px inside a 48px row).
+Spacing runs on a small scale: 4px inside clusters, 8px between chips, pills and waiting plates, 10px between an icon and its text, 12px between stacked blocks, 14px card insets, 16px to 20px inside the featured card, 18px above list labels. Every tappable thing is at least 48px; 40px pills keep a 48px row.
 
-**The Arm's Length Rule.** Every screen must render at 360px wide without sideways scrolling, with one-thumb reach to Got it and the bottom nav.
+Here reads top to bottom: the area name in Alegreya with Change beside it; the Got something? field; one featured card, centred on a 104px plate; up to four waiting silhouettes (48px plates) with "N more in reach" and Show all; Heads-up; the While-you-play toggles (Follow me, Screen on, Area); then the Further fold (52px, a hairline above it), closed unless nothing is in reach here.
+
+**The One Whisper Rule.** Here offers one thing at a time. Everything else in reach waits as small silhouettes, and everything beyond this place waits under Further.
+**The No Eyebrow Rule.** No kicker or eyebrow labels above headings. The area name stands alone; uppercase labels only head lists.
+**The Arm's Length Rule.** Every screen renders at 360px without sideways scrolling, with Got it and the bottom nav in one-thumb reach.
 
 ## Elevation & Depth
 
-Flat by default, layered by tone. Cards are separated from the ground by a step of surface and a hairline, not by shadow. Depth appears only where something floats above the page.
+Flat by tone, with light as glow. Cards separate from the ground by a surface step and a hairline. Depth appears as essence glow on lit things, gold glow on earned things, and shadow only under what floats.
 
 **Shadow Vocabulary**
+- **Plate glow** (`0 6px 26px -6px rgb(228 217 255 / 0.35)`): a lit silhouette plate, with its border at 30% essence and an essence-tinted radial centre.
+- **Whisper glow** (`text-shadow: 0 0 14px rgb(228 217 255 / 0.35)`): whisper text.
+- **Shade rim** (`drop-shadow(0 0 1px color-mix(in srgb, var(--essence) 22%, transparent))`, 40% on a named shape, 70% plus an 8px Essence Glow when lit): the outline of a thing in shadow.
 - **Toast lift** (`0 8px 24px #0008`): the undo toast above the bottom nav.
-- **Earned glow** (`0 0 0 1px color-mix(in srgb, var(--gold) 30%, transparent), 0 0 14px color-mix(in srgb, var(--gold) 20%, transparent)`): a Tracker tile whose achievement looks earned.
-- **Gold inset** (`inset 0 0 0 1px color-mix(in srgb, var(--gold) 50%, transparent)`): an achievement picture once earned.
+- **Gold inset** (`inset 0 0 0 1px color-mix(in srgb, var(--gold) 50%, transparent)`): an earned achievement picture.
 - **Nav glow** (`drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 60%, transparent))`): the active bottom-nav icon.
-- **Frosted bars**: the top bar and bottom nav are 88 to 94% opaque with a 10px backdrop blur; the sheet backdrop is `rgb(4 6 10 / 0.6)` with 2px blur.
+- **Frosted bars**: top bar at 88% Dream Ground and bottom nav at 94% Surface, both with a 10px backdrop blur.
 
-**The Only What Floats Rule.** Shadows belong to toasts, sheets and the fixed bars. A card on the page never gets a drop shadow; glow is reserved for earned gold and the active tab.
+**The Glow Is Earned Rule.** Glow belongs to lit plates, whispers, earned gold and the active tab. A card on the page never gets a drop shadow; only toasts, sheets and the fixed bars float.
 
 ## Shapes
 
-Soft, consistent rounding with one pill language. Containers use 14px (cards, lists, hint cards, toasts), controls 10px (buttons, inputs), pictures and tiles 12px, the bottom sheet 20px at the top corners, checkboxes 8px. Everything a thumb toggles in place (chips, ladder steps, Got it, Confirm, badges) is a full pill. Pictures sit in 52px rounded wells with a soft radial from Surface High to Surface Raised. Borders are always 1px Hairline; the empty checkbox is 2px Locked Slate. Icons are original 24×24 line drawings at a 1.8 stroke with round caps.
+Round and soft. Containers use 16px (cards, lists, hint cards, the Got something? field), small containers and inputs 12px, the featured card 22px, the bottom sheet 20px at the top corners, checkboxes 8px. Everything a thumb presses is a full pill (999px): buttons, chips, ladder steps, Got it, badges, the save pill. Silhouette plates are circles with a radial from Surface High at 50% 42% to Surface at 72%, a 1px Hairline Strong border. Borders are 1px throughout. Icons are original 24×24 line drawings (1.8 stroke, round caps and joins); on plates a category glyph is drawn heavy (3.2 stroke above 60px, 2.8 below) at half the plate's size.
 
 ## Components
 
-### Buttons
-Plain and sturdy. 48px tall, 16px horizontal padding, 10px radius, 600 weight, Surface Raised with a Hairline border. **Primary** fills with Soul White and Night Ground ink. **Danger** keeps the plain fill with Rose text. Disabled drops to 50% opacity. Focus is a 2px Soul White outline offset 2px.
-
-### Chips
-Pills for filters and scopes. 36px tall, 12px padding, Body Small, Ink Muted on Surface Raised. Pressed (`aria-pressed`) fills with Soul White and Night Ground ink at 600. Rows of chips scroll sideways with the scrollbar hidden.
+### Silhouette plate (signature)
+The Hunter's Journal page, in shadow. **Found** shows the thing's full picture. **Named but unfound** shows its own picture flattened to black (`brightness(0)`) with an essence rim. **Unnamed** shows the heavy category glyph in Dream Ground. **Secret category** shows a question mark. A plate is **lit** when the thing is found, its whisper heard or its hint opened: essence border, tinted centre, Plate glow, and Shade Black for the glyph. The glow and border ease in over 700ms. Sizes: 104px featured, 52px on cards, 48px waiting. A waiting plate is a button that brings its thing forward; it presses to 96%.
 
 ### Spoiler ladder and Got it
-The signature controls. 40px pills (14px padding, 0.88rem, 600) on Surface Raised: **Hint**, **Full guide**, **Hide**. Beside the guide text, a column of 6px dots shows the level (Surface High, lit in Soul White). **Got it** is tinted Moss (16% fill, 45% border, Moss text) and fills solid Moss once marked. **Confirm** on an achievement goes from muted, to tinted gold when it looks earned, to solid Relic Gold once confirmed.
+Whisper → Hint → Full guide, with Hide back to spoiler-free from any step. Steps are 40px transparent pills (14px padding, Control type, Hairline Strong border, Ink text, Ink Muted icon), hover border Locked Violet, pressed Surface Raised. Only the next step shows. On the featured card **Hide** is icon-only: a 40px circle whose tap area extends to 48px. **Got it** is a transparent pill with an essence border (34%) and essence text; marked, it fills solid Essence with On Light text and reads Done. Beside guide text on standard cards, a column of 6px dots shows the level (Surface High, lit in Essence); the featured card hides them.
 
-### Cards and hint cards
-Surface, Hairline border, 14px radius. Cards inset 14px; hint and achievement cards inset 12px with 8px gaps: a 52px picture well, the name (600, one line, ellipsis), a meta sub-line, small reason pills (0.7rem, Ink Faint, Hairline), then guide and actions. A hidden name is a dotted-underlined button. Done items turn the name Ink Muted.
+### Hint cards
+Surface, Hairline, 16px radius, 12px inset, 8px gaps: plate, name and meta, badges, small reason pills (0.7rem, Ink Faint, Hairline), guide, actions. A hidden name is a dotted-underlined button with an eye. The **featured** card is centred, 22px radius, Hairline Strong border, 20px 16px 16px inset, 12px gaps, badges pinned top right, guide text at 34ch. Whisper fragments surface one after another.
 
-### Lists and rows
-A list is one Surface card with Hairline dividers. Link rows are 56px, icon plus text plus chevron; item rows are 58px with a 56px check column (a 28px rounded square, Locked Slate outline, solid Moss with a dark tick when done, a Soul White tint when partial). Rows that are not reachable dim to 55%. Pressed rows flash Surface Raised.
+### Buttons
+48px pills, 16px padding, 600, Surface Raised with Hairline Strong. Hover border Locked Violet; pressed Surface High. **Primary** fills Lavender with On Light text. **Danger** keeps the plain fill with Rose text. Disabled is 50% opacity. Focus everywhere is a 2px Lavender outline offset 2px.
 
-### Tracker tiles
-The ledger's picture wall. 92px tall, 12px radius, 48px picture, label below. Light tells state: **done** is lit with a Moss bloom and border and a Moss tick; **reachable** keeps the picture slightly grey with a Soul White border; **missing** is grey and dim; **locked** is darker still with a lock; **excluded or missed** fades to 35% and strikes through; **hidden** shows only the category picture and a ?. Achievement tiles stay dark until confirmed, glow gold when they look earned, and turn gold when confirmed.
+### Chips
+36px pills, 12px padding, Body Small, Ink Muted on Surface Raised with Hairline Strong. Pressed (`aria-pressed`) is the essence hairline (see The Hairline Not Fill Rule). Rows of chips scroll sideways with the scrollbar hidden, or wrap.
+
+### Got something? field
+A 48px Surface Raised bar, Hairline border, 16px radius, search icon in Ink Muted, borderless input; matches drop below as a list.
+
+### Badges
+Pills at 2px by 8px, Badge type, Surface High with Ink Muted. **Earned** is Pale Gold, **done** Essence, **warn** Infection Orange, **danger** Rose, each with its dark ink.
 
 ### Inputs
-48px, Surface Raised, Hairline border, 10px radius, 10px by 12px padding. Textareas start at 96px and resize vertically.
+48px, Dream Ground, Hairline Strong, 12px radius, 10px by 14px padding; placeholders Ink Faint. Textareas start at 96px.
 
 ### Navigation
-A frosted top bar (56px, Night Ground at 88%, blur, Hairline under it) with 48px icon buttons, a one-line title and the active save as a small Hairline pill. A frosted bottom nav (64px, five equal tabs) with icon over Nav Label in Ink Faint; the active tab is Soul White Bright with a soft glow.
+A frosted top bar (56px) with a one-line title, the save as a small Hairline pill and 48px icon buttons. A frosted bottom nav (64px, five equal tabs: Here, Tracker, Checklist, Achievements, More) with 24px icons over Nav Label in Ink Faint; the active tab is Lavender Bright with the Nav glow.
+
+### Further fold
+A full-width 52px row with a Hairline above: Further in Alegreya italic, a muted note of what waits (most in reach, maybe here, for later), and a chevron. Inside: Maybe reachable here and Come back later as collapsible 48px rows, Where next, Worth a trip.
 
 ### Sheets and toasts
-The bottom sheet is a native `dialog`: Surface, 20px top corners, a 40 by 4px grab bar, max 88% of the viewport, rising 30px with a fade over 0.18s ease-out. The toast sits 10px above the bottom nav, Surface High with the toast lift, message at 0.9rem and a Soul White Bright Undo.
+The bottom sheet is a native `dialog` on Surface, 20px top corners, a 40 by 4px grab bar, rising over 0.18s ease-out. The toast sits above the bottom nav on Surface High with the Toast lift and an Undo.
 
-### Progress
-A 6px pill bar (Surface High track, Soul White fill) and a ring (8px stroke, round cap, 700 value at 22px, Meta label).
+### Motion
+Whisper fragments surface over 900ms (`cubic-bezier(0.22, 1, 0.36, 1)`) from 0 opacity, 5px blur and 3px down, staggered 320ms. Plates light over 700ms ease-out. Under `prefers-reduced-motion` nothing animates: the whisper simply appears and every transition is off.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** tell state with light first: Moss tick and bloom for done, Soul White border for reachable, grey and dim for missing, darker with a lock for locked, 35% and struck through for gone.
-- **Do** keep Relic Gold (#e5c46b) for achievements and the favourite star.
-- **Do** tint states with `color-mix` into a surface (12 to 18% fill, 35 to 55% border) and keep solid fills for the final state.
-- **Do** put a 1px Hairline (#263043) on every card, list, input and control.
-- **Do** keep every tappable target at least 48px and every screen free of sideways scrolling at 360px.
-- **Do** use the original 24×24 line icons (1.8 stroke, round caps) for interface actions.
-- **Do** honor `prefers-reduced-motion`; the app already turns off all transitions and animations under it.
+- **Do** spend Essence (#ece6fa) only on what was opened or found, and Pale Gold (#e6c987) only on what was earned.
+- **Do** show unfound things as silhouettes: own shape in black with an essence rim once named, the heavy category glyph otherwise, a question mark for a secret category.
+- **Do** set the area name, whispers and the Further label in Alegreya, and every control in system sans.
+- **Do** mark a pressed chip with an essence hairline, not a fill.
+- **Do** keep pills at 999px, cards at 16px, small containers at 12px and the featured card at 22px.
+- **Do** keep whispers to one to three fragments of at most nine words, less than the hint, never naming the thing.
+- **Do** keep every target at least 48px (a 40px circle carries a 48px tap area) and every screen free of sideways scrolling at 360px.
+- **Do** honor `prefers-reduced-motion`; whispers appear without surfacing and plates light without easing.
 
 ### Don't:
-- **Don't** add neon, glowing gradients, saturated purples or esports chrome (gamer RGB).
-- **Don't** build stat tiles, bright white cards, KPI charts or growth-app polish (SaaS dashboard).
-- **Don't** pack screens with dense tables, link lists, banners or sidebars (wiki clutter).
-- **Don't** use Soul White, Moss or Relic Gold as decoration, washes or brand accents.
-- **Don't** drop shadows on cards that sit on the page; only toasts, sheets and the fixed bars float.
-- **Don't** add a second typeface or use large type jumps for emphasis; use weight and ink tone.
-- **Don't** show a picture or name for something the spoiler logic hides; hidden things get the category picture or a ?.
+- **Don't** light anything for decoration: no essence or gold on borders, washes or headings that mark nothing opened, found or earned.
+- **Don't** use Infection Orange (#e0833a) for anything but warnings.
+- **Don't** put eyebrow or kicker labels above headings.
+- **Don't** show a picture or name for something the spoiler logic hides.
+- **Don't** use the game's fonts, menus or frames, or game art beyond small identifying pictures on plates.
+- **Don't** add neon, saturated purple fills, gamer RGB or esports chrome; the violet stays near black and the light stays pale.
+- **Don't** build a checklist-with-progress-bar start screen, stat tiles or KPI charts.
+- **Don't** drop shadows on cards that sit on the page.
