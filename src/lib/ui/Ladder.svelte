@@ -29,8 +29,8 @@
 	</button>
 {/if}
 {#if level > 0 || named || whisper?.heard}
-	<button class="step" onclick={() => set(0)} aria-label={`Hide again: ${what}`}>
-		<Icon name="eyeoff" size={16} />Hide
+	<button class="step hide" onclick={() => set(0)} aria-label={`Hide again: ${what}`} title="Hide again">
+		<Icon name="eyeoff" size={16} /><span class="txt">Hide</span>
 	</button>
 {/if}
 

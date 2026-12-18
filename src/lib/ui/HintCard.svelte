@@ -62,7 +62,7 @@
 
 <article class="hint" class:flat class:done class:feature>
 	<div class="top">
-		<a class="art" href={to.item(item.id)} aria-label={`Details for ${name}`}><Silhouette {item} size={feature ? 104 : 52} {known} lit={done || heard || level > 0} /></a>
+		<a class="art" href={to.item(item.id)} aria-label={`Details for ${name}`}><Silhouette {item} size={feature ? 104 : 52} {known} found={done} lit={done || heard || level > 0} /></a>
 		<div class="title">
 			{#if askName}
 				<button class="name ask" onclick={() => app.setReveal(revealKey.name(item.id), 1)} aria-label={`Show the name of this ${name.replace(/^Undiscovered /, '')}`}>{name}<Icon name="eye" size={14} /></button>
@@ -72,7 +72,7 @@
 			<span class="sub">{sub}</span>
 		</div>
 		<div class="badges">
-			{#if pct}<span class="badge gold" title="Counts toward 112%">{pct}%</span>{/if}
+			{#if pct}<span class="badge" class:gold={done} title="Counts toward 112%">{pct}%</span>{/if}
 			{#if item.missable && !done}<span class="badge warn" title="Can be missed">!</span>{/if}
 		</div>
 	</div>
@@ -85,7 +85,7 @@
 	<div class="guide" class:open={level > 0 || heard}>
 		<span class="dots" aria-hidden="true"><i class:on={true}></i><i class:on={heard || level >= 1}></i><i class:on={level >= 1}></i><i class:on={level >= 2}></i></span>
 		{#if level === 0 && heard}
-			<p class="whisper"><span class="sr-only">Whisper: </span>{#each whisperFragments(item) as f, i (i)}<span class="frag">…{f}…</span>{' '}{/each}</p>
+			<p class="whisper"><span class="sr-only">Whisper: </span>{#each whisperFragments(item) as f, i (i)}<span class="frag" style:--i={i}>…{f}…</span>{' '}{/each}</p>
 		{:else}
 			<p>{guide.text}</p>
 		{/if}
@@ -182,6 +182,39 @@
 	}
 	.whisper .frag {
 		display: inline-block;
+		animation: surface 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+		animation-delay: calc(var(--i) * 320ms);
+	}
+	/* A whisper surfaces out of the dark, one fragment after another. */
+	@keyframes surface {
+		from {
+			opacity: 0;
+			filter: blur(5px);
+			transform: translateY(3px);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.whisper .frag {
+			animation: none;
+		}
+	}
+	/* On the featured card Hide is only its icon, so the ladder keeps to one row. */
+	.feature .actions :global(.step.hide) {
+		position: relative;
+		padding: 0;
+		width: 40px;
+		justify-content: center;
+	}
+	/* The circle is 40px; the place to tap is the full 48px. */
+	.feature .actions :global(.step.hide)::after {
+		content: '';
+		position: absolute;
+		/* 5px beyond the padding box, inside the 1px border: 48px in all. */
+		inset: -5px;
+		border-radius: 50%;
+	}
+	.feature .actions :global(.step.hide .txt) {
+		display: none;
 	}
 	.feature .whisper {
 		font-size: 1.3rem;

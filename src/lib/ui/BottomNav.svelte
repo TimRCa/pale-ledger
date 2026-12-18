@@ -36,7 +36,7 @@
 		bottom: 0;
 		z-index: 20;
 		height: calc(var(--nav-h) + var(--safe-b));
-		padding-bottom: var(--safe-b);
+		padding: 0 max(0px, calc(50% - 380px)) var(--safe-b);
 		display: grid;
 		grid-template-columns: repeat(5, 1fr);
 		background: color-mix(in srgb, var(--surface) 94%, transparent);

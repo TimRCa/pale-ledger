@@ -572,10 +572,13 @@ function familyWhisper(item: ItemDef): string | undefined {
 		return `${door} / not a single hit`;
 	}
 	if (item.category === 'hall-of-gods') return /in its Pantheon|in the Pantheon of/.test(item.how) ? 'a statue / waiting inside a Pantheon' : 'a statue / beaten out in the world first';
+	// Journal entries: the Hunter's voice, about the prey, never a list of areas (that is the hint).
 	if (item.category === 'journal' && item.how.startsWith('Found in: ')) {
 		const list = item.how.slice('Found in: '.length).split('.')[0];
-		const areas = list.replace(/ and \d+ more areas?$/, '').split(/, | and /).filter(Boolean);
-		return areas.length === 1 && !/ more areas?$/.test(list) ? `only in ${areas[0]}` : `${areas[0]} / and elsewhere`;
+		const roams = / more areas?$/.test(list) || list.split(/, | and /).filter(Boolean).length > 1;
+		// Never the count: that is for the full guide. Only whether one meeting is not enough.
+		const hunt = /Defeat \d+ to complete/.test(item.how) ? 'the hunter wants more' : 'the hunter is watching';
+		return `${roams ? 'prey that roams' : 'prey of one place'} / ${hunt}`;
 	}
 	return undefined;
 }

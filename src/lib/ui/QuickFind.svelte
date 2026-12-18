@@ -22,7 +22,7 @@
 <section class="quick" aria-label="Mark something you got">
 	<div class="box">
 		<Icon name="search" size={18} />
-		<input bind:this={input} type="search" bind:value={q} placeholder="Got something? Type its name to mark it" aria-label="Find something to mark" autocomplete="off" enterkeyhint="search" />
+		<input bind:this={input} type="search" bind:value={q} placeholder="Got something? Type its name" aria-label="Find something to mark" autocomplete="off" enterkeyhint="search" />
 		{#if q}<button aria-label="Clear" onclick={() => ((q = ''), input?.focus())}><Icon name="x" size={18} /></button>{/if}
 	</div>
 	{#if q.trim()}

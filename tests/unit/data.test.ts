@@ -291,6 +291,13 @@ describe('whispers', async () => {
 		for (const i of ITEMS) expect(whisperFragments(i).join(' ').length, i.id).toBeLessThan(hintFor(i).length);
 	});
 
+	it('never gives a number the hint does not', () => {
+		for (const i of ITEMS) {
+			const hint = hintFor(i);
+			for (const n of whisperFragments(i).join(' ').match(/\d+/g) ?? []) expect(hint, `${i.id}: ${n}`).toContain(n);
+		}
+	});
+
 	it('never names the item', () => {
 		for (const i of ITEMS) {
 			const w = whisperFor(i).toLowerCase();

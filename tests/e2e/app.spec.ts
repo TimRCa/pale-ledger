@@ -123,6 +123,20 @@ test('Here follows the player and opens hints step by step', async ({ page }) =>
 	await expect(page.getByRole('heading', { name: 'Forgotten Crossroads' })).toBeVisible();
 });
 
+test('Here offers one thing at a time, brings a waiting one forward, and folds the rest under Further', async ({ page }) => {
+	await played(page);
+	const offer = page.getByRole('region', { name: 'In reach here' });
+	await expect(offer.locator('article.hint')).toHaveCount(1);
+	const wait = offer.getByRole('button', { name: /^Bring forward: / }).first();
+	const name = (await wait.getAttribute('aria-label'))!.replace('Bring forward: ', '');
+	await wait.click();
+	await expect(offer.locator('article.hint .name')).toHaveText(name);
+	// Everything beyond this place waits, folded.
+	await expect(page.getByText('Where next')).toHaveCount(0);
+	await page.getByRole('button', { name: /^Further/ }).click();
+	await expect(page.getByText('Where next')).toBeVisible();
+});
+
 test('tracker shows a chosen subset and marks from a tile', async ({ page }) => {
 	await played(page);
 	await ready(page, '/tracker');

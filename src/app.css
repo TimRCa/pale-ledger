@@ -235,11 +235,12 @@ p {
 	white-space: nowrap;
 	color: var(--muted);
 }
+/* On is a hairline of essence, not a fill: essence is the only light, and stays quiet. */
 .chip[aria-pressed='true'],
 .chip.on {
-	background: var(--accent);
-	color: var(--on-light);
-	border-color: var(--accent);
+	background: color-mix(in srgb, var(--essence) 9%, var(--surface-2));
+	color: var(--essence);
+	border-color: color-mix(in srgb, var(--essence) 55%, var(--line-2));
 	font-weight: 600;
 }
 
