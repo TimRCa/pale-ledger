@@ -2,18 +2,28 @@
 	import { app } from '#lib/store/app.svelte.ts';
 	import Icon from './Icon.svelte';
 	import { to } from './nav.ts';
+	import { back as goBack } from './history.svelte.ts';
+	import { profileSheet } from './profileSheet.svelte.ts';
 
+	/** `back`: the screen above this one, used when there is no earlier screen to return to. */
 	let { title, back }: { title: string; back?: string } = $props();
+
+	function onBack(e: MouseEvent) {
+		// Let modified clicks (new tab, new window) do what links do.
+		if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+		e.preventDefault();
+		goBack(back!);
+	}
 </script>
 
 <header class="top">
 	{#if back}
-		<a class="icon-btn" href={back} aria-label="Back"><Icon name="back" /></a>
+		<a class="icon-btn" href={back} aria-label="Back" onclick={onBack}><Icon name="back" /></a>
 	{:else}
 		<span class="spacer"></span>
 	{/if}
 	<h1 class="title">{title}</h1>
-	<a class="profile" href={to.profiles()} aria-label={`Profile: ${app.profile?.name}`}>{app.profile?.name ?? ''}</a>
+	<button class="profile" aria-label={`Save: ${app.profile?.name}. Switch save`} aria-haspopup="dialog" onclick={() => (profileSheet.open = true)}><span class="pill">{app.profile?.name ?? ''}</span></button>
 	<a class="icon-btn" href={to.search()} aria-label="Search"><Icon name="search" /></a>
 </header>
 
@@ -53,8 +63,17 @@
 	.spacer {
 		flex-basis: 10px;
 	}
+	/* A 48px tap area around the small save pill. */
 	.profile {
+		min-width: 0;
 		max-width: 38vw;
+		min-height: var(--tap);
+		display: flex;
+		align-items: center;
+		padding: 0 2px;
+	}
+	.pill {
+		min-width: 0;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -63,5 +82,8 @@
 		border: 1px solid var(--line);
 		border-radius: 999px;
 		padding: 6px 10px;
+	}
+	.profile:active .pill {
+		background: var(--surface-2);
 	}
 </style>

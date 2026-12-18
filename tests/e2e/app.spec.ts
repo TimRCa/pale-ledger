@@ -456,3 +456,105 @@ test('spoiler protections can be lifted for this save in More', async ({ page })
 	await page.reload();
 	await expect(page.getByText('Herrah the Beast')).toBeVisible();
 });
+
+/* ------------------------------------------------------------------ navigation shell (REDESIGN-PLAN.md, phase 1) */
+
+const nav = (page: Page) => page.getByRole('navigation', { name: 'Main' });
+
+test('Back returns to the screen a thing was opened from, where you were, with its tab lit', async ({ page }) => {
+	await played(page);
+	await ready(page, '/tracker');
+	await page.getByRole('button', { name: /Recommended/ }).click();
+	await page.getByRole('button', { name: /^Track \d+ categories/ }).click();
+	const tile = page.getByRole('button', { name: /^Wayward Compass: not done/ });
+	await tile.scrollIntoViewIfNeeded();
+	const y = await page.evaluate(() => window.scrollY);
+	expect(y).toBeGreaterThan(200);
+	await tile.click();
+	await page.getByRole('dialog').getByRole('link', { name: /All details/ }).click();
+	await expect(page).toHaveURL(/\/item\/charm-wayward-compass$/);
+	// An item opened from the Tracker keeps the Tracker lit.
+	await expect(nav(page).getByRole('link', { name: 'Tracker' })).toHaveAttribute('aria-current', 'true');
+	await page.getByRole('link', { name: 'Back' }).click();
+	await expect(page).toHaveURL(/\/tracker$/);
+	await expect(nav(page).getByRole('link', { name: 'Tracker' })).toHaveAttribute('aria-current', 'page');
+	await expect(page.getByRole('dialog')).toBeHidden();
+	await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(y - 60);
+	expect(await page.evaluate(() => window.scrollY)).toBeLessThan(y + 60);
+});
+
+test('Back keeps a list filter but always resets the spoiler level', async ({ page }) => {
+	await ready(page, '/achievements');
+	await page.getByRole('button', { name: 'Missing', exact: true }).click();
+	await page.getByRole('radiogroup', { name: 'Spoilers' }).getByRole('radio', { name: 'Hint' }).click();
+	await page.getByRole('link', { name: /^Completion Achieve/ }).click();
+	await expect(page).toHaveURL(/\/achievements\/.+/);
+	await expect(nav(page).getByRole('link', { name: 'Achievements' })).toHaveAttribute('aria-current', 'true');
+	await page.getByRole('link', { name: 'Back' }).click();
+	await expect(page).toHaveURL(/\/achievements$/);
+	await expect(page.getByRole('button', { name: 'Missing', exact: true })).toHaveAttribute('aria-pressed', 'true');
+	await expect(page.getByRole('radiogroup', { name: 'Spoilers' }).getByRole('radio', { name: 'Spoiler-free' })).toHaveAttribute('aria-checked', 'true');
+
+	// The same with the system back gesture.
+	await ready(page, '/checklist/charm');
+	await page.getByRole('radiogroup', { name: 'Spoilers' }).getByRole('radio', { name: 'Full guide' }).click();
+	await page.locator('a.main').first().click();
+	await expect(page).toHaveURL(/\/item\//);
+	await page.goBack();
+	await expect(page).toHaveURL(/\/checklist\/charm$/);
+	await expect(page.getByRole('radiogroup', { name: 'Spoilers' }).getByRole('radio', { name: 'Spoiler-free' })).toHaveAttribute('aria-checked', 'true');
+});
+
+test('a screen opened directly goes up to its parent, replacing itself', async ({ page }) => {
+	await ready(page, '/more/completion');
+	const entries = await page.evaluate(() => history.length);
+	await page.getByRole('link', { name: 'Back' }).click();
+	await expect(page).toHaveURL(/\/more$/);
+	// Up replaced the screen: the system back gesture will not bring it back.
+	expect(await page.evaluate(() => history.length)).toBe(entries);
+	await expect(nav(page).getByRole('link', { name: 'More' })).toHaveAttribute('aria-current', 'page');
+	await ready(page, '/item/charm-grubsong');
+	await expect(nav(page).getByRole('link', { name: 'Checklist' })).toHaveAttribute('aria-current', 'true');
+	await page.getByRole('link', { name: 'Back' }).click();
+	await expect(page).toHaveURL(/\/checklist\/charm$/);
+});
+
+test('Areas is the Checklist by area: its tab, its switch, and no row in More', async ({ page }) => {
+	await ready(page, '/');
+	await nav(page).getByRole('link', { name: 'Checklist' }).click();
+	await expect(page).toHaveURL(/\/checklist$/);
+	await page.getByRole('tab', { name: 'By area' }).click();
+	await expect(page).toHaveURL(/\/areas$/);
+	await expect(page.getByRole('tab', { name: 'By area' })).toHaveAttribute('aria-selected', 'true');
+	await expect(nav(page).getByRole('link', { name: 'Checklist' })).toHaveAttribute('aria-current', 'page');
+	await expect(page.getByRole('region', { name: 'World map' })).toBeVisible();
+	// Switching view replaced the screen: Back leaves the Checklist.
+	await page.goBack();
+	await expect(page).toHaveURL(/\/$/);
+	// The Checklist tab now opens on the view last used.
+	await nav(page).getByRole('link', { name: 'Checklist' }).click();
+	await expect(page).toHaveURL(/\/areas$/);
+	await page.getByRole('link', { name: /Greenpath/ }).first().click();
+	await expect(nav(page).getByRole('link', { name: 'Checklist' })).toHaveAttribute('aria-current', 'true');
+	await ready(page, '/more');
+	await expect(page.getByRole('link', { name: /Areas & world map/ })).toHaveCount(0);
+});
+
+test('the save pill switches saves in one tap', async ({ page }) => {
+	await played(page);
+	await ready(page, '/more/profiles');
+	await page.getByRole('button', { name: 'Add profile' }).click();
+	await page.getByRole('textbox', { name: 'Profile name' }).fill('Steel Soul run');
+	await page.getByRole('button', { name: 'Create and set up' }).click();
+	await expect(page).toHaveURL(/\/more\/setup$/);
+	await page.getByRole('button', { name: /^Save: Steel Soul run/ }).click();
+	const sheet = page.getByRole('dialog', { name: 'Switch save' });
+	await expect(sheet.getByRole('radio', { name: /Steel Soul run/ })).toHaveAttribute('aria-checked', 'true');
+	await sheet.getByRole('radio', { name: /^Main playthrough/ }).click();
+	await expect(sheet).toBeHidden();
+	await expect(page.getByRole('button', { name: /^Save: Main playthrough/ })).toBeVisible();
+	await expect(page.getByRole('status')).toContainText('Now on Main playthrough');
+	await page.getByRole('button', { name: /^Save: Main playthrough/ }).click();
+	await page.getByRole('dialog', { name: 'Switch save' }).getByRole('link', { name: 'Manage profiles' }).click();
+	await expect(page).toHaveURL(/\/more\/profiles$/);
+});

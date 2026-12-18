@@ -318,7 +318,7 @@ A violet-black dream with muted lavender ink, where the only bright values are e
 - **Hairline** (#261f31) and **Hairline Strong** (#352b45): every container border; controls, the featured card and plates take the stronger line.
 - **Ink** (#e2dcef), **Ink Muted** (#9d93b4), **Ink Faint** (#857b9e): text; sub-lines, chips and section labels; inactive tabs, reason pills and placeholders.
 - **Locked Violet** (#6b6182): locked states and the hover border of controls and plates.
-- **Shade Black** (#050308): the silhouette glyph on a lit plate, darker than the ground so the essence glow can outline it.
+- **Shade Black** (#050308, `--shade`): the silhouette glyph on a lit plate, darker than the ground so the essence glow can outline it, and the veil behind a sheet (62%).
 - **On Light** (#120d1a): text on Essence and Lavender fills.
 
 ### Named Rules
@@ -356,7 +356,7 @@ Spacing runs on a small scale: 4px inside clusters, 8px between chips, pills and
 
 Here reads top to bottom: the area name in Alegreya with Change beside it; the Got something? field; one featured card, centred on a 104px plate; up to four waiting silhouettes (48px plates) with "N more in reach" and Show all; Heads-up; the While-you-play toggles (Follow me, Screen on, Area); then the Further fold (52px, a hairline above it), closed unless nothing is in reach here.
 
-The other screens share one pattern: a quiet count line ("**12** of 63 on Main playthrough", the number in Ink at 600 with tabular figures, the rest Ink Muted) over a 4px bar, then the list. **Tracker** opens on a Goals list and category chips, then a grid of 52px plates. **Checklist** and the **More** menu lead each row with a 40px icon plate. **Achievements**, item pages and achievement pages put a plate beside every name. **Areas** lists the places first, in Alegreya, with the world map below them under its own heading. **More** lists its pages first, then Companion, Spoiler protection, Display and How spoilers work. Every progress bar is 4px, with a Lavender fill on Surface High.
+The other screens share one pattern: a quiet count line ("**12** of 63 on Main playthrough", the number in Ink at 600 with tabular figures, the rest Ink Muted) over a 4px bar, then the list. **Tracker** opens on a Goals list and category chips, then a grid of 52px plates. **Checklist** and the **More** menu lead each row with a 40px icon plate. **Achievements**, item pages and achievement pages put a plate beside every name. **Checklist** has two views, switched in place by a By category · By area segment: by category (`/checklist`), and by area (`/areas`), which lists the places first, in Alegreya, with the world map below them under its own heading. **More** lists its pages first, then Companion, Spoiler protection, Display and How spoilers work. Every progress bar is 4px, with a Lavender fill on Surface High.
 
 **The One Whisper Rule.** Here offers one thing at a time. Everything else in reach waits as small silhouettes, and everything beyond this place waits under Further.
 **The Quiet Count Rule.** Progress is said, not shown off: a count line and a thin bar. No big numbers, progress rings or stat tiles, on any screen.
@@ -396,7 +396,7 @@ Whisper → Hint → Full guide, with Hide back to spoiler-free from any step. S
 Surface, Hairline, 16px radius, 12px inset, 8px gaps: plate, name and meta, badges, small reason pills (0.7rem, Ink Faint, Hairline), guide, actions. A hidden name is a dotted-underlined button with an eye. The **featured** card is centred, 22px radius, Hairline Strong border, 20px 16px 16px inset, 12px gaps, badges pinned top right, guide text at 34ch. Whisper fragments surface one after another.
 
 ### Buttons
-48px pills, 16px padding, 600, Surface Raised with Hairline Strong. Hover border Locked Violet; pressed Surface High. **Primary** fills Lavender with On Light text. **Danger** keeps the plain fill with Rose text. Disabled is 50% opacity. Focus everywhere is a 2px Lavender outline offset 2px.
+48px pills, 16px padding, 600, Surface Raised with Hairline Strong. Hover border Locked Violet, only where a pointer can hover (`@media (hover: hover) and (pointer: fine)`), so it never sticks after a tap; pressed Surface High. A long press never selects a control's label. **Primary** fills Lavender with On Light text. **Danger** keeps the plain fill with Rose text. Disabled is 50% opacity. Focus everywhere is a 2px Lavender outline offset 2px.
 
 ### Chips
 36px pills, 12px padding, Body Small, Ink Muted on Surface Raised with Hairline Strong. Pressed (`aria-pressed`) is the essence hairline (see The Hairline Not Fill Rule). Rows of chips scroll sideways with the scrollbar hidden, or wrap.
@@ -411,7 +411,9 @@ Pills at 2px by 8px, Badge type, Surface High with Ink Muted. **Earned** is Pale
 48px, Dream Ground, Hairline Strong, 12px radius, 10px by 14px padding; placeholders Ink Faint. Textareas start at 96px.
 
 ### Navigation
-A frosted top bar (56px) with a one-line title, the save as a small Hairline pill and 48px icon buttons. A frosted bottom nav (64px, five equal tabs: Here, Tracker, Checklist, Achievements, More) with 24px icons over Nav Label in Ink Faint; the active tab is Lavender Bright with the Nav glow.
+A frosted top bar (56px) with a one-line title, the save as a small Hairline pill and 48px icon buttons. The save pill sits in a 48px tap area and opens **Switch save**, a sheet of option cards, one per save (name, then type and progress as meta; the save you are on is the essence hairline), with Manage profiles below. A frosted bottom nav (64px, five equal tabs: Here, Tracker, Checklist, Achievements, More) with 24px icons over Nav Label in Ink Faint; the active tab is Lavender Bright with the Nav glow.
+
+**The Way Back Rule.** Back goes where Android's back gesture goes: to the screen this one was opened from, at the same scroll and with the same list filters. Only the spoiler level is not kept; every screen opens spoiler-free. A screen opened directly (a link, a reload) goes up to its parent instead, in place of itself. The lit tab is the one a screen was opened from: an item opened from the Tracker keeps Tracker lit; a screen opened directly lights its own section (items and areas: Checklist). Areas belongs to Checklist. A change of view (By category · By area) replaces the screen, so Back leaves the Checklist rather than flipping views (`src/lib/ui/tabs.ts`, `history.svelte.ts`).
 
 ### Map
 Pins follow the light rules: found is Essence, to do is Lavender (wayfinding), locked is Locked, each with a black stroke so it reads on the map art. The selected pin is outlined in Essence. Gold never marks a pin.
@@ -420,13 +422,13 @@ Pins follow the light rules: found is Essence, to do is Lavender (wayfinding), l
 Cards that react to a mark. **New paths** (what a mark opened): a 30% essence border, a faint essence wash from the top left, an essence sparkle, and area chips to go there. **Did you also get…?** (after a fight): Surface Raised with Hairline Strong, an essence sparkle, 40px plates, and Got it and Not now chips. **Looks earned** (achievements the game may have given): a 45% gold border and a gold trophy, with Confirm unlocked as a gold hairline pill.
 
 ### Option cards
-Choices with a sentence each (a profile's type, Played before?, an exclusive choice's sides): 12px radius, Surface Raised, Hairline, 10px by 12px padding, a 600 title over Ink Muted. Chosen is the essence hairline.
+Choices with a sentence each (a profile's type, a save in Switch save, Played before?, an exclusive choice's sides): 12px radius, Surface Raised, Hairline, 10px by 12px padding, a 600 title over Ink Muted. Chosen is the essence hairline.
 
 ### Further fold
 A full-width 52px row with a Hairline above: Further in Alegreya italic, a muted note of what waits (most in reach, maybe here, for later), and a chevron. Inside: Maybe reachable here and Come back later as collapsible 48px rows, Where next, Worth a trip.
 
 ### Sheets and toasts
-The bottom sheet is a native `dialog` on Surface, 20px top corners, a 40 by 4px grab bar, rising over 0.18s ease-out. The toast sits above the bottom nav on Surface High with the Toast lift and an Undo.
+The bottom sheet is a native `dialog` on Surface, 20px top corners, a 40 by 4px grab bar, at most 88% of the visible height (`dvh`, so it does not jump with the browser bar), over a Shade Black veil at 62% with a 2px blur, rising over 0.18s ease-out. The toast sits above the bottom nav on Surface High with the Toast lift and an Undo.
 
 ### Motion
 Whisper fragments surface over 900ms (`cubic-bezier(0.22, 1, 0.36, 1)`) from 0 opacity, 5px blur and 3px down, staggered 320ms. Plates light over 700ms ease-out. Under `prefers-reduced-motion` nothing animates: the whisper simply appears and every transition is off.

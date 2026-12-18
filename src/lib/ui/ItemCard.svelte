@@ -82,14 +82,17 @@
 		border-top: 1px solid var(--line);
 	}
 	.tick {
-		flex: 0 0 22px;
+		flex: 0 0 auto;
+		min-width: 22px;
 		height: 22px;
-		border-radius: 6px;
+		padding: 0 3px;
+		border-radius: 8px;
 		border: 2px solid var(--locked);
 		display: grid;
 		place-items: center;
-		font-size: 0.6rem;
+		font-size: 0.72rem;
 		font-weight: 700;
+		font-variant-numeric: tabular-nums;
 	}
 	.act {
 		font-size: 0.8rem;

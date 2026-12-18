@@ -116,7 +116,7 @@
 	.dots span {
 		flex: 1;
 		height: 4px;
-		border-radius: 4px;
+		border-radius: 999px;
 		background: var(--surface-3);
 	}
 	.dots span.on {

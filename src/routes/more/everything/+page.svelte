@@ -8,7 +8,7 @@
 	const e = $derived(everything(app.profile));
 </script>
 
-<TopBar title="Everything" back={to.home()} />
+<TopBar title="Everything" back={to.more()} />
 
 <main class="page stack">
 	<section class="card stack">

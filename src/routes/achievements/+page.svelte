@@ -16,6 +16,8 @@
 
 	type F = 'all' | 'unlocked' | 'open' | 'ready' | 'locked' | 'other';
 	let filter = $state<F>('all');
+	// Back to Achievements keeps its filter (never the spoiler level, see +layout).
+	export const snapshot = { capture: () => filter, restore: (v: F) => (filter = v) };
 	const FILTERS: { id: F; label: string }[] = [
 		{ id: 'all', label: 'All' },
 		{ id: 'open', label: 'Missing' },

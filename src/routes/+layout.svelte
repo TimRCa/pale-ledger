@@ -8,9 +8,14 @@
 	import { afterNavigate } from '$app/navigation';
 	import { spoil } from '#lib/ui/spoil.svelte.ts';
 	import { wake } from '#lib/ui/wake.svelte.ts';
+	import { trackHistory } from '#lib/ui/history.svelte.ts';
+	import ProfileSheet from '#lib/ui/ProfileSheet.svelte';
 
 	let { children } = $props();
 	let error = $state('');
+
+	// Which tab is lit, and whether Back returns to an earlier screen (see history.svelte.ts).
+	trackHistory();
 
 	// Every page starts spoiler-free again.
 	afterNavigate(({ from, to }) => {
@@ -78,6 +83,7 @@
 	{@render children()}
 	<Toast />
 	<BottomNav />
+	<ProfileSheet />
 {:else if error}
 	<div class="page"><div class="card">Could not start: {error}</div></div>
 {:else}
@@ -87,6 +93,7 @@
 <style>
 	.boot {
 		min-height: 100vh;
+		min-height: 100dvh;
 		display: grid;
 		place-items: center;
 		color: var(--muted);

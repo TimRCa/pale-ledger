@@ -83,7 +83,7 @@
 	}
 	.area-name {
 		margin: 0;
-		font-size: 1.4rem;
+		font-size: 1.35rem;
 		line-height: 1.1;
 		text-wrap: balance;
 	}

@@ -37,7 +37,7 @@ Success: the player can keep playing with the phone beside them, mark things in 
 
 ## Capabilities and Constraints
 
-- Screens: **Here** (start screen: one thing in reach at a time, the rest waiting as silhouettes and under Further), **Tracker** (chosen subset as a picture grid), **Checklist** (by category), **Areas** (places, area pages, world map), **Achievements**, item and achievement detail pages, **More** (profiles, spoiler protection, choices & warnings, completion, everything, backup, about).
+- Screens: **Here** (start screen: one thing in reach at a time, the rest waiting as silhouettes and under Further), **Tracker** (chosen subset as a picture grid), **Checklist** (by category, or by area: the places, area pages and world map), **Achievements**, item and achievement detail pages, **More** (profiles, spoiler protection, choices & warnings, completion, everything, backup, about).
 - Stack: SvelteKit 3 + Svelte 5 + TypeScript, static output (`adapter-static`, SPA fallback), IndexedDB via `idb`, service worker precaches everything (map and pictures included, about 1.5 MB). Hosted on GitHub Pages under a `BASE_PATH`.
 - Data, logic and store are strictly separate layers; every element is defined once and referenced by stable id. Ids are stored in users' progress and backups and must not change without an alias.
 - Terminology to keep: Here, Tracker, Checklist, Got it, Not now, Whisper, Hint, Full guide, Hide, Spoiler-free, Locked, In reach, Maybe reachable, Come back later, Heads-up, Further, Got something?, Where are you?, New paths, Did you also get…?, Looks earned, Confirm, Follow me, Screen on, World map, Tracked · Everything.

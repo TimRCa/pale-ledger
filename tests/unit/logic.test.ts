@@ -12,6 +12,7 @@ import {
 	everything,
 	reqMet,
 	missingReqs,
+	mergeMissing,
 	impliedBy,
 	requiredQuests
 } from '#lib/logic/evaluate.ts';
@@ -109,6 +110,15 @@ describe('requirements and status', () => {
 		const m = missingReqs({ all: ['ability-mantis-claw', { any: ['spell-desolate-dive', 'ability-ismas-tear'] }] }, p);
 		expect(m[0]).toEqual({ kind: 'item', id: 'ability-mantis-claw' });
 		expect(m[1].kind).toBe('any');
+	});
+	it('lists a requirement shared by a thing and its area once', () => {
+		const p = createProfile('t', 'main');
+		const cloak = ITEM_BY_ID.get('ability-mothwing-cloak')!;
+		const area = AREA_BY_ID.get(cloak.area)!;
+		const merged = mergeMissing(missingReqs(cloak.requires, p), missingReqs(area.requires, p));
+		const keys = merged.map((m) => JSON.stringify(m));
+		expect(new Set(keys).size).toBe(keys.length);
+		expect(merged.filter((m) => m.kind === 'item' && m.id === 'spell-vengeful-spirit')).toHaveLength(1);
 	});
 	it('marks locked, available and done', () => {
 		const p = createProfile('t', 'main');

@@ -1,27 +1,27 @@
 <script lang="ts">
-	import { page } from '$app/state';
 	import Icon from './Icon.svelte';
 	import { to } from './nav.ts';
+	import { app } from '#lib/store/app.svelte.ts';
+	import { nav } from './history.svelte.ts';
+	import { rootTab, type Tab } from './tabs.ts';
+	import { page } from '$app/state';
 
-	const tabs = [
-		{ href: to.home(), label: 'Here', icon: 'pin' },
-		{ href: to.tracker(), label: 'Tracker', icon: 'grid' },
-		{ href: to.checklist(), label: 'Checklist', icon: 'list' },
-		{ href: to.achievements(), label: 'Achievements', icon: 'trophy' },
-		{ href: to.more(), label: 'More', icon: 'more' }
-	];
-	const home = to.home();
-	const active = (href: string) => {
-		const path = page.url.pathname;
-		if (href === home) return path === home || path === `${home}/`.replace('//', '/');
-		return path === href || path.startsWith(href + '/');
-	};
-	const itemActive = $derived(page.url.pathname.includes('/item/') || page.url.pathname.includes('/search'));
+	// The lit tab is the one this screen belongs to, or the one it was opened from (see tabs.ts).
+	// Checklist opens on the view last used: by category, or by area (the Areas list and map).
+	const tabs = $derived<{ tab: Tab; href: string; label: string; icon: string }[]>([
+		{ tab: 'here', href: to.home(), label: 'Here', icon: 'pin' },
+		{ tab: 'tracker', href: to.tracker(), label: 'Tracker', icon: 'grid' },
+		{ tab: 'checklist', href: app.settings.groupBy === 'area' ? to.areas() : to.checklist(), label: 'Checklist', icon: 'list' },
+		{ tab: 'achievements', href: to.achievements(), label: 'Achievements', icon: 'trophy' },
+		{ tab: 'more', href: to.more(), label: 'More', icon: 'more' }
+	]);
+	// "page" on a tab's own screen; on a screen opened from that tab, the tab is only the current section.
+	const current = (t: Tab) => (nav.tab !== t ? undefined : rootTab(page.route.id) === t ? 'page' : 'true');
 </script>
 
 <nav class="bottom" aria-label="Main">
-	{#each tabs as t (t.href)}
-		<a href={t.href} class:active={!itemActive && active(t.href)} aria-current={!itemActive && active(t.href) ? 'page' : undefined}>
+	{#each tabs as t (t.tab)}
+		<a href={t.href} class:active={nav.tab === t.tab} aria-current={current(t.tab)}>
 			<Icon name={t.icon} size={24} />
 			<span>{t.label}</span>
 		</a>

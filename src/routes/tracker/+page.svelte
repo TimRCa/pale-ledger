@@ -31,6 +31,15 @@
 	let openAch = $state<string | null>(null);
 	let sheetOpen = $state(false);
 
+	// Back to the Tracker keeps its filter (never the spoiler level, see +layout); the sheet stays closed.
+	export const snapshot = {
+		capture: () => ({ filter, onlyHere }),
+		restore: (v: { filter: Filter; onlyHere: boolean }) => {
+			filter = v.filter;
+			onlyHere = v.onlyHere;
+		}
+	};
+
 	const p = $derived(app.profile);
 	const focus = $derived(categoryOrder(app.settings.focus));
 	const trackAch = $derived(app.settings.trackAchievements);
@@ -294,8 +303,10 @@
 		background: var(--surface);
 		border: 1px solid var(--line);
 	}
-	.preset:hover {
-		border-color: var(--locked);
+	@media (hover: hover) and (pointer: fine) {
+		.preset:hover {
+			border-color: var(--locked);
+		}
 	}
 	/* A chosen set is an essence hairline, like a pressed chip. */
 	.preset[aria-pressed='true'] {
@@ -393,8 +404,10 @@
 		border: 1px solid var(--line);
 		min-height: 100px;
 	}
-	.tile:hover {
-		border-color: var(--locked);
+	@media (hover: hover) and (pointer: fine) {
+		.tile:hover {
+			border-color: var(--locked);
+		}
 	}
 	.label {
 		font-size: 0.68rem;
@@ -438,7 +451,7 @@
 	.lock,
 	.lv {
 		position: absolute;
-		font-size: 0.62rem;
+		font-size: 0.72rem;
 		font-weight: 700;
 	}
 	.tick {
@@ -493,7 +506,7 @@
 		right: 10px;
 		bottom: 4px;
 		height: 3px;
-		border-radius: 3px;
+		border-radius: 999px;
 		background: var(--surface-3);
 		overflow: hidden;
 	}

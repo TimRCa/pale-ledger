@@ -73,6 +73,17 @@ export function missingReqs(req: Req | undefined, p: Profile): Missing[] {
 	return [{ kind: 'any', options }];
 }
 
+/** Joins lists of missing requirements, keeping the first of any repeated entry (an item and its area often share one). */
+export function mergeMissing(...lists: Missing[][]): Missing[] {
+	const seen = new Set<string>();
+	return lists.flat().filter((m) => {
+		const key = JSON.stringify(m);
+		if (seen.has(key)) return false;
+		seen.add(key);
+		return true;
+	});
+}
+
 /* ------------------------------------------------------------------ choices & missables */
 
 /** item id -> [choice id, option index] */

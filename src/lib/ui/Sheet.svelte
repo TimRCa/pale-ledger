@@ -31,11 +31,13 @@
 		width: 100%;
 		max-width: 760px;
 		max-height: 88vh;
+		max-height: 88dvh;
 		background: transparent;
 		color: var(--text);
 	}
 	dialog::backdrop {
-		background: rgb(4 6 10 / 0.6);
+		/* Shade Black (--shade) at 62%. Written out: older browsers don't pass custom properties into ::backdrop. */
+		background: rgb(5 3 8 / 0.62);
 		backdrop-filter: blur(2px);
 	}
 	dialog[open] {
@@ -54,6 +56,7 @@
 		border-radius: 20px 20px 0 0;
 		padding: 6px 14px calc(18px + var(--safe-b));
 		max-height: 88vh;
+		max-height: 88dvh;
 		overflow-y: auto;
 		overscroll-behavior: contain;
 	}
@@ -71,7 +74,7 @@
 		width: 40px;
 		height: 4px;
 		margin-left: -20px;
-		border-radius: 4px;
+		border-radius: 999px;
 		background: var(--surface-3);
 	}
 	h2 {

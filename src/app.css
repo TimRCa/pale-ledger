@@ -53,6 +53,8 @@
 	--danger: #ef8a8a;
 	--locked: #6b6182;
 	--on-light: #120d1a;
+	/* Shade Black: deeper than the ground, for the glyph on a lit plate and the veil behind a sheet. */
+	--shade: #050308;
 	--on-gold: #1b1406;
 	--font-dream: 'Alegreya', Georgia, 'Times New Roman', serif;
 	--radius: 16px;
@@ -105,6 +107,16 @@ select,
 textarea {
 	font: inherit;
 	color: inherit;
+}
+
+/* Controls: a long press on Android should not select their label. Guide text and links in text stay selectable. */
+button,
+.btn,
+.chip,
+.link-row,
+nav a {
+	-webkit-user-select: none;
+	user-select: none;
 }
 
 button {
@@ -202,8 +214,10 @@ p {
 	border: 1px solid var(--line-2);
 	font-weight: 600;
 }
-.btn:hover {
-	border-color: var(--locked);
+@media (hover: hover) and (pointer: fine) {
+	.btn:hover {
+		border-color: var(--locked);
+	}
 }
 .btn:active {
 	background: var(--surface-3);

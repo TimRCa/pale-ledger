@@ -307,8 +307,10 @@
 		color: var(--muted);
 		cursor: pointer;
 	}
-	.dismiss:hover {
-		background: color-mix(in srgb, var(--text) 8%, transparent);
+	@media (hover: hover) and (pointer: fine) {
+		.dismiss:hover {
+			background: color-mix(in srgb, var(--text) 8%, transparent);
+		}
 	}
 	.where {
 		display: flex;
@@ -369,8 +371,10 @@
 		display: grid;
 		border-radius: 50%;
 	}
-	.wait:hover :global(.plate) {
-		border-color: var(--locked);
+	@media (hover: hover) and (pointer: fine) {
+		.wait:hover :global(.plate) {
+			border-color: var(--locked);
+		}
 	}
 	.wait:active {
 		transform: scale(0.96);

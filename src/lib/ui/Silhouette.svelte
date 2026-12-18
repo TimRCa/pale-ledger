@@ -81,7 +81,7 @@
 		filter: drop-shadow(0 0 1px color-mix(in srgb, var(--essence) 22%, transparent));
 	}
 	.lit .shade {
-		color: #050308;
+		color: var(--shade);
 		filter: drop-shadow(0 0 6px var(--essence-glow));
 	}
 	/* Its own shape, in shadow: the picture flattened to black, rimmed with essence. */

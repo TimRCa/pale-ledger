@@ -9,7 +9,7 @@
 	const cats = $derived(completionByCategory(comp));
 </script>
 
-<TopBar title="Completion" back={to.home()} />
+<TopBar title="Completion" back={to.more()} />
 
 <main class="page stack">
 	<section class="card stack">

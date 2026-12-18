@@ -1,0 +1,36 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-color",
+        "value": "#000",
+        "files": [
+          "src/lib/ui/ItemMap.svelte",
+          "src/lib/ui/WorldMap.svelte"
+        ],
+        "createdAt": "2026-12-18T20:30:23.087Z",
+        "reason": "Agent: DESIGN.md Map section documents a black stroke on pins so they read on the map art"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "rgb(0, 0, 0)",
+        "files": [
+          "src/app.html"
+        ],
+        "createdAt": "2026-12-18T20:30:23.102Z",
+        "reason": "Agent: false positive, the app.html template has no styled text (sveltekit placeholders)"
+      },
+      {
+        "rule": "design-system-font-size",
+        "value": "1.9rem",
+        "files": [
+          "src/routes/areas/*/+page.svelte"
+        ],
+        "createdAt": "2026-12-18T20:30:45.489Z",
+        "reason": "Agent: DESIGN.md Typography documents the area page name at 1.9rem"
+      }
+    ]
+  }
+}

@@ -48,8 +48,10 @@
 		background: transparent;
 		color: var(--text);
 	}
-	.step:hover {
-		border-color: var(--locked);
+	@media (hover: hover) and (pointer: fine) {
+		.step:hover {
+			border-color: var(--locked);
+		}
 	}
 	.step:active {
 		background: var(--surface-2);

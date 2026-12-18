@@ -4,7 +4,7 @@
 	import { AREA_BY_ID } from '#lib/data/index.ts';
 	import { app } from '#lib/store/app.svelte.ts';
 	import { maxLevel, type SpoilerLevel } from '#lib/logic/progress.ts';
-	import { itemStatus, missingReqs, completionFor, STATUS_LABEL, type ItemStatus } from '#lib/logic/evaluate.ts';
+	import { itemStatus, missingReqs, mergeMissing, completionFor, STATUS_LABEL, type ItemStatus } from '#lib/logic/evaluate.ts';
 	import { canAskName, categoryOf, displayName, guideText, itemKnown, nameOnly, revealKey } from '#lib/logic/guide.ts';
 	import { itemPoints } from './art.ts';
 	import Icon from './Icon.svelte';
@@ -110,7 +110,7 @@
 	{#if missing.length || areaMissing.length}
 		<div class="needs small">
 			<span class="muted">{status === 'uncertain' ? 'Probably needs' : 'Needs first'}:</span>
-			<Missing list={[...missing, ...areaMissing]} level={level === 2 ? 2 : spoil.level} />
+			<Missing list={mergeMissing(missing, areaMissing)} level={level === 2 ? 2 : spoil.level} />
 		</div>
 	{/if}
 
