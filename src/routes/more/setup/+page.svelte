@@ -163,7 +163,7 @@
 		display: grid;
 		place-items: center;
 		background: var(--done);
-		color: #06140e;
+		color: var(--on-light);
 	}
 	.spoil-row {
 		display: flex;

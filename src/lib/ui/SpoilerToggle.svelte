@@ -47,7 +47,7 @@
 	}
 	button[aria-checked='true'] {
 		background: var(--accent);
-		color: #0b0f17;
+		color: var(--on-light);
 		font-weight: 600;
 	}
 </style>

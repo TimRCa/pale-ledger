@@ -166,6 +166,8 @@ export interface ItemDef {
 	how: string;
 	/** Hint (Hint level): more than the area, less than the full guide. Defaults to hints.ts. */
 	hint?: string;
+	/** Whisper (first ladder step): a few fragments, less than the hint. Defaults to whispers.ts. */
+	whisper?: string;
 	requires?: Req;
 	/** Alternative routes, skips or uncertainty about the requirement. */
 	reqNote?: string;

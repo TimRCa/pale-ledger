@@ -100,10 +100,17 @@ test('Here follows the player and opens hints step by step', async ({ page }) =>
 	await expect(page.getByRole('heading', { name: 'Greenpath' })).toBeVisible();
 	await expect(page.getByText(/This session|Welcome back/)).toHaveCount(0);
 	const card = page.locator('article.hint').first();
+	// The first step is a whisper: a few fragments, never the answer.
+	await expect(card.getByRole('button', { name: /^Hint for/ })).toHaveCount(0);
+	await card.getByRole('button', { name: /^Whisper for/ }).click();
+	await expect(card.locator('p.whisper')).toBeVisible();
 	await card.getByRole('button', { name: /^Hint for/ }).click();
 	// From the hint straight back to spoiler-free, without the full guide.
 	await card.getByRole('button', { name: /^Hide again/ }).click();
 	await expect(card.getByRole('button', { name: /^Full guide for/ })).toHaveCount(0);
+	// Hiding takes the whisper back too.
+	await expect(card.getByRole('button', { name: /^Whisper for/ })).toBeVisible();
+	await card.getByRole('button', { name: /^Whisper for/ }).click();
 	await card.getByRole('button', { name: /^Hint for/ }).click();
 	await card.getByRole('button', { name: /^Full guide for/ }).click();
 	await expect(card.getByRole('button', { name: /^Hide again/ })).toBeVisible();
@@ -370,8 +377,8 @@ test('a first playthrough hides even harmless names, and one tap shows only the 
 	await expect(card.locator('.name')).toContainText('Undiscovered');
 	await card.getByRole('button', { name: /^Show the name of this/ }).click();
 	await expect(card.locator('a.name')).not.toContainText('Undiscovered');
-	// Only the name: the hint is still closed, and Hide takes the name back.
-	await expect(card.getByRole('button', { name: /^Hint for/ })).toBeVisible();
+	// Only the name: the whisper is still unheard, and Hide takes the name back.
+	await expect(card.getByRole('button', { name: /^Whisper for/ })).toBeVisible();
 	await page.reload();
 	await expect(page.locator('article.hint').first().locator('a.name')).not.toContainText('Undiscovered');
 	await page.locator('article.hint').first().getByRole('button', { name: /^Hide again/ }).click();

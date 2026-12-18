@@ -1,21 +1,61 @@
+/* Alegreya (SIL OFL), self-hosted for offline use: the voice of whispers and place names. */
+@font-face {
+	font-family: 'Alegreya';
+	font-style: normal;
+	font-weight: 400 800;
+	font-display: swap;
+	src: url('./lib/fonts/alegreya-latin.woff2') format('woff2');
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+	font-family: 'Alegreya';
+	font-style: normal;
+	font-weight: 400 800;
+	font-display: swap;
+	src: url('./lib/fonts/alegreya-latin-ext.woff2') format('woff2');
+	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+	font-family: 'Alegreya';
+	font-style: italic;
+	font-weight: 400 800;
+	font-display: swap;
+	src: url('./lib/fonts/alegreya-italic-latin.woff2') format('woff2');
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+	font-family: 'Alegreya';
+	font-style: italic;
+	font-weight: 400 800;
+	font-display: swap;
+	src: url('./lib/fonts/alegreya-italic-latin-ext.woff2') format('woff2');
+	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
 :root {
-	--bg: #0b0f17;
-	--surface: #121925;
-	--surface-2: #1a2231;
-	--surface-3: #232d3f;
-	--line: #263043;
-	--text: #e7eaf0;
-	--muted: #9aa5b8;
-	--faint: #6b7589;
-	--accent: #c6d3f0;
-	--accent-strong: #e9efff;
-	--gold: #e5c46b;
-	--done: #79c9a5;
-	--warn: #e9a35c;
-	--danger: #e77b7b;
-	--locked: #5e687c;
-	--radius: 14px;
-	--radius-sm: 10px;
+	/* Dream Nail: a violet-black dream where light (essence) goes only to what you opened or found. */
+	--bg: #0d0a13;
+	--surface: #141019;
+	--surface-2: #1b1524;
+	--surface-3: #262033;
+	--line: #261f31;
+	--line-2: #352b45;
+	--text: #e2dcef;
+	--muted: #9d93b4;
+	--faint: #857b9e;
+	--accent: #bfaef5;
+	--accent-strong: #e9e2ff;
+	--essence: #ece6fa;
+	--essence-glow: rgb(228 217 255 / 0.35);
+	--gold: #e6c987;
+	--done: #ece6fa;
+	--warn: #e0833a;
+	--danger: #ef8a8a;
+	--locked: #6b6182;
+	--on-light: #120d1a;
+	--font-dream: 'Alegreya', Georgia, 'Times New Roman', serif;
+	--radius: 16px;
+	--radius-sm: 12px;
 	--nav-h: 64px;
 	--top-h: 56px;
 	--tap: 48px;
@@ -27,6 +67,8 @@
 	line-height: 1.4;
 	-webkit-text-size-adjust: 100%;
 	-webkit-tap-highlight-color: transparent;
+	caret-color: var(--accent);
+	scrollbar-color: var(--surface-3) transparent;
 }
 
 * {
@@ -43,12 +85,17 @@ body {
 }
 
 body {
-	background: radial-gradient(120% 60% at 50% -10%, #17213a 0%, var(--bg) 60%) fixed;
+	background: radial-gradient(120% 55% at 50% -12%, #1d1530 0%, var(--bg) 62%) fixed;
 }
 
 a {
 	color: var(--accent);
 	text-decoration: none;
+}
+
+::selection {
+	background: color-mix(in srgb, var(--accent) 35%, transparent);
+	color: var(--accent-strong);
 }
 
 button,
@@ -149,14 +196,20 @@ p {
 	gap: 8px;
 	min-height: var(--tap);
 	padding: 0 16px;
-	border-radius: var(--radius-sm);
+	border-radius: 999px;
 	background: var(--surface-2);
-	border: 1px solid var(--line);
+	border: 1px solid var(--line-2);
 	font-weight: 600;
+}
+.btn:hover {
+	border-color: var(--locked);
+}
+.btn:active {
+	background: var(--surface-3);
 }
 .btn.primary {
 	background: var(--accent);
-	color: #0b0f17;
+	color: var(--on-light);
 	border-color: var(--accent);
 }
 .btn.danger {
@@ -177,7 +230,7 @@ p {
 	padding: 0 12px;
 	border-radius: 999px;
 	background: var(--surface-2);
-	border: 1px solid var(--line);
+	border: 1px solid var(--line-2);
 	font-size: 0.85rem;
 	white-space: nowrap;
 	color: var(--muted);
@@ -185,7 +238,7 @@ p {
 .chip[aria-pressed='true'],
 .chip.on {
 	background: var(--accent);
-	color: #0b0f17;
+	color: var(--on-light);
 	border-color: var(--accent);
 	font-weight: 600;
 }
@@ -218,7 +271,7 @@ p {
 	background: var(--gold);
 }
 .badge.done {
-	color: #06140e;
+	color: var(--on-light);
 	background: var(--done);
 }
 .badge.warn {
@@ -284,10 +337,14 @@ textarea,
 select {
 	width: 100%;
 	min-height: var(--tap);
-	background: var(--surface-2);
-	border: 1px solid var(--line);
+	background: var(--bg);
+	border: 1px solid var(--line-2);
 	border-radius: var(--radius-sm);
-	padding: 10px 12px;
+	padding: 10px 14px;
+}
+input::placeholder,
+textarea::placeholder {
+	color: var(--faint);
 }
 textarea {
 	min-height: 96px;
@@ -301,6 +358,26 @@ textarea {
 	overflow: hidden;
 	clip: rect(0 0 0 0);
 	white-space: nowrap;
+}
+
+/* A whisper: a few fragments in the dream's italic, softly glowing. */
+.whisper {
+	margin: 0;
+	font-family: var(--font-dream);
+	font-style: italic;
+	font-size: 1.12rem;
+	line-height: 1.45;
+	letter-spacing: 0.01em;
+	color: var(--essence);
+	text-shadow: 0 0 14px var(--essence-glow);
+	text-wrap: pretty;
+}
+
+/* The dream's place-name voice. */
+.dream-name {
+	font-family: var(--font-dream);
+	font-weight: 600;
+	letter-spacing: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

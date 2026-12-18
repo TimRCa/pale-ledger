@@ -66,7 +66,7 @@
 	}
 	.done .pts {
 		background: var(--done);
-		color: #06140e;
+		color: var(--on-light);
 	}
 	.label {
 		display: flex;
@@ -90,7 +90,7 @@
 	.done .tick {
 		background: var(--done);
 		border-color: var(--done);
-		color: #06140e;
+		color: var(--on-light);
 	}
 	.done .art {
 		color: var(--done);

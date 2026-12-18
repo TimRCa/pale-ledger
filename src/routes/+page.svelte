@@ -16,14 +16,18 @@
 	import { PROTECTIONS, suggestedProtection } from '#lib/logic/progress.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import HintCard from '#lib/ui/HintCard.svelte';
+	import Silhouette from '#lib/ui/Silhouette.svelte';
+	import { itemKnown } from '#lib/logic/guide.ts';
 	import AreaPicker from '#lib/ui/AreaPicker.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { wake } from '#lib/ui/wake.svelte.ts';
 	import { to } from '#lib/ui/nav.ts';
 
-	const SHOW = 5;
+	const WAITING = 4;
 	let picker = $state(false);
 	let more = $state(false);
+	// The thing in reach that is offered: the most worthwhile one, or one the player brought forward.
+	let chosen = $state<string | undefined>(undefined);
 	let openMaybe = $state(false);
 	let openLater = $state(false);
 
@@ -54,11 +58,14 @@
 	const elsewhere = $derived(suggestions(p, { notArea: areaId, filter: (i) => inFocus(i, tracked), limit: 3 }));
 	const next = $derived(whereNext(p, tracked));
 	const left = $derived(view.tally.total - view.tally.done);
+	const offered = $derived(view.reachable.find((r) => r.item.id === chosen) ?? view.reachable[0]);
+	const waiting = $derived(view.reachable.filter((r) => r !== offered));
 
 	// A new area starts with a short list again.
 	$effect.pre(() => {
 		void areaId;
 		more = openMaybe = openLater = false;
+		chosen = undefined;
 	});
 
 	const areaLabel = (id: AreaId) => {
@@ -91,20 +98,15 @@
 		</div>
 	{/if}
 
-	<section class="card where" aria-label="Where you are">
-		<div class="row">
-			<span class="pin"><Icon name="pin" size={26} /></span>
+	<section class="where" aria-label="Where you are">
+		<div class="row place">
 			<div class="grow">
-				<div class="tiny faint">You are in</div>
-				<h1 class="area-name">{areaName}</h1>
+				<div class="small muted">You are in</div>
+				<h1 class="area-name dream-name">{areaName}</h1>
 			</div>
 			<button class="btn" onclick={() => (picker = true)}>Change</button>
 		</div>
-		{#if known}<p class="small muted">{view.area.summary}</p>{:else}<button class="chip small-chip" onclick={() => app.setReveal(revealKey.area(view.area.id), 2)}><Icon name="eye" size={14} />Show area name</button>{/if}
-		<div class="row prog">
-			<span class="bar grow"><span style:width="{view.tally.total ? (view.tally.done / view.tally.total) * 100 : 0}%"></span></span>
-			<span class="small muted">{view.tally.done}/{view.tally.total}{tracked ? ' tracked' : ''}</span>
-		</div>
+		{#if !known}<button class="chip small-chip" onclick={() => app.setReveal(revealKey.area(view.area.id), 2)}><Icon name="eye" size={14} />Show area name</button>{/if}
 		<div class="row toggles">
 			<button class="chip" aria-pressed={app.settings.follow} onclick={() => app.updateSettings({ follow: !app.settings.follow })} title="Move here automatically when you mark something">
 				<Icon name="follow" size={16} />Follow me
@@ -148,6 +150,38 @@
 		</section>
 	{/if}
 
+	<section class="offer" aria-label="In reach here">
+		<div class="section-title"><span>In reach here</span>{#if view.reachable.length > 1}<span class="tiny">{view.reachable.length}</span>{/if}</div>
+		{#if offered}
+			{#key offered.item.id}
+				<HintCard item={offered.item} status={offered.status} reasons={offered.reasons} feature />
+			{/key}
+			{#if waiting.length}
+				<div class="waiting">
+					{#each waiting.slice(0, WAITING) as r (r.item.id)}
+						<button class="wait" onclick={() => (chosen = r.item.id)} aria-label={`Bring forward: ${displayName(r.item, 0, p)}`} title={displayName(r.item, 0, p)}>
+							<Silhouette item={r.item} size={48} known={itemKnown(r.item, 0, p)} />
+						</button>
+					{/each}
+					<span class="small muted grow">{waiting.length} more in reach</span>
+					<button class="chip" aria-expanded={more} onclick={() => (more = !more)}>{more ? 'Fewer' : 'Show all'}</button>
+				</div>
+				{#if more}
+					<div class="stack">
+						{#each waiting as r (r.item.id)}
+							<HintCard item={r.item} status={r.status} reasons={r.reasons} />
+						{/each}
+					</div>
+				{/if}
+			{/if}
+		{:else}
+			<div class="card empty">
+				{left ? `Nothing ${tracked ? 'you track ' : ''}is in reach here right now.` : `You have done everything ${tracked ? 'you track ' : ''}here.`}
+				{#if next.length}<br />Try one of the areas below.{/if}
+			</div>
+		{/if}
+	</section>
+
 	{#if view.pnrs.length || view.choices.length || globalWarns.length}
 		<div class="section-title"><span>Heads-up</span></div>
 		<div class="list">
@@ -180,23 +214,6 @@
 			<span class="grow small"><strong>Only care about some things?</strong> Pick what to track (e.g. bosses and charms) and Here shows just that.</span>
 			<Icon name="chevron" size={18} />
 		</a>
-	{/if}
-
-	<div class="section-title"><span>In reach here</span><span class="tiny">{view.reachable.length}</span></div>
-	{#if view.reachable.length}
-		<div class="stack">
-			{#each more ? view.reachable : view.reachable.slice(0, SHOW) as r (r.item.id)}
-				<HintCard item={r.item} status={r.status} reasons={r.reasons} />
-			{/each}
-		</div>
-		{#if view.reachable.length > SHOW}
-			<button class="btn block" onclick={() => (more = !more)}>{more ? 'Show fewer' : `Show ${view.reachable.length - SHOW} more`}</button>
-		{/if}
-	{:else}
-		<div class="card empty">
-			{left ? `Nothing ${tracked ? 'you track ' : ''}is in reach here right now.` : `You have done everything ${tracked ? 'you track ' : ''}here.`}
-			{#if next.length}<br />Try one of the areas below.{/if}
-		</div>
 	{/if}
 
 	{#if view.maybe.length}
@@ -288,29 +305,47 @@
 	.where {
 		display: flex;
 		flex-direction: column;
-		gap: 10px;
-		background:
-			radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 60%),
-			var(--surface);
+		gap: 12px;
+		padding: 6px 2px 2px;
 	}
-	.where p {
-		margin: 0;
-	}
-	.pin {
-		color: var(--accent-strong);
-		display: grid;
-		filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 50%, transparent));
+	.place {
+		align-items: flex-end;
+		gap: 12px;
 	}
 	.area-name {
-		font-size: 1.45rem;
-		line-height: 1.15;
-	}
-	.prog .bar {
-		height: 8px;
+		font-size: 2.1rem;
+		line-height: 1.05;
+		color: var(--accent-strong);
+		text-wrap: balance;
 	}
 	.toggles {
 		flex-wrap: wrap;
 		gap: 8px;
+	}
+	.offer {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+	.offer .section-title {
+		margin-bottom: -2px;
+	}
+	.waiting {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		flex-wrap: wrap;
+		padding: 0 2px;
+	}
+	.wait {
+		display: grid;
+		border-radius: 50%;
+	}
+	.wait:hover :global(.plate) {
+		border-color: var(--locked);
+	}
+	.wait:active {
+		transform: scale(0.96);
 	}
 	.small-chip {
 		align-self: flex-start;

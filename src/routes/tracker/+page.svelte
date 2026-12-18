@@ -456,7 +456,7 @@
 		display: grid;
 		place-items: center;
 		background: var(--done);
-		color: #06140e;
+		color: var(--on-light);
 	}
 	.lock {
 		top: 6px;
@@ -469,7 +469,7 @@
 		padding: 1px 5px;
 		border-radius: 99px;
 		background: var(--accent);
-		color: #0b0f17;
+		color: var(--on-light);
 	}
 	.group-name {
 		margin: 10px 2px 6px;

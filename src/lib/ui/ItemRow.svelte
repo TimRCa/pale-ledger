@@ -84,7 +84,7 @@
 	.check :global(svg),
 	.lvl {
 		position: relative;
-		color: #06140e;
+		color: var(--on-light);
 	}
 	.lvl {
 		font-size: 0.68rem;
@@ -92,7 +92,7 @@
 		color: var(--text);
 	}
 	.check.on .lvl {
-		color: #06140e;
+		color: var(--on-light);
 	}
 	.main {
 		flex: 1;
