@@ -73,7 +73,7 @@
 		</div>
 		<div class="badges">
 			{#if pct}<span class="badge" class:gold={done} title="Counts toward 112%">{pct}%</span>{/if}
-			{#if item.missable && !done}<span class="badge warn" title="Can be missed">!</span>{/if}
+			{#if item.missable && !done}<span class="badge warn" title="Can be missed" aria-label="Can be missed"><Icon name="warning" size={12} /></span>{/if}
 		</div>
 	</div>
 

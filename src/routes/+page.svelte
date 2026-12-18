@@ -124,7 +124,7 @@
 	{#if unlock}
 		<section class="card unlock" aria-label="New paths">
 			<div class="row">
-				<span class="spark"><Icon name="sparkle" size={22} /></span>
+				<span class="spark lit"><Icon name="sparkle" size={22} /></span>
 				<div class="grow">
 					<strong>{unlock.item.name} opened new paths</strong>
 					<div class="small muted">
@@ -384,9 +384,10 @@
 		display: flex;
 		flex-direction: column;
 		gap: 10px;
-		border-color: color-mix(in srgb, var(--gold) 45%, var(--line));
+		/* What a mark opened: essence, the light of found things. Gold stays for what was earned. */
+		border-color: color-mix(in srgb, var(--essence) 30%, var(--line-2));
 		background:
-			radial-gradient(100% 120% at 0% 0%, color-mix(in srgb, var(--gold) 12%, transparent), transparent 60%),
+			radial-gradient(100% 120% at 0% 0%, color-mix(in srgb, var(--essence) 8%, transparent), transparent 60%),
 			var(--surface);
 	}
 	.ready-card {
@@ -419,6 +420,9 @@
 	.spark {
 		color: var(--gold);
 		display: grid;
+	}
+	.spark.lit {
+		color: var(--essence);
 	}
 	.chips.wrap {
 		flex-wrap: wrap;

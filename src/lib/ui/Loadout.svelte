@@ -37,7 +37,7 @@
 				{#each l.picks as pk (pk.charm.id)}
 					<li>
 						<a class="charm" href={to.item(pk.charm.id)}>
-							<span class="pic"><Picture item={pk.charm} size={30} show /></span>
+							<span class="pic"><Picture item={pk.charm} size={24} show /></span>
 							<span class="grow">
 								<span class="name">{pk.charm.name}</span>
 								<span class="why">{pk.why}{pk.fragile ? ' · breaks if you die' : ''}</span>
@@ -84,7 +84,7 @@
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		color: var(--accent);
+		color: var(--muted);
 	}
 	.head strong {
 		color: var(--text);
@@ -134,9 +134,14 @@
 		color: var(--text);
 	}
 	.pic {
-		flex: 0 0 32px;
+		flex: 0 0 40px;
+		width: 40px;
+		height: 40px;
+		border-radius: 50%;
 		display: grid;
 		place-items: center;
+		background: radial-gradient(circle at 50% 42%, var(--surface-3), var(--surface) 72%);
+		border: 1px solid var(--line-2);
 	}
 	.name {
 		display: block;

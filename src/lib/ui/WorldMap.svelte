@@ -235,7 +235,7 @@
 		fill: var(--locked);
 	}
 	.dot.sel {
-		stroke: #fff;
+		stroke: var(--essence);
 	}
 	.zoom {
 		position: absolute;
