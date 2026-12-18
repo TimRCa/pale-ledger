@@ -102,9 +102,6 @@
 	.count strong {
 		font-variant-numeric: tabular-nums;
 	}
-	.head .bar {
-		height: 4px;
-	}
 	.map-block {
 		margin: 12px 0;
 	}

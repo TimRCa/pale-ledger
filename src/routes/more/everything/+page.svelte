@@ -13,7 +13,7 @@
 <main class="page stack">
 	<section class="card stack">
 		<p class="count"><strong>{e.done}</strong> of {e.total} steps</p>
-		<div class="bar thin"><span style:width="{(e.done / e.total) * 100}%"></span></div>
+		<div class="bar"><span style:width="{(e.done / e.total) * 100}%"></span></div>
 		<p class="small muted">
 			The Everything goal covers all content the app tracks, including what counts toward neither 112% nor achievements: grubs, relics, Rancid Eggs, Geo
 			chests, benches, trams and lifts, map pins, keys, every Hunter's Journal entry (encountered and completed), secret rooms, one-time world events,
@@ -30,7 +30,7 @@
 			<a class="link-row" href={to.category(c.id)}>
 				<span class="grow">
 					<span class="row between"><span>{categoryName(c.id, 0, app.profile)}</span><span class="small" class:muted={c.tally.done < c.tally.total} class:all={c.tally.done === c.tally.total}>{c.tally.done}/{c.tally.total}</span></span>
-					<span class="bar thin"><span style:width="{(c.tally.done / c.tally.total) * 100}%"></span></span>
+					<span class="bar"><span style:width="{(c.tally.done / c.tally.total) * 100}%"></span></span>
 				</span>
 			</a>
 		{/each}
@@ -45,9 +45,6 @@
 	.count strong {
 		color: var(--text);
 		font-variant-numeric: tabular-nums;
-	}
-	.thin {
-		height: 4px;
 	}
 	.all {
 		color: var(--essence);

@@ -40,8 +40,11 @@ self.addEventListener('fetch', (event) => {
 
 	if (req.mode === 'navigate') {
 		// Network first for pages so a new version is picked up; cached shell when offline.
+		// `no-cache` asks the server every time: hosts let browsers keep a page for minutes, and an
+		// old page would load the old version's scripts. (A navigate request cannot be cloned
+		// with options, so this fetches by URL.)
 		event.respondWith(
-			fetch(req)
+			fetch(url.href, { cache: 'no-cache', credentials: 'same-origin' })
 				.then((res) => {
 					if (res.ok) {
 						const copy = res.clone();

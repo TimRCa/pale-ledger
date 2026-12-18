@@ -292,7 +292,7 @@ p {
 
 .bar {
 	display: block;
-	height: 6px;
+	height: 4px;
 	border-radius: 99px;
 	background: var(--surface-3);
 	overflow: hidden;

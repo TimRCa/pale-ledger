@@ -130,9 +130,6 @@
 		color: var(--text);
 		font-variant-numeric: tabular-nums;
 	}
-	.head .bar {
-		height: 4px;
-	}
 	.filters {
 		margin-top: 12px;
 	}
