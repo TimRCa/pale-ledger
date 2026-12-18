@@ -4,7 +4,10 @@
 	import { ACHIEVEMENT_BY_ID, ITEM_BY_ID, CHOICES } from '#lib/data/index.ts';
 	import { app } from '#lib/store/app.svelte.ts';
 	import { achievementStatus, achievementProgress, globalAchievements, itemStatus, ACHIEVEMENT_STATUS_LABEL, STATUS_LABEL } from '#lib/logic/evaluate.ts';
-	import { achievementName, achievementKnown, achievementVeiled, displayName, revealKey } from '#lib/logic/guide.ts';
+	import { achievementName, achievementKnown, achievementVeiled, displayName, itemKnown, revealKey } from '#lib/logic/guide.ts';
+	import { achievementItems } from '#lib/logic/companion.ts';
+	import { achievementPicture } from '#lib/ui/art.ts';
+	import Silhouette from '#lib/ui/Silhouette.svelte';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import SpoilerToggle from '#lib/ui/SpoilerToggle.svelte';
@@ -22,6 +25,11 @@
 	const status = $derived(a ? achievementStatus(a, app.profile) : 'locked');
 	const prog = $derived(a ? achievementProgress(a, app.profile) : undefined);
 	const owners = $derived(a ? (globalAchievements(app.profiles).get(a.id) ?? []) : []);
+	const pic = $derived.by(() => {
+		if (!a) return undefined;
+		const first = achievementItems(a)[0];
+		return achievementPicture(a, shown && (!first || itemKnown(first, level, app.profile)));
+	});
 	const choice = $derived(a?.choice ? CHOICES.find((c) => c.id === a!.choice) : undefined);
 	const RUN: Record<string, string> = { 'steel-soul': 'Needs a Steel Soul save (permadeath).', speedrun: 'Timed: the save\'s play time counts.', any: '' };
 </script>
@@ -32,7 +40,7 @@
 	{#if a}
 		<section class="card stack">
 			<div class="row">
-				<span class="trophy" class:on={unlocked}><Icon name="trophy" size={28} /></span>
+				<Silhouette src={pic} icon="trophy" size={72} known={!!pic} found={unlocked || status === 'ready'} earned={unlocked} />
 				<div class="grow">
 					<div class="small muted">{veiled ? 'Achievement' : a.group}{a.pack !== 'base' ? ` · ${a.pack.replace('-', ' ')}` : ''}</div>
 					<h1 class="ach-name">{achievementName(a, spoil.level, app.profile)}</h1>
@@ -40,7 +48,7 @@
 					{#if !shown}<button class="chip reveal" onclick={() => app.setReveal(key, Math.max(1, howLevel, a!.spoiler ?? 0) as SpoilerLevel)}><Icon name="eye" size={14} />Show name</button>{/if}
 				</div>
 			</div>
-			<span class="badge" class:done={unlocked} class:gold={status === 'ready'}>{ACHIEVEMENT_STATUS_LABEL[status]}</span>
+			<span class="badge" class:gold={unlocked} class:ready={status === 'ready'}>{ACHIEVEMENT_STATUS_LABEL[status]}</span>
 			{#if prog}
 				<div class="row"><div class="bar grow"><span style:width="{(prog.done / prog.total) * 100}%"></span></div><span class="small muted">{prog.done}/{prog.total}</span></div>
 			{/if}
@@ -99,19 +107,6 @@
 </main>
 
 <style>
-	.trophy {
-		width: 52px;
-		height: 52px;
-		border-radius: 50%;
-		display: grid;
-		place-items: center;
-		background: var(--surface-2);
-		color: var(--faint);
-	}
-	.trophy.on {
-		background: var(--gold);
-		color: var(--on-gold);
-	}
 	.ach-name {
 		margin: 2px 0 4px;
 		font-size: 1.3rem;

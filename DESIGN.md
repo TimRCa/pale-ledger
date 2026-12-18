@@ -234,6 +234,12 @@ components:
     typography: "{typography.badge}"
     rounded: "{rounded.pill}"
     padding: "2px 8px"
+  badge-ready:
+    backgroundColor: "transparent"
+    textColor: "{colors.pale-gold}"
+    typography: "{typography.badge}"
+    rounded: "{rounded.pill}"
+    padding: "2px 8px"
   badge-warn:
     backgroundColor: "{colors.infection-orange}"
     textColor: "{colors.on-orange}"
@@ -380,7 +386,7 @@ Surface, Hairline, 16px radius, 12px inset, 8px gaps: plate, name and meta, badg
 A 48px Surface Raised bar, Hairline border, 16px radius, search icon in Ink Muted, borderless input; matches drop below as a list.
 
 ### Badges
-Pills at 2px by 8px, Badge type, Surface High with Ink Muted. **Earned** is Pale Gold, **done** Essence, **warn** Infection Orange, **danger** Rose, each with its dark ink.
+Pills at 2px by 8px, Badge type, Surface High with Ink Muted. **Earned** is Pale Gold, **done** Essence, **warn** Infection Orange, **danger** Rose, each with its dark ink. **Ready** (an achievement that looks earned but is not confirmed) is a Pale Gold hairline with gold text and no fill. Achievement states that are only facts (needs another save, not possible on this save, unlocked on another profile) stay plain; the missable badge is the warning icon, never a "!".
 
 ### Inputs
 48px, Dream Ground, Hairline Strong, 12px radius, 10px by 14px padding; placeholders Ink Faint. Textareas start at 96px.

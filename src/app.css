@@ -272,6 +272,11 @@ p {
 	color: var(--on-gold);
 	background: var(--gold);
 }
+.badge.ready {
+	color: var(--gold);
+	background: transparent;
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 55%, transparent);
+}
 .badge.done {
 	color: var(--on-light);
 	background: var(--done);
