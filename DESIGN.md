@@ -264,6 +264,38 @@ components:
     typography: "{typography.further-label}"
     padding: "8px 4px"
     height: "52px"
+  got-it-block:
+    textColor: "{colors.essence}"
+    typography: "{typography.control}"
+    rounded: "{rounded.pill}"
+    padding: "0 14px"
+    height: "48px"
+  segmented:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink-muted}"
+    rounded: "{rounded.pill}"
+    padding: "4px"
+    height: "48px"
+  segmented-chosen:
+    textColor: "{colors.essence}"
+    rounded: "{rounded.pill}"
+    padding: "0 12px"
+    height: "38px"
+  toggle-state:
+    backgroundColor: "{colors.surface-raised}"
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.body-small}"
+    rounded: "{rounded.pill}"
+    padding: "0 12px"
+    height: "36px"
+  list-check:
+    rounded: "{rounded.check}"
+    size: "28px"
+  tune-button:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink-muted}"
+    rounded: "{rounded.plate}"
+    size: "48px"
   top-bar:
     backgroundColor: "{colors.dream-ground}"
     textColor: "{colors.ink}"
@@ -301,7 +333,7 @@ Two voices carry the type. Alegreya, a literary italic and roman, speaks the dre
 A violet-black dream with muted lavender ink, where the only bright values are essence (opened or found), pale gold (earned) and Infection orange (warning).
 
 ### Primary
-- **Essence** (#ece6fa): the dream's only light. Whisper text (with a soft Essence Glow, `rgb(228 217 255 / 0.35)`), the rim and glow of a lit silhouette plate, the Got it outline and text, the solid Done pill and done badge, a pressed chip's hairline and text, the lit ladder dots. Also what a mark opened (the New paths card's border, wash and sparkle), anything chosen (a level, a profile type, a Played before? answer, a Quick setup tile, an exclusive choice taken), where you are in Where are you?, a finished count and a selected map pin's outline. It is the `--done` color too: found is lit.
+- **Essence** (#ece6fa): the dream's only light. Whisper text (with a soft Essence Glow, `rgb(228 217 255 / 0.35)`), the rim and glow of a lit silhouette plate, the Got it outline and text, the solid Done pill and done badge, a pressed chip's hairline and text, the lit ladder dots and Journal pips, a toggle's On dot, and the dot on Tune while a list is narrowed. Also what a mark opened (the New paths card's border, wash and sparkle), anything chosen (a level, a profile type, a Played before? answer, a Quick setup tile, an exclusive choice taken), where you are in Where are you?, a finished count and a selected map pin's outline. It is the `--done` color too: found is lit.
 - **Lavender** (#bfaef5): wayfinding, not light. Focus rings, links, the caret, primary buttons, progress fills, the active-tab glow.
 - **Lavender Bright** (#e9e2ff): the area name, the Further label and the active bottom-nav tab; the brightest ink, kept for where the eye should land.
 
@@ -323,7 +355,7 @@ A violet-black dream with muted lavender ink, where the only bright values are e
 
 ### Named Rules
 **The Essence-Only Light Rule.** Essence is the only light, and it goes only to what the player opened or found: a heard whisper, an asked hint, a found thing, a pressed toggle. Pale gold goes only to what was earned: the completion badge once done, and Looks earned. Nothing glows for decoration.
-**The Hairline Not Fill Rule.** Anything pressed or chosen is an essence hairline (55% essence border, 9% essence tint, essence text at 600), never a solid fill: a chip, a spoiler-switch segment, a level button, an option card, a Quick setup tile, the current area. The only solid essence fill is Done.
+**The Hairline Not Fill Rule.** Anything pressed or chosen is an essence hairline (55% essence border, 9% essence tint, essence text at 600), never a solid fill: a chip, a segment, a toggle that is On, a level button, an option card, a Quick setup tile, the current area. The only solid essence fill is Done.
 **The Orange Is A Warning Rule.** Infection orange means something can be missed or lost. It is never an accent, a highlight or a brand color.
 
 ## Typography
@@ -352,11 +384,11 @@ A violet-black dream with muted lavender ink, where the only bright values are e
 
 A single phone column, centered at a 760px maximum, padded 14px at the sides, clearing the fixed top bar (56px plus safe area) by 12px and the bottom nav (64px plus safe area) by 24px. There are no breakpoints; on wide screens the bars' contents keep to the same column.
 
-Spacing runs on a small scale: 4px inside clusters, 8px between chips, pills and waiting plates, 10px between an icon and its text, 12px between stacked blocks, 14px card insets, 16px to 20px inside the featured card, 18px above list labels. Every tappable thing is at least 48px; 40px pills keep a 48px row.
+Spacing runs on a small scale: 4px inside clusters, 8px between chips, pills and waiting plates, 10px between an icon and its text, 12px between stacked blocks, 14px card insets, 16px to 20px inside the featured card, 18px above list labels. Every tappable thing is at least 48px. A smaller pill (a 36px chip, a 40px ladder step or Got it, a segment) carries an invisible hit area that grows it to 48px (`.hit` in `app.css`; chips have it built in), and a chip row keeps 6px above and below so its scroller doesn't clip it. Hit areas meet but never overlap: a row that wraps keeps 12px between its lines of 36px chips (8px between 40px pills), so two lines sit 48px apart, and a small link right above a 48px control is drawn 36px tall so its target stays in the 12px gap. The only exception left is a requirement name in a bulleted list (Phase 4).
 
 Here reads top to bottom: the area name in Alegreya with Change beside it; the Got something? field; one featured card, centred on a 104px plate; up to four waiting silhouettes (48px plates) with "N more in reach" and Show all; Heads-up; the While-you-play toggles (Follow me, Screen on, Area); then the Further fold (52px, a hairline above it), closed unless nothing is in reach here.
 
-The other screens share one pattern: a quiet count line ("**12** of 63 on Main playthrough", the number in Ink at 600 with tabular figures, the rest Ink Muted) over a 4px bar, then the list. **Tracker** opens on a Goals list and category chips, then a grid of 52px plates. **Checklist** and the **More** menu lead each row with a 40px icon plate. **Achievements**, item pages and achievement pages put a plate beside every name. **Checklist** has two views, switched in place by a By category · By area segment: by category (`/checklist`), and by area (`/areas`), which lists the places first, in Alegreya, with the world map below them under its own heading. **More** lists its pages first, then Companion, Spoiler protection, Display and How spoilers work. Every progress bar is 4px, with a Lavender fill on Surface High.
+Every list opens on the same **list header**: the spoiler segment (Spoiler-free · Hint · Full guide) beside a round 48px **Tune** button, which opens **List options** (what to show, 112% only, Group by area on a category, layout). An essence dot on Tune says the list is narrowed (only what you track, or 112% only), and "N more not tracked" sits under the row; the status chips and the count follow. The other screens share one pattern: a quiet count line ("**12** of 63 on Main playthrough", the number in Ink at 600 with tabular figures, the rest Ink Muted) over a 4px bar, then the list. **Tracker** opens on a Goals list and category chips, then a grid of 52px plates. **Checklist** and the **More** menu lead each row with a 40px icon plate. **Achievements**, item pages and achievement pages put a plate beside every name. **Checklist** has two views, switched in place by a By category · By area segment: by category (`/checklist`), and by area (`/areas`), which lists the places first, in Alegreya, with the world map below them under its own heading. **More** lists its pages first, then Companion, Spoiler protection, Display and How spoilers work. Every progress bar is 4px, with a Lavender fill on Surface High.
 
 **The One Whisper Rule.** Here offers one thing at a time. Everything else in reach waits as small silhouettes, and everything beyond this place waits under Further.
 **The Quiet Count Rule.** Progress is said, not shown off: a count line and a thin bar. No big numbers, progress rings or stat tiles, on any screen.
@@ -390,16 +422,26 @@ The Hunter's Journal page, in shadow. **Found** shows the thing's full picture. 
 **Icon plates** carry a line icon instead of a thing: 40px for Checklist categories, the More menu and charm loadout picks, 36px for Quick setup pictures. A Checklist category's plate is lit in essence once its group is complete.
 
 ### Spoiler ladder and Got it
-Whisper → Hint → Full guide, with Hide back to spoiler-free from any step. Steps are 40px transparent pills (14px padding, Control type, Hairline Strong border, Ink text, Ink Muted icon), hover border Locked Violet, pressed Surface Raised. Only the next step shows. On the featured card **Hide** is icon-only: a 40px circle whose tap area extends to 48px. **Got it** is a transparent pill with an essence border (34%) and essence text; marked, it fills solid Essence with On Light text and reads Done. Beside guide text on standard cards, a column of 6px dots shows the level (Surface High, lit in Essence); the featured card hides them.
+Whisper → Hint → Full guide, with Hide back to spoiler-free from any step. It is the only control for a single thing's spoilers: on Here's cards, in the Tracker sheet, and on item and achievement pages (achievements start at Hint until they have whispers). Steps are 40px transparent pills with a 48px target (14px padding, Control type, Hairline Strong border, Ink text, Ink Muted icon), hover border Locked Violet, pressed Surface Raised. Only the next step shows. On the featured card **Hide** is icon-only: a 40px circle whose target is 48px. Beside guide text on standard cards, a column of 6px dots shows the level (Surface High, lit in Essence); the featured card hides them. On an item page the heard whisper sits under Where in the whisper voice.
+
+**Got it** (`GotIt`) is the one way to mark a single thing: a transparent pill with an essence border (34%) and essence text; marked, it fills solid Essence with On Light text and reads Done. In a card it is a 40px pill with a 48px target; on a thing's own page it is full width and 48px tall. Achievements use the gold tone: Confirm unlocked, a gold hairline while it only looks earned, solid Pale Gold with On Gold text once Unlocked. A thing with levels marks each level on its page instead (level buttons, chosen as the essence hairline).
+
+### List checkbox and Journal pips
+In a list a thing is marked from a 28px box (8px radius, 2px Locked border) in a 56px column as tall as the row. Done fills it with Essence and a check; part done (some of its levels) is the essence hairline. A thing with levels shows **Journal pips** inside the box (6px, a Locked ring, lit in Essence per level reached) instead of "1/2"; the image card's box and the Tracker tile do the same. Achievements use a circle in the gold tone. The box presses to 90%.
+
+### Segmented control and toggles
+**Segmented** chooses one of two or three, side by side: the spoiler level, the Checklist's view, Full · Light · Off, a layout. 48px tall on Surface with a Hairline, 4px inside; segments are 38px pills (0.82rem, Ink Muted) with a 48px target; the chosen one is the essence hairline at 600. Arrow keys move the choice. As the Checklist's view switch it spans the row and its segments are tabs.
+
+A **toggle** is an on/off setting as one row (`role="switch"`): the setting's name and what it does, then a 36px state pill reading On or Off with a dot. On is the essence hairline and an essence dot; Off is Surface Raised with a hollow Locked dot. The whole row is the target. For spoiler protection, On means protected.
 
 ### Hint cards
 Surface, Hairline, 16px radius, 12px inset, 8px gaps: plate, name and meta, badges, small reason pills (0.7rem, Ink Faint, Hairline), guide, actions. A hidden name is a dotted-underlined button with an eye. The **featured** card is centred, 22px radius, Hairline Strong border, 20px 16px 16px inset, 12px gaps, badges pinned top right, guide text at 34ch. Whisper fragments surface one after another.
 
 ### Buttons
-48px pills, 16px padding, 600, Surface Raised with Hairline Strong. Hover border Locked Violet, only where a pointer can hover (`@media (hover: hover) and (pointer: fine)`), so it never sticks after a tap; pressed Surface High. A long press never selects a control's label. **Primary** fills Lavender with On Light text. **Danger** keeps the plain fill with Rose text. Disabled is 50% opacity. Focus everywhere is a 2px Lavender outline offset 2px.
+48px pills, 16px padding, 600, Surface Raised with Hairline Strong. Hover border Locked Violet, only where a pointer can hover (`@media (hover: hover) and (pointer: fine)`), so it never sticks after a tap; pressed Surface High. A long press never selects a control's label. **Primary** fills Lavender with On Light text. **Danger** keeps the plain fill with Rose text. Disabled is 50% opacity. Focus everywhere is a 2px Lavender outline offset 2px. Pills, chips, ladder steps, Got it and segments press to 97% where motion is allowed; rows and cards answer with a background instead.
 
 ### Chips
-36px pills, 12px padding, Body Small, Ink Muted on Surface Raised with Hairline Strong. Pressed (`aria-pressed`) is the essence hairline (see The Hairline Not Fill Rule). Rows of chips scroll sideways with the scrollbar hidden, or wrap.
+36px pills with a 48px target, 12px padding, Body Small, Ink Muted on Surface Raised with Hairline Strong. Pressed (`aria-pressed`) is the essence hairline (see The Hairline Not Fill Rule). Rows of chips scroll sideways with the scrollbar hidden, or wrap with 12px between lines (`.row` does this by default).
 
 ### Got something? field
 A 48px Surface Raised bar, Hairline border, 16px radius, search icon in Ink Muted, borderless input; matches drop below as a list.
@@ -428,10 +470,10 @@ Choices with a sentence each (a profile's type, a save in Switch save, Played be
 A full-width 52px row with a Hairline above: Further in Alegreya italic, a muted note of what waits (most in reach, maybe here, for later), and a chevron. Inside: Maybe reachable here and Come back later as collapsible 48px rows, Where next, Worth a trip.
 
 ### Sheets and toasts
-The bottom sheet is a native `dialog` on Surface, 20px top corners, a 40 by 4px grab bar, at most 88% of the visible height (`dvh`, so it does not jump with the browser bar), over a Shade Black veil at 62% with a 2px blur, rising over 0.18s ease-out. The toast sits above the bottom nav on Surface High with the Toast lift and an Undo.
+The bottom sheet is a native `dialog` on Surface, 20px top corners, a 40 by 4px grab bar, at most 88% of the visible height (`dvh`, so it does not jump with the browser bar), over a Shade Black veil at 62% with a 2px blur. It rises 32px and fades in over 220ms (ease-out), and sinks back faster than it came, over 160ms (ease-in), however it was closed: the close button, the veil, Escape or the back gesture. Its content stays until it has gone. The toast sits above the bottom nav on Surface High with the Toast lift and an Undo; it rises 12px as it comes (200ms) and fades as it goes (140ms), and a new one replaces the last in place.
 
 ### Motion
-Whisper fragments surface over 900ms (`cubic-bezier(0.22, 1, 0.36, 1)`) from 0 opacity, 5px blur and 3px down, staggered 320ms. Plates light over 700ms ease-out. Under `prefers-reduced-motion` nothing animates: the whisper simply appears and every transition is off.
+Whisper fragments surface over 900ms (`cubic-bezier(0.22, 1, 0.36, 1)`) from 0 opacity, 5px blur and 3px down, staggered 320ms. Plates light over 700ms ease-out. A press gives to 97% in 60ms and lets go over 160ms (`cubic-bezier(0.22, 1, 0.36, 1)`). Sheets and toasts move as above. Under `prefers-reduced-motion` nothing animates: the whisper simply appears, nothing presses, sheets and toasts appear and go, and every transition is off.
 
 ## Do's and Don'ts
 
@@ -443,7 +485,8 @@ Whisper fragments surface over 900ms (`cubic-bezier(0.22, 1, 0.36, 1)`) from 0 o
 - **Do** show progress as a count line over a thin bar.
 - **Do** keep pills at 999px, cards at 16px, small containers at 12px and the featured card at 22px.
 - **Do** keep whispers to one to three fragments of at most nine words, less than the hint, never naming the thing.
-- **Do** keep every target at least 48px (a 40px circle carries a 48px tap area) and every screen free of sideways scrolling at 360px.
+- **Do** keep every target at least 48px (a smaller pill carries a 48px hit area, `.hit`) and every screen free of sideways scrolling at 360px.
+- **Do** use the shared controls: Got it for one thing, the checkbox in lists, Segmented for one of a few, a toggle row for on and off, the ladder for one thing's spoilers, the list header for a list.
 - **Do** honor `prefers-reduced-motion`; whispers appear without surfacing and plates light without easing.
 
 ### Don't:

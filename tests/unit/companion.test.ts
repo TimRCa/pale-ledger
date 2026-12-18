@@ -323,6 +323,14 @@ describe('stored companion state', () => {
 		expect(migrateSettings({ trackAchievements: true }).trackAchievements).toBe(true);
 		expect(migrateSettings({}).follow).toBe(true);
 	});
+	it('keeps category lists sorted into areas for whoever had chosen By area, as its own option', () => {
+		expect(migrateSettings({}).areaGroups).toBe(false);
+		expect(migrateSettings({ groupBy: 'area' }).areaGroups).toBe(true);
+		expect(migrateSettings({ groupBy: 'area' }).groupBy).toBe('area');
+		// Once it is its own option, the view no longer decides it.
+		expect(migrateSettings({ groupBy: 'area', areaGroups: false }).areaGroups).toBe(false);
+		expect(migrateSettings({ groupBy: 'category', areaGroups: true }).areaGroups).toBe(true);
+	});
 	it('adds quests to a saved choice once, and keeps them off when unticked later', () => {
 		const once = migrateSettings({ focus: ['charm'] });
 		expect(once.focus).toEqual(['charm', 'quest']);

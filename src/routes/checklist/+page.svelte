@@ -1,5 +1,4 @@
 <script lang="ts">
-	import SpoilerToggle from '#lib/ui/SpoilerToggle.svelte';
 	import { spoil } from '#lib/ui/spoil.svelte.ts';
 	import { CATEGORIES, ITEMS_BY_CATEGORY } from '#lib/data/index.ts';
 	import { app } from '#lib/store/app.svelte.ts';
@@ -8,7 +7,7 @@
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { to } from '#lib/ui/nav.ts';
-	import TrackScope from '#lib/ui/TrackScope.svelte';
+	import ListHeader from '#lib/ui/ListHeader.svelte';
 	import ChecklistView from '#lib/ui/ChecklistView.svelte';
 	import { listFocus, focusItems } from '#lib/ui/track.svelte.ts';
 	import type { ItemDef } from '#lib/data/types.ts';
@@ -21,9 +20,10 @@
 <TopBar title="Checklist" />
 
 <main class="page">
-	<TrackScope />
-	<div class="spoil-row"><SpoilerToggle bind:level={spoil.level} /></div>
-	<div class="view-row"><ChecklistView view="category" /></div>
+	<div class="header">
+		<ListHeader />
+		<ChecklistView view="category" />
+	</div>
 
 	<div class="list">
 		{#each cats as { c, t } (c.id)}
@@ -39,11 +39,11 @@
 </main>
 
 <style>
-	.spoil-row {
-		margin-bottom: 10px;
-	}
-	.view-row {
-		margin-bottom: 12px;
+	.header {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		margin-bottom: 14px;
 	}
 	/* Each group on a small dream plate; a finished group is lit. */
 	.ico {

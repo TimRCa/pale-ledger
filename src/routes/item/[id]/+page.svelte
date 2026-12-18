@@ -15,7 +15,9 @@
 	import FollowUps from '#lib/ui/FollowUps.svelte';
 	import { hasLoadout } from '#lib/logic/loadout.ts';
 	import Reveal from '#lib/ui/Reveal.svelte';
-	import SpoilerToggle from '#lib/ui/SpoilerToggle.svelte';
+	import Ladder from '#lib/ui/Ladder.svelte';
+	import GotIt from '#lib/ui/GotIt.svelte';
+	import { whisperFragments } from '#lib/data/whispers.ts';
 	import { itemPoints } from '#lib/ui/art.ts';
 	import { to } from '#lib/ui/nav.ts';
 
@@ -24,6 +26,8 @@
 	// The switches for other things (requirements, achievements) are a quick peek and close again.
 	const guideLevel = $derived(item ? app.reveal(item.id) : 0);
 	const setLevel = (l: SpoilerLevel) => item && app.setReveal(item.id, l);
+	const heard = $derived(item ? app.reveal(revealKey.whisper(item.id)) > 0 : false);
+	const whisper = $derived({ heard, hear: () => item && app.setReveal(revealKey.whisper(item.id), 1) });
 	let missOpen = $state(false);
 	let reqOpen = $state(false);
 	let moreOpen = $state(false);
@@ -77,19 +81,17 @@
 				<Silhouette {item} size={76} {known} found={lvl > 0} lit={lvl >= max} />
 				<div class="grow">
 					<div class="muted small">{catName ?? 'Undiscovered category'}{known && item.group ? ` · ${item.group}` : ''}</div>
-					<a class="small" href={to.area(area.id)}>{area.name}{known && item.place ? ` · ${item.place}` : ''}</a>
+					<a class="small area-link hit" href={to.area(area.id)}>{area.name}{known && item.place ? ` · ${item.place}` : ''}</a>
 				</div>
 				<span class="badge {statusClass}">{STATUS_LABEL[status]}</span>
 			</div>
 
 			{#if max === 1}
-				<button class="btn block mark" class:primary={lvl === 0} onclick={() => app.toggle(item!.id)}>
-					<Icon name={lvl ? 'undo' : 'check'} />{lvl ? 'Mark as not done' : 'Mark as done'}
-				</button>
+				<GotIt block on={lvl > 0} onclick={() => app.toggle(item!.id)} />
 			{:else}
 				<div class="levels" role="group" aria-label="Level">
 					{#each item.levels ?? [] as l, i (l)}
-						<button class="lv" class:on={lvl > i} aria-pressed={lvl > i} onclick={() => app.setLevel(item!.id, lvl === i + 1 ? i : i + 1)}>
+						<button class="lv press" class:on={lvl > i} aria-pressed={lvl > i} onclick={() => app.setLevel(item!.id, lvl === i + 1 ? i : i + 1)}>
 							<Icon name={lvl > i ? 'check' : 'minus'} size={16} />{l}
 						</button>
 					{/each}
@@ -100,17 +102,11 @@
 				<button class="chip" aria-pressed={fav} onclick={() => app.toggleList('favorites', item!.id)}><Icon name={fav ? 'star-filled' : 'star'} size={16} />Favourite</button>
 				<button class="chip" aria-pressed={later} onclick={() => app.toggleList('later', item!.id)}><Icon name={later ? 'bookmark-filled' : 'bookmark'} size={16} />Later</button>
 			</div>
-			<div class="stack-s">
-				<SpoilerToggle bind:level={() => guideLevel, setLevel} label="Spoilers for this" />
-				{#if askName}
-					<button class="chip" onclick={() => app.setReveal(revealKey.name(item!.id), 1)}><Icon name="eye" size={16} />Show only the name</button>
-				{:else if onlyName}
-					<button class="chip" onclick={() => app.setReveal(item!.id, 0)}><Icon name="eyeoff" size={16} />Hide the name again</button>
-				{/if}
-				<p class="tiny faint">
-					{#if !known}Spoiler-free shows only the area. {(item.spoiler ?? 0) >= 2 ? 'This is a big story spoiler: the name shows at Full guide.' : 'Hint shows the name and where to look.'}{:else}Remembered for this save, everywhere in the app.{/if}
-				</p>
-			</div>
+			{#if askName}
+				<div><button class="chip" onclick={() => app.setReveal(revealKey.name(item!.id), 1)}><Icon name="eye" size={16} />Show only the name</button></div>
+			{:else if onlyName}
+				<div><button class="chip" onclick={() => app.setReveal(item!.id, 0)}><Icon name="eyeoff" size={16} />Hide the name again</button></div>
+			{/if}
 		</section>
 
 		{#if known}
@@ -142,7 +138,7 @@
 					<div class="col"><span class="k">Effect</span><span>{item.charm.effect}</span></div>
 				{/if}
 				{#if item.boss}
-					<div class="col"><span class="k">Start the fight</span><span>{guideLevel === 2 ? item.boss.encounter : 'Switch the spoilers above to Full guide to see how the fight starts.'}</span></div>
+					<div class="col"><span class="k">Start the fight</span><span>{guideLevel === 2 ? item.boss.encounter : 'Full guide below says how the fight starts.'}</span></div>
 				{/if}
 				{#if item.journal}
 					<div><span class="k">Hunter's notes</span><span>{item.journal.kills > 1 ? `${item.journal.kills} kills` : item.journal.kills === 0 ? 'Complete once recorded' : 'Complete on first kill'}{item.journal.required ? '' : ' · optional'}</span></div>
@@ -153,10 +149,21 @@
 			</section>
 		{/if}
 
-		<section class="card stack-s">
+		<!-- The same ladder as on Here: whisper, hint, full guide, and Hide back to spoiler-free. Remembered for this save. -->
+		<section class="card guide" aria-label="Guide">
 			<h2>{guide.kind === 'full' ? 'How to get it' : guide.kind === 'hint' ? 'Hint' : 'Where'}</h2>
 			<p>{guide.text}</p>
-			{#if guideLevel === 0}<p class="tiny faint">Switch the spoilers above to Hint for a nudge.</p>{:else if guideLevel < 2 && itemPoints(item).length}<p class="tiny faint">Full guide also shows the spot on the map.</p>{/if}
+			{#if guideLevel === 0 && heard}
+				<p class="whisper"><span class="sr-only">Whisper: </span>{#each whisperFragments(item) as f, i (i)}<span class="frag" style:--i={i}>…{f}…</span>{' '}{/each}</p>
+			{/if}
+			<div class="steps"><Ladder level={guideLevel} set={setLevel} what={name(item.id)} named={onlyName} {whisper} /></div>
+			{#if !known && guideLevel < 2}
+				<p class="tiny faint">{(item.spoiler ?? 0) >= 2 ? 'A big story spoiler: the name shows at Full guide.' : 'Hint shows the name and where to look.'}</p>
+			{:else if guideLevel === 1 && itemPoints(item).length}
+				<p class="tiny faint">Full guide also shows the spot on the map.</p>
+			{:else if guideLevel > 0}
+				<p class="tiny faint">Remembered for this save, everywhere in the app.</p>
+			{/if}
 		</section>
 
 		{#if lvl >= max}
@@ -300,9 +307,33 @@
 		gap: 8px;
 		margin-bottom: 4px;
 	}
-	.mark {
-		min-height: 54px;
-		font-size: 1.02rem;
+	.guide {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+	.guide h2,
+	.guide p {
+		margin: 0;
+	}
+	.steps {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-top: 4px;
+	}
+	.whisper .frag {
+		display: inline-block;
+		animation: surface 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+		animation-delay: calc(var(--i) * 320ms);
+	}
+	/* A whisper surfaces out of the dark, one fragment after another, as on Here. */
+	@keyframes surface {
+		from {
+			opacity: 0;
+			filter: blur(5px);
+			transform: translateY(3px);
+		}
 	}
 	.levels {
 		display: grid;
@@ -329,7 +360,7 @@
 	}
 	.actions {
 		flex-wrap: wrap;
-		gap: 8px;
+		gap: 12px 8px;
 	}
 	.note {
 		display: flex;
@@ -373,12 +404,18 @@
 		display: flex;
 		align-items: center;
 		gap: 6px;
+		min-height: var(--tap);
+	}
+	/* 36px tall so its 48px hit area stays inside the 12px gap above Got it, even when the category line wraps. */
+	.area-link {
+		display: inline-flex;
+		align-items: center;
 		min-height: 36px;
 	}
 	.links {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 8px;
+		gap: 12px 8px;
 	}
 	.btn.block {
 		justify-content: flex-start;

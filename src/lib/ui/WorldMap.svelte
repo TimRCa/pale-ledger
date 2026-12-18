@@ -246,8 +246,8 @@
 		gap: 6px;
 	}
 	.zoom button {
-		width: 44px;
-		height: 44px;
+		width: var(--tap);
+		height: var(--tap);
 		display: grid;
 		place-items: center;
 		border-radius: 12px;

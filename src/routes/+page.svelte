@@ -103,7 +103,7 @@
 				<span class="grow"><strong>Already playing?</strong><br /><span class="muted small">Quick setup marks what you already have in a few taps.</span></span>
 				<Icon name="chevron" />
 			</a>
-			<button class="dismiss" aria-label="Hide Quick setup" title="Hide. Quick setup stays under More." onclick={() => app.updateProfile(p.id, { setupDone: true })}><Icon name="x" size={18} /></button>
+			<button class="dismiss hit" aria-label="Hide Quick setup" title="Hide. Quick setup stays under More." onclick={() => app.updateProfile(p.id, { setupDone: true })}><Icon name="x" size={18} /></button>
 		</div>
 	{/if}
 
@@ -292,6 +292,7 @@
 		display: flex;
 		align-items: center;
 		gap: 12px;
+		min-height: var(--tap);
 		color: inherit;
 		text-decoration: none;
 	}
@@ -330,7 +331,7 @@
 	}
 	.toggles {
 		flex-wrap: wrap;
-		gap: 8px;
+		gap: 12px 8px;
 		padding-top: 4px;
 	}
 	.further {
@@ -428,9 +429,13 @@
 	.spark.lit {
 		color: var(--essence);
 	}
+	/* A wrapping chip row: nothing to scroll, so nothing may clip the hit areas, and 12px between lines. */
 	.chips.wrap {
 		flex-wrap: wrap;
+		overflow: visible;
+		row-gap: 12px;
 		padding: 0;
+		margin-top: 0;
 	}
 	.more-areas {
 		align-self: center;

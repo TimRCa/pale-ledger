@@ -10,7 +10,8 @@
 	import Silhouette from '#lib/ui/Silhouette.svelte';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
-	import SpoilerToggle from '#lib/ui/SpoilerToggle.svelte';
+	import Ladder from '#lib/ui/Ladder.svelte';
+	import GotIt from '#lib/ui/GotIt.svelte';
 	import type { SpoilerLevel } from '#lib/logic/progress.ts';
 	import { to } from '#lib/ui/nav.ts';
 
@@ -52,9 +53,7 @@
 			{#if prog}
 				<div class="row"><div class="bar grow"><span style:width="{(prog.done / prog.total) * 100}%"></span></div><span class="small muted">{prog.done}/{prog.total}</span></div>
 			{/if}
-			<button class="btn block" class:primary={!unlocked} onclick={() => app.setAchievement(a!.id, !unlocked, a!.name)}>
-				<Icon name={unlocked ? 'undo' : 'check'} />{unlocked ? 'Remove confirmation' : 'Confirm unlocked'}
-			</button>
+			<GotIt block tone="gold" on={unlocked} ready={status === 'ready'} label="Confirm unlocked" onLabel="Unlocked" icon="trophy" onclick={() => app.setAchievement(a!.id, !unlocked, a!.name)} />
 		</section>
 
 		{#if RUN[a.run]}<div class="card small"><Icon name="info" size={16} /> {RUN[a.run]}</div>{/if}
@@ -62,8 +61,8 @@
 
 		<section class="card how">
 			<h2>How</h2>
-			<SpoilerToggle bind:level={() => howLevel, (l) => app.setReveal(key, l)} label="Spoilers for this" />
-			<p>{howLevel === 2 ? a.how : howLevel === 1 ? a.hint : 'Spoiler-free: choose Hint or Full guide to see how.'}</p>
+			<p>{howLevel === 2 ? a.how : howLevel === 1 ? a.hint : 'Spoiler-free. Ask for a hint, or the full guide.'}</p>
+			<div class="steps"><Ladder level={howLevel} set={(l) => app.setReveal(key, l)} what={achievementName(a, spoil.level, app.profile)} /></div>
 		</section>
 
 		{#if a.related.length && shown}
@@ -136,5 +135,14 @@
 		flex-direction: column;
 		gap: 8px;
 		align-items: flex-start;
+	}
+	.how p,
+	.how h2 {
+		margin: 0;
+	}
+	.steps {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
 	}
 </style>

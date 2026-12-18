@@ -5,10 +5,19 @@
 	/** Bottom sheet on a native modal dialog (focus trap, Escape and back gesture for free). Bind `open`. */
 	let { open = $bindable(false), title, children }: { open?: boolean; title: string; children: Snippet } = $props();
 	let dlg: HTMLDialogElement;
+	// The content stays while the sheet slides away, then goes, so each opening starts fresh.
+	let shown = $state(false);
+	let timer: ReturnType<typeof setTimeout> | undefined;
 
 	$effect(() => {
-		if (open && !dlg.open) dlg.showModal();
-		else if (!open && dlg.open) dlg.close();
+		if (open) {
+			clearTimeout(timer);
+			shown = true;
+			if (!dlg.open) dlg.showModal();
+		} else {
+			if (dlg.open) dlg.close();
+			timer = setTimeout(() => (shown = false), 200);
+		}
 	});
 </script>
 
@@ -19,7 +28,7 @@
 			<h2>{title}</h2>
 			<button class="close" aria-label="Close" onclick={() => (open = false)}><Icon name="x" /></button>
 		</header>
-		{#if open}{@render children()}{/if}
+		{#if shown}{@render children()}{/if}
 	</div>
 </dialog>
 
@@ -40,12 +49,40 @@
 		background: rgb(5 3 8 / 0.62);
 		backdrop-filter: blur(2px);
 	}
-	dialog[open] {
-		animation: up 0.18s ease-out;
+	/*
+	 * The sheet rises from the bottom edge (220ms, ease-out) and sinks back faster than it came
+	 * (160ms, ease-in), whatever closed it: the close button, the veil, Escape or the back gesture.
+	 * Where a browser can't animate a closing dialog it simply goes.
+	 */
+	dialog,
+	dialog::backdrop {
+		transition:
+			transform 160ms cubic-bezier(0.4, 0, 1, 1),
+			opacity 160ms cubic-bezier(0.4, 0, 1, 1),
+			display 160ms allow-discrete,
+			overlay 160ms allow-discrete;
+		opacity: 0;
 	}
-	@keyframes up {
-		from {
-			transform: translateY(30px);
+	dialog {
+		transform: translateY(32px);
+	}
+	/* While it sinks away it no longer catches taps meant for the page. */
+	dialog:not([open]) {
+		pointer-events: none;
+	}
+	dialog[open],
+	dialog[open]::backdrop {
+		opacity: 1;
+		transform: none;
+		transition-duration: 220ms;
+		transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	@starting-style {
+		dialog[open] {
+			opacity: 0;
+			transform: translateY(32px);
+		}
+		dialog[open]::backdrop {
 			opacity: 0;
 		}
 	}

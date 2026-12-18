@@ -1,5 +1,4 @@
 <script lang="ts">
-	import SpoilerToggle from '#lib/ui/SpoilerToggle.svelte';
 	import { spoil } from '#lib/ui/spoil.svelte.ts';
 	import { AREAS, ITEMS, ITEMS_BY_AREA, CATEGORY_BY_ID } from '#lib/data/index.ts';
 	import type { AreaDef, CategoryId } from '#lib/data/types.ts';
@@ -10,7 +9,7 @@
 	import ItemMap from '#lib/ui/ItemMap.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { to } from '#lib/ui/nav.ts';
-	import TrackScope from '#lib/ui/TrackScope.svelte';
+	import ListHeader from '#lib/ui/ListHeader.svelte';
 	import ChecklistView from '#lib/ui/ChecklistView.svelte';
 	import type { ItemDef } from '#lib/data/types.ts';
 	import { listFocus, focusItems } from '#lib/ui/track.svelte.ts';
@@ -46,9 +45,10 @@
 <TopBar title="Checklist" />
 
 <main class="page stack">
-	<TrackScope />
-	<div><SpoilerToggle bind:level={spoil.level} /></div>
-	<ChecklistView view="area" />
+	<div class="header">
+		<ListHeader />
+		<ChecklistView view="area" />
+	</div>
 	<div class="chips" role="group" aria-label="Filter by category">
 		<button class="chip" aria-pressed={cats.length === 0} onclick={() => (cats = [])}>Everything</button>
 		{#each FILTER_CATS.filter((c) => categoryKnown(c, app.profile, spoil.level)) as c (c)}
@@ -87,6 +87,11 @@
 	.grow {
 		flex: 1;
 		min-width: 0;
+	}
+	.header {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
 	}
 	.map {
 		margin-top: 12px;

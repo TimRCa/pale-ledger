@@ -10,6 +10,7 @@
 	import { achievementPicture } from './art.ts';
 	import Icon from './Icon.svelte';
 	import Ladder from './Ladder.svelte';
+	import GotIt from './GotIt.svelte';
 	import Silhouette from './Silhouette.svelte';
 	import { to } from './nav.ts';
 
@@ -71,15 +72,13 @@
 		<div class="related">
 			{#each related as it (it.id)}
 				{@const done = app.level(it.id) > 0}
-				<a class="rel" class:done class:gone={isExcluded(p, it.id)} href={to.item(it.id)}>{#if done}<Icon name="check" size={12} />{/if}{displayName(it, 2, p)}</a>
+				<a class="rel hit" class:done class:gone={isExcluded(p, it.id)} href={to.item(it.id)}>{#if done}<Icon name="check" size={12} />{/if}{displayName(it, 2, p)}</a>
 			{/each}
 		</div>
 	{/if}
 
 	<div class="actions">
-		<button class="got" class:on={unlocked} class:ready={status === 'ready'} aria-pressed={unlocked} onclick={() => app.setAchievement(a.id, !unlocked, a.name)}>
-			<Icon name={unlocked ? 'check' : 'trophy'} size={18} />{unlocked ? 'Unlocked' : 'Confirm unlocked'}
-		</button>
+		<GotIt on={unlocked} tone="gold" ready={status === 'ready'} label="Confirm unlocked" onLabel="Unlocked" icon="trophy" onclick={() => app.setAchievement(a.id, !unlocked, a.name)} />
 		<Ladder {level} set={(l) => app.setReveal(key, l)} what={name} />
 	</div>
 </article>
@@ -177,14 +176,15 @@
 	.related {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 6px;
+		gap: 12px 6px;
 	}
 	.rel {
 		display: inline-flex;
 		align-items: center;
 		gap: 4px;
 		font-size: 0.78rem;
-		padding: 3px 10px;
+		min-height: 36px;
+		padding: 0 12px;
 		border-radius: 99px;
 		background: var(--surface-2);
 		color: var(--text);
@@ -201,28 +201,5 @@
 		align-items: center;
 		gap: 8px;
 		flex-wrap: wrap;
-	}
-	.got {
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
-		min-height: 40px;
-		padding: 0 14px;
-		border-radius: 999px;
-		font-size: 0.88rem;
-		font-weight: 600;
-		border: 1px solid color-mix(in srgb, var(--done) 34%, transparent);
-		background: transparent;
-		color: var(--done);
-	}
-	.got.ready {
-		color: var(--gold);
-		border-color: color-mix(in srgb, var(--gold) 55%, transparent);
-		background: color-mix(in srgb, var(--gold) 9%, transparent);
-	}
-	.got.on {
-		background: var(--gold);
-		border-color: var(--gold);
-		color: var(--on-gold);
 	}
 </style>

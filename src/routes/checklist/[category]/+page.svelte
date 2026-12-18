@@ -7,7 +7,6 @@
 	import Icon from '#lib/ui/Icon.svelte';
 	import ItemList from '#lib/ui/ItemList.svelte';
 	import { to } from '#lib/ui/nav.ts';
-	import TrackScope from '#lib/ui/TrackScope.svelte';
 	import { listFocus, focusItems } from '#lib/ui/track.svelte.ts';
 	import { spoil } from '#lib/ui/spoil.svelte.ts';
 	import { categoryKnown } from '#lib/logic/guide.ts';
@@ -16,7 +15,7 @@
 	const cat = $derived(CATEGORY_BY_ID.get(id));
 	// Charms and fights follow the game's own list, so headings would only break it up.
 	const all = $derived(inGameOrder(id, ITEMS_BY_CATEGORY.get(id) ?? []));
-	const groupBy = $derived(app.settings.groupBy === 'area' ? 'area' : hasInGameOrder(id) ? 'none' : 'group');
+	const groupBy = $derived(app.settings.areaGroups ? 'area' : hasInGameOrder(id) ? 'none' : 'group');
 	const items = $derived(focusItems(all, listFocus()));
 	let showInfo = $state(false);
 	const known = $derived(cat ? categoryKnown(cat.id, app.profile, spoil.level) : false);
@@ -38,8 +37,7 @@
 		{:else}
 			<p class="muted small">You have not come across this in the game yet. Switch to Hint below to see what it is.</p>
 		{/if}
-		<TrackScope hidden={all.length - items.length} />
-		<ItemList {items} {groupBy} emptyText={items.length ? undefined : 'Nothing here is tracked. Choose Everything to see this category.'} />
+		<ItemList {items} {groupBy} groups hidden={all.length - items.length} emptyText={items.length ? undefined : 'Nothing here is tracked. Choose Everything under List options to see this category.'} />
 	{:else}
 		<div class="card empty">Unknown category.</div>
 	{/if}
@@ -49,7 +47,9 @@
 	.info {
 		display: flex;
 		flex-direction: column;
+		justify-content: center;
 		gap: 4px;
+		min-height: var(--tap);
 		text-align: left;
 		width: 100%;
 		margin-bottom: 4px;

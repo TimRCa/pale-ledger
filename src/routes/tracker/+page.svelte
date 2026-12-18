@@ -15,6 +15,7 @@
 	import Sheet from '#lib/ui/Sheet.svelte';
 	import Silhouette from '#lib/ui/Silhouette.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
+	import Pips from '#lib/ui/Pips.svelte';
 	import { to } from '#lib/ui/nav.ts';
 
 	type Filter = 'all' | 'missing' | 'available';
@@ -226,7 +227,7 @@
 								onclick={() => open(t.item)}
 							>
 								<Silhouette item={t.item} size={52} {known} found={lvl > 0} lit={lvl >= m} />
-								{#if lvl >= m}<span class="tick"><Icon name="check" size={12} /></span>{:else if m > 1 && lvl > 0}<span class="lv">{lvl}/{m}</span>{/if}
+								{#if lvl >= m}<span class="tick"><Icon name="check" size={12} /></span>{:else if m > 1 && lvl > 0}<span class="lv"><Pips level={lvl} max={m} /></span>{/if}
 								{#if t.status === 'locked'}<span class="lock"><Icon name="lock" size={12} /></span>{/if}
 								<span class="label">{known ? t.item.name : '?'}</span>
 							</button>
@@ -285,7 +286,7 @@
 	}
 	.names-row {
 		flex-wrap: wrap;
-		gap: 8px;
+		gap: 12px 8px;
 	}
 	.presets {
 		display: grid;
@@ -325,7 +326,7 @@
 	.cats {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 8px;
+		gap: 12px 8px;
 	}
 	.goal {
 		display: grid;
@@ -473,11 +474,10 @@
 	.lv {
 		top: 5px;
 		right: 5px;
-		padding: 1px 6px;
+		display: grid;
+		padding: 5px 6px;
 		border-radius: 99px;
 		background: var(--surface-3);
-		color: var(--text);
-		font-variant-numeric: tabular-nums;
 	}
 	.group-name {
 		margin: 10px 2px 6px;

@@ -13,6 +13,7 @@
 	import Loadout from './Loadout.svelte';
 	import FollowUps from './FollowUps.svelte';
 	import Ladder from './Ladder.svelte';
+	import GotIt from './GotIt.svelte';
 	import Silhouette from './Silhouette.svelte';
 	import { whisperFragments } from '#lib/data/whispers.ts';
 	import { hasLoadout } from '#lib/logic/loadout.ts';
@@ -65,9 +66,9 @@
 		<a class="art" href={to.item(item.id)} aria-label={`Details for ${name}`}><Silhouette {item} size={feature ? 104 : 52} {known} found={done} lit={done || heard || level > 0} /></a>
 		<div class="title">
 			{#if askName}
-				<button class="name ask" onclick={() => app.setReveal(revealKey.name(item.id), 1)} aria-label={`Show the name of this ${name.replace(/^Undiscovered /, '')}`}>{name}<Icon name="eye" size={14} /></button>
+				<button class="name ask hit" onclick={() => app.setReveal(revealKey.name(item.id), 1)} aria-label={`Show the name of this ${name.replace(/^Undiscovered /, '')}`}><span class="ask-text">{name}</span><Icon name="eye" size={14} /></button>
 			{:else}
-				<a class="name" href={to.item(item.id)}>{name}</a>
+				<a class="name link hit" href={to.item(item.id)}><span class="ask-text">{name}</span></a>
 			{/if}
 			<span class="sub">{sub}</span>
 		</div>
@@ -115,10 +116,7 @@
 	{/if}
 
 	<div class="actions">
-		<button class="got" class:on={done} aria-pressed={done} onclick={() => app.toggle(item.id)}>
-			<Icon name={done ? 'check' : max > 1 ? 'plus' : 'check'} size={18} />
-			{done ? 'Done' : max > 1 ? (item.levels?.[lvl] ?? 'Next level') : 'Got it'}
-		</button>
+		<GotIt on={done} label={max > 1 ? (item.levels?.[lvl] ?? 'Next level') : 'Got it'} icon={max > 1 ? 'plus' : 'check'} onclick={() => app.toggle(item.id)} />
 		<Ladder {level} set={setLevel} what={name} named={onlyName} {whisper} />
 		<span class="grow"></span>
 		{#if status !== 'available' && status !== 'partial' && status !== 'done'}<span class="badge">{STATUS_LABEL[status]}</span>{/if}
@@ -199,19 +197,11 @@
 		}
 	}
 	/* On the featured card Hide is only its icon, so the ladder keeps to one row. */
+	/* The circle is 40px; its hit area (app.css, .hit) makes the place to tap 48px. */
 	.feature .actions :global(.step.hide) {
-		position: relative;
 		padding: 0;
 		width: 40px;
 		justify-content: center;
-	}
-	/* The circle is 40px; the place to tap is the full 48px. */
-	.feature .actions :global(.step.hide)::after {
-		content: '';
-		position: absolute;
-		/* 5px beyond the padding box, inside the 1px border: 48px in all. */
-		inset: -5px;
-		border-radius: 50%;
 	}
 	.feature .actions :global(.step.hide .txt) {
 		display: none;
@@ -251,7 +241,14 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
+	/* A name you can tap keeps its own overflow visible, so the 48px hit area (.hit) is not clipped; the text ellipsizes inside. */
+	.link {
+		overflow: visible;
+		display: flex;
+		max-width: 100%;
+	}
 	.ask {
+		overflow: visible;
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;
@@ -260,6 +257,14 @@
 		text-align: left;
 		text-decoration: underline dotted var(--faint);
 		text-underline-offset: 3px;
+	}
+	.ask-text {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.feature .ask-text {
+		white-space: normal;
 	}
 	.ask :global(svg) {
 		flex: 0 0 auto;
@@ -331,30 +336,6 @@
 		align-items: center;
 		gap: 8px;
 		flex-wrap: wrap;
-	}
-	.got {
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
-		min-height: 40px;
-		padding: 0 14px;
-		border-radius: 999px;
-		font-size: 0.88rem;
-		font-weight: 600;
-		border: 1px solid var(--line);
-		background: var(--surface-2);
-	}
-	.got {
-		background: transparent;
-		border-color: color-mix(in srgb, var(--essence) 34%, var(--line-2));
-		color: var(--essence);
-	}
-	.got:active {
-		background: color-mix(in srgb, var(--essence) 10%, transparent);
-	}
-	.got.on {
-		background: var(--done);
-		color: var(--on-light);
 	}
 	.grow {
 		flex: 1;

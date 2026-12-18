@@ -1,5 +1,4 @@
 <script lang="ts">
-	import SpoilerToggle from '#lib/ui/SpoilerToggle.svelte';
 	import { spoil } from '#lib/ui/spoil.svelte.ts';
 	import { app } from '#lib/store/app.svelte.ts';
 	import { achievementSummary, achievementProgress, globalAchievements, completion, ACHIEVEMENT_STATUS_LABEL, type AchievementStatus } from '#lib/logic/evaluate.ts';
@@ -8,9 +7,10 @@
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import Silhouette from '#lib/ui/Silhouette.svelte';
+	import Check from '#lib/ui/Check.svelte';
 	import { achievementPicture } from '#lib/ui/art.ts';
 	import { to } from '#lib/ui/nav.ts';
-	import TrackScope from '#lib/ui/TrackScope.svelte';
+	import ListHeader from '#lib/ui/ListHeader.svelte';
 	import { trackView } from '#lib/ui/track.svelte.ts';
 	import { achievementInFocus, achievementItems } from '#lib/logic/companion.ts';
 
@@ -63,8 +63,7 @@
 <TopBar title="Achievements" />
 
 <main class="page">
-	<TrackScope hidden={outside} />
-	<div class="spoil-row"><SpoilerToggle bind:level={spoil.level} /></div>
+	<div class="spoil-row"><ListHeader completion={false} hidden={outside} /></div>
 	<div class="head">
 		<p class="count"><strong>{sum.unlocked}</strong> of 63 on {app.profile.name}{#if app.profiles.length > 1}<span class="muted">&nbsp;· {glob.size} across all {app.profiles.length} profiles</span>{/if}</p>
 		<div class="bar"><span style:width="{(sum.unlocked / 63) * 100}%"></span></div>
@@ -88,9 +87,7 @@
 				{@const veiled = achievementVeiled(a, spoil.level, app.profile)}
 				{@const art = pic(a)}
 				<div class="ach" class:dim={status === 'missed'}>
-					<button class="check" class:on={unlocked} class:ready={status === 'ready'} aria-pressed={unlocked} aria-label={`${unlocked ? 'Unconfirm' : 'Confirm'} ${achievementName(a, spoil.level, app.profile)}`} onclick={() => app.setAchievement(a.id, !unlocked, a.name)}>
-						{#if unlocked}<Icon name="check" />{/if}
-					</button>
+					<Check level={unlocked ? 1 : 0} tone="gold" ready={status === 'ready'} label={`${unlocked ? 'Unconfirm' : 'Confirm'} ${achievementName(a, spoil.level, app.profile)}`} onclick={() => app.setAchievement(a.id, !unlocked, a.name)} />
 					<a class="main" href={to.achievement(a.id)}>
 						<Silhouette src={art} icon="trophy" size={40} known={!!art} found={unlocked || status === 'ready'} earned={unlocked} />
 						<span class="text">
@@ -111,7 +108,7 @@
 			{/each}
 		</div>
 	{/each}
-	{#if groups.length === 0}<div class="card empty">No achievements match this filter{outside && !trackView.all ? ' among what you track' : ''}.</div>{/if}
+	{#if groups.length === 0}<div class="card empty">No achievements match this filter{outside && !trackView.all ? ' among what you track. Choose Everything under List options to see all' : ''}.</div>{/if}
 </main>
 
 <style>
@@ -138,31 +135,6 @@
 	.ach {
 		display: flex;
 		min-height: 62px;
-	}
-	.check {
-		flex: 0 0 56px;
-		display: grid;
-		place-items: center;
-		position: relative;
-		color: var(--on-gold);
-	}
-	.check::before {
-		content: '';
-		position: absolute;
-		width: 28px;
-		height: 28px;
-		border-radius: 50%;
-		border: 2px solid var(--locked);
-	}
-	.check.ready::before {
-		border-color: color-mix(in srgb, var(--gold) 60%, transparent);
-	}
-	.check.on::before {
-		background: var(--gold);
-		border-color: var(--gold);
-	}
-	.check :global(svg) {
-		position: relative;
 	}
 	.main {
 		flex: 1;

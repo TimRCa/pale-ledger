@@ -5,6 +5,8 @@
 	import { trackLabel } from '#lib/ui/track.svelte.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
+	import Toggle from '#lib/ui/Toggle.svelte';
+	import Segmented from '#lib/ui/Segmented.svelte';
 	import { to } from '#lib/ui/nav.ts';
 	import { NO_LIFT, PROTECTIONS, protectionOf } from '#lib/logic/progress.ts';
 
@@ -28,11 +30,11 @@
 		{ key: 'names', label: 'Things not found yet', sub: 'Their names and pictures. Full hides them all (tap a hidden name on Here to see just that one). Light keeps only the big story spoilers hidden.' },
 		{ key: 'achievements', label: 'Achievements not earned yet', sub: 'Their names and what they ask for. Light keeps only the big story spoilers hidden.' }
 	] as const;
-	const STEPS = [
-		{ v: 0, text: 'Full' },
-		{ v: 1, text: 'Light' },
-		{ v: 2, text: 'Off' }
-	] as const;
+	const STEPS: { value: 0 | 1 | 2; label: string }[] = [
+		{ value: 0, label: 'Full' },
+		{ value: 1, label: 'Light' },
+		{ value: 2, label: 'Off' }
+	];
 	const opened = $derived(Object.keys(app.profile.reveal ?? {}).length);
 	const lift = $derived(app.profile.lift ?? NO_LIFT);
 	const preset = $derived(protectionOf(app.profile.lift));
@@ -57,15 +59,9 @@
 
 	<section class="card stack">
 		<h2>Companion</h2>
-		<div class="row between">
-			<span class="grow">Follow me<br /><span class="small muted">Here moves to the area of whatever you mark.</span></span>
-			<button class="chip" aria-pressed={app.settings.follow} onclick={() => app.updateSettings({ follow: !app.settings.follow })}>{app.settings.follow ? 'On' : 'Off'}</button>
-		</div>
+		<Toggle on={app.settings.follow} label="Follow me" sub="Here moves to the area of whatever you mark." onchange={(v) => app.updateSettings({ follow: v })} />
 		{#if wake.supported}
-			<div class="row between">
-				<span class="grow">Keep screen on<br /><span class="small muted">While the app is open, so the phone stays awake next to the console.</span></span>
-				<button class="chip" aria-pressed={app.settings.keepAwake} onclick={() => app.updateSettings({ keepAwake: !app.settings.keepAwake })}>{app.settings.keepAwake ? 'On' : 'Off'}</button>
-			</div>
+			<Toggle on={app.settings.keepAwake} label="Keep screen on" sub="While the app is open, so the phone stays awake next to the console." onchange={(v) => app.updateSettings({ keepAwake: v })} />
 		{/if}
 		<a class="row between" href={to.tracker()}>
 			<span class="grow">What you track<br /><span class="small muted">{trackLabel() || 'Not chosen yet'}</span></span>
@@ -87,22 +83,13 @@
 			</div>
 		</div>
 		{#each SWITCHES as l (l.key)}
-			<div class="row between">
-				<span class="grow">{l.label}<br /><span class="small muted">{l.sub}</span></span>
-				<div class="row" role="group" aria-label={l.label}>
-					<button class="chip" aria-pressed={!lift[l.key]} onclick={() => app.setLift({ [l.key]: false })}>On</button>
-					<button class="chip" aria-pressed={lift[l.key]} onclick={() => app.setLift({ [l.key]: true })}>Off</button>
-				</div>
-			</div>
+			<!-- On means protected: the lift stored on the save is the opposite. -->
+			<Toggle on={!lift[l.key]} label={l.label} sub={l.sub} onchange={(v) => app.setLift({ [l.key]: !v })} />
 		{/each}
 		{#each LEVELS as l (l.key)}
-			<div class="row between">
-				<span class="grow">{l.label}<br /><span class="small muted">{l.sub}</span></span>
-				<div class="row" role="group" aria-label={l.label}>
-					{#each STEPS as s (s.v)}
-						<button class="chip" aria-pressed={lift[l.key] === s.v} onclick={() => app.setLift({ [l.key]: s.v })}>{s.text}</button>
-					{/each}
-				</div>
+			<div class="setting">
+				<span>{l.label}<br /><span class="small muted">{l.sub}</span></span>
+				<Segmented value={lift[l.key]} options={STEPS} label={l.label} onchange={(v) => app.setLift({ [l.key]: v })} />
 			</div>
 		{/each}
 		<div class="row between">
@@ -113,24 +100,27 @@
 
 	<section class="card stack">
 		<h2>Display</h2>
-		<div class="row between">
+		<div class="setting">
 			<span>List style</span>
-			<div class="row">
-				<button class="chip" aria-pressed={app.settings.view === 'list'} onclick={() => app.updateSettings({ view: 'list' })}><Icon name="rows" size={16} />Compact</button>
-				<button class="chip" aria-pressed={app.settings.view === 'grid'} onclick={() => app.updateSettings({ view: 'grid' })}><Icon name="grid" size={16} />Images</button>
-			</div>
+			<Segmented
+				value={app.settings.view}
+				label="List style"
+				options={[
+					{ value: 'list', label: 'Compact', icon: 'rows' },
+					{ value: 'grid', label: 'Images', icon: 'grid' }
+				]}
+				onchange={(v) => app.updateSettings({ view: v })}
+			/>
 		</div>
-		<div class="row between">
-			<span>Show excluded / missed items</span>
-			<button class="chip" aria-pressed={app.settings.showExcluded} onclick={() => app.updateSettings({ showExcluded: !app.settings.showExcluded })}>{app.settings.showExcluded ? 'Shown' : 'Hidden'}</button>
-		</div>
+		<Toggle on={app.settings.showExcluded} label="Show excluded and missed items" sub="Things another choice ruled out, or that can no longer be had on this save." onchange={(v) => app.updateSettings({ showExcluded: v })} />
 	</section>
 
 	<section class="card stack">
 		<h2>How spoilers work</h2>
 		<p class="small muted">
 			Every page opens spoiler-free: things you have not found are unnamed and only their area is shown. Use the
-			<strong>Spoiler-free · Hint · Full guide</strong> switch on a page, or the Show buttons on a detail page, to see more. Leaving the page hides it again.
+			<strong>Spoiler-free · Hint · Full guide</strong> switch at the top of a list to see more; leaving the list hides it again.
+			A single thing has its own steps (<strong>Whisper · Hint · Full guide</strong>, and Hide), remembered for this save.
 			Warnings about irreversible choices are always shown, worded without spoilers.
 		</p>
 	</section>
@@ -149,12 +139,20 @@
 		justify-content: space-between;
 		flex-wrap: wrap;
 	}
+	/* A setting with more than two answers: its name, then the choices on their own line. */
+	.setting {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 8px;
+	}
 	.grow {
 		flex: 1;
 		min-width: 0;
 	}
 	a.between {
 		color: var(--text);
+		min-height: var(--tap);
 	}
 	.ico {
 		flex: 0 0 40px;

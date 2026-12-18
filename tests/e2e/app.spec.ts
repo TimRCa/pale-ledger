@@ -60,7 +60,7 @@ test('every main screen renders without errors or sideways scrolling', async ({ 
 	const errors: string[] = [];
 	page.on('pageerror', (e) => errors.push(String(e)));
 	page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-	for (const path of ['/', '/tracker', '/checklist', '/checklist/charm', '/checklist/journal', '/areas', '/areas/greenpath', '/achievements', '/achievements/grubsong', '/item/charm-grubsong', '/search', '/more', '/more/profiles', '/more/setup', '/more/completion', '/more/everything', '/more/choices', '/more/backup', '/more/saved', '/more/about']) {
+	for (const path of ['/', '/tracker', '/checklist', '/checklist/charm', '/checklist/journal', '/areas', '/areas/greenpath', '/achievements', '/achievements/fk_defeat', '/item/charm-grubsong', '/search', '/more', '/more/profiles', '/more/setup', '/more/completion', '/more/everything', '/more/choices', '/more/backup', '/more/saved', '/more/about']) {
 		await ready(page, path);
 		const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 		expect(overflow, `horizontal overflow on ${path}`).toBeLessThanOrEqual(0);
@@ -95,7 +95,7 @@ test('Here follows the player and opens hints step by step', async ({ page }) =>
 	await ready(page, '/');
 	await expect(page.getByRole('heading', { name: "King's Pass" })).toBeVisible();
 	await ready(page, '/item/ability-mothwing-cloak');
-	await page.getByRole('button', { name: 'Mark as done' }).click();
+	await page.getByRole('button', { name: 'Got it', exact: true }).click();
 	await ready(page, '/');
 	await expect(page.getByRole('heading', { name: 'Greenpath' })).toBeVisible();
 	await expect(page.getByText(/This session|Welcome back/)).toHaveCount(0);
@@ -162,9 +162,15 @@ test('the tracked subset applies in every list until Everything is chosen', asyn
 	await ready(page, '/checklist');
 	await expect(page.getByRole('link', { name: /^Charms/ })).toBeVisible();
 	await expect(page.getByRole('link', { name: /^Grubs/ })).toHaveCount(0);
-	await page.getByRole('button', { name: 'Everything' }).click();
+	// What the list shows is in List options; Tune carries a dot while the list is narrowed.
+	await page.getByRole('button', { name: /^List options: only what you track/ }).click();
+	await page.getByRole('dialog').getByRole('radio', { name: 'Everything' }).click();
+	await page.keyboard.press('Escape');
 	await expect(page.getByRole('link', { name: /^Grubs/ })).toBeVisible();
-	await page.getByRole('button', { name: /^Tracked:/ }).click();
+	await expect(page.getByRole('button', { name: 'List options', exact: true })).toBeVisible();
+	await page.getByRole('button', { name: 'List options', exact: true }).click();
+	await page.getByRole('dialog').getByRole('radio', { name: 'What you track' }).click();
+	await page.keyboard.press('Escape');
 	await expect(page.getByRole('link', { name: /^Grubs/ })).toHaveCount(0);
 	await ready(page, '/areas/forgotten-crossroads');
 	await expect(page.getByText(/more not tracked/)).toBeVisible();
@@ -174,7 +180,7 @@ test('the tracked subset applies in every list until Everything is chosen', asyn
 
 test('achievements as tracker tiles: looks earned, confirm from the tile', async ({ page }) => {
 	await ready(page, '/item/boss-false-knight');
-	await page.getByRole('button', { name: 'Mark as done' }).click();
+	await page.getByRole('button', { name: 'Got it', exact: true }).click();
 	await ready(page, '/');
 	const earned = page.getByRole('region', { name: 'Looks earned' });
 	await expect(earned).toContainText('Falsehood');
@@ -197,7 +203,7 @@ test('achievements as tracker tiles: looks earned, confirm from the tile', async
 
 test('charm loadout before a boss stays hidden until asked for', async ({ page }) => {
 	await ready(page, '/item/charm-grubsong');
-	await page.getByRole('button', { name: 'Mark as done' }).click();
+	await page.getByRole('button', { name: 'Got it', exact: true }).click();
 	await ready(page, '/item/boss-false-knight');
 	await expect(page.getByRole('region', { name: 'Charm loadout' })).toHaveCount(0);
 	await page.getByRole('button', { name: /Charm loadout/ }).click();
@@ -223,7 +229,7 @@ test('reset progress starts a profile over and can be undone', async ({ page }) 
 
 test('new paths after a mark says what opened up and can be closed', async ({ page }) => {
 	await ready(page, '/item/ability-mantis-claw');
-	await page.getByRole('button', { name: 'Mark as done' }).click();
+	await page.getByRole('button', { name: 'Got it', exact: true }).click();
 	await ready(page, '/');
 	const card = page.getByRole('region', { name: 'New paths' });
 	await expect(card).toContainText('Mantis Claw opened new paths');
@@ -235,7 +241,7 @@ test('new paths after a mark says what opened up and can be closed', async ({ pa
 
 test('after a boss, Here asks about its reward without naming it', async ({ page }) => {
 	await ready(page, '/item/boss-mantis-lords');
-	await page.getByRole('button', { name: 'Mark as done' }).click();
+	await page.getByRole('button', { name: 'Got it', exact: true }).click();
 	await ready(page, '/');
 	const box = page.getByRole('region', { name: /After Mantis Lords/ });
 	await expect(box).toContainText('A charm from this fight');
@@ -307,14 +313,19 @@ test('works offline after the first visit', async ({ page, context }) => {
 test('a thing remembers its own spoiler level; list peeks reset on a new page', async ({ page }) => {
 	await ready(page, '/item/charm-lifeblood-core');
 	await expect(page.getByRole('heading', { level: 1 })).not.toContainText('Lifeblood Core');
-	const own = page.getByRole('radiogroup', { name: 'Spoilers for this' });
-	await expect(own.getByRole('radio', { name: 'Spoiler-free' })).toHaveAttribute('aria-checked', 'true');
-	await own.getByRole('radio', { name: 'Full guide' }).click();
+	// Its own steps, the same ladder as on Here: spoiler-free until asked, then whisper, hint, full guide.
+	const own = page.getByRole('region', { name: 'Guide' });
+	await expect(own.getByRole('button', { name: /^Hide again/ })).toHaveCount(0);
+	await own.getByRole('button', { name: /^Whisper for/ }).click();
+	await expect(own.locator('p.whisper')).toBeVisible();
+	await expect(page.getByRole('heading', { level: 1 })).not.toContainText('Lifeblood Core');
+	await own.getByRole('button', { name: /^Hint for/ }).click();
+	await own.getByRole('button', { name: /^Full guide for/ }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toContainText('Lifeblood Core');
 	await expect(page.getByRole('heading', { name: 'How to get it' })).toBeVisible();
 	await page.reload();
 	await expect(page.getByRole('heading', { name: 'How to get it' })).toBeVisible();
-	await page.getByRole('radiogroup', { name: 'Spoilers for this' }).getByRole('radio', { name: 'Spoiler-free' }).click();
+	await page.getByRole('region', { name: 'Guide' }).getByRole('button', { name: /^Hide again/ }).click();
 	await expect(page.getByRole('heading', { name: 'Where' })).toBeVisible();
 	await expect(page.getByRole('heading', { level: 1 })).not.toContainText('Lifeblood Core');
 
@@ -375,7 +386,7 @@ test('a secret category stays unnamed until the game tells you, and Here can sti
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dreamers');
 	await expect(page.getByText('Undiscovered dreamer').first()).toBeVisible();
 	await ready(page, '/item/dn-dream-nail');
-	await page.getByRole('button', { name: 'Mark as done' }).click();
+	await page.getByRole('button', { name: 'Got it', exact: true }).click();
 	await ready(page, '/checklist/dreamer');
 	await expect(page.getByText('Monomon the Teacher')).toBeVisible();
 });
@@ -440,15 +451,17 @@ test('spoiler protections can be lifted for this save in More', async ({ page })
 	const nav = page.getByRole('navigation', { name: 'Main' });
 	await ready(page, '/more');
 	const box = page.getByRole('region', { name: 'Spoiler protection' });
-	const off = box.getByRole('group', { name: 'Secret categories' }).getByRole('button', { name: 'Off' });
+	// On means protected: switching it off lifts the protection.
+	const off = box.getByRole('switch', { name: 'Secret categories' });
+	await expect(off).toHaveAttribute('aria-checked', 'true');
 	await off.click();
-	await expect(off).toHaveAttribute('aria-pressed', 'true');
+	await expect(off).toHaveAttribute('aria-checked', 'false');
 	await nav.getByRole('link', { name: 'Checklist' }).click();
 	await expect(page.getByRole('link', { name: /Dreamers/ })).toBeVisible();
 	await nav.getByRole('link', { name: 'More' }).click();
-	const all = page.getByRole('region', { name: 'Spoiler protection' }).getByRole('group', { name: 'Things not found yet' }).getByRole('button', { name: 'Off' });
+	const all = page.getByRole('region', { name: 'Spoiler protection' }).getByRole('radiogroup', { name: 'Things not found yet' }).getByRole('radio', { name: 'Off' });
 	await all.click();
-	await expect(all).toHaveAttribute('aria-pressed', 'true');
+	await expect(all).toHaveAttribute('aria-checked', 'true');
 	await nav.getByRole('link', { name: 'Checklist' }).click();
 	await page.getByRole('link', { name: /Dreamers/ }).click();
 	await expect(page.getByText('Herrah the Beast')).toBeVisible();
@@ -557,4 +570,277 @@ test('the save pill switches saves in one tap', async ({ page }) => {
 	await page.getByRole('button', { name: /^Save: Main playthrough/ }).click();
 	await page.getByRole('dialog', { name: 'Switch save' }).getByRole('link', { name: 'Manage profiles' }).click();
 	await expect(page).toHaveURL(/\/more\/profiles$/);
+});
+
+/* ------------------------------------------------------------------ shared controls (REDESIGN-PLAN.md, phase 2) */
+
+/**
+ * Controls on screen whose target is under 48px: the box, grown by a `.hit` ::after, clipped by any
+ * ancestor that hides overflow. Links in running text, and requirement names in a bulleted list
+ * (REDESIGN-PLAN.md, Phase 4), are exempt.
+ */
+async function smallTargets(page: Page) {
+	return page.evaluate(() => {
+		const out: string[] = [];
+		for (const el of document.querySelectorAll<HTMLElement>('button, a[href], [role=radio], [role=tab], [role=switch], input:not(.sr-only), select, textarea')) {
+			if (el.closest('dialog:not([open])') || el.closest('ul.missing')) continue;
+			if (el.closest('dialog[open]') === null && document.querySelector('dialog[open]')) continue;
+			const r = el.getBoundingClientRect();
+			const cs = getComputedStyle(el);
+			if (!r.width || !r.height || cs.visibility === 'hidden') continue;
+			if (el.tagName === 'A' && cs.display === 'inline' && el.closest('p')) continue;
+			let [x0, y0, x1, y1] = [r.left, r.top, r.right, r.bottom];
+			const a = getComputedStyle(el, '::after');
+			if (a.content !== 'none' && a.position === 'absolute' && cs.overflow === 'visible') {
+				const ax = r.left + parseFloat(cs.borderLeftWidth) + parseFloat(a.left);
+				const ay = r.top + parseFloat(cs.borderTopWidth) + parseFloat(a.top);
+				[x0, y0, x1, y1] = [Math.min(x0, ax), Math.min(y0, ay), Math.max(x1, ax + parseFloat(a.width)), Math.max(y1, ay + parseFloat(a.height))];
+			}
+			for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+				const ps = getComputedStyle(p);
+				if (ps.overflowY === 'visible') continue;
+				const pr = p.getBoundingClientRect();
+				[y0, y1] = [Math.max(y0, pr.top), Math.min(y1, pr.bottom)];
+			}
+			if (y1 - y0 < 47 || x1 - x0 < 47) out.push(`${(el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 40)}: ${Math.round(x1 - x0)}×${Math.round(y1 - y0)}`);
+		}
+		return out;
+	});
+}
+
+test('every control is a 48px target, drawn or not', async ({ page }) => {
+	await played(page);
+	await ready(page, '/tracker');
+	await page.getByRole('button', { name: /Bosses & charms/ }).click();
+	await page.getByRole('button', { name: /^Track 5 categories/ }).click();
+	for (const path of ['/', '/checklist', '/checklist/charm', '/checklist/journal', '/areas', '/areas/greenpath', '/achievements', '/achievements/fk_defeat', '/item/charm-grubsong', '/more', '/more/profiles']) {
+		await ready(page, path);
+		expect(await smallTargets(page), `small targets on ${path}`).toEqual([]);
+	}
+	// And inside the sheets: List options and Switch save.
+	await ready(page, '/checklist/charm');
+	await page.getByRole('button', { name: /^List options/ }).click();
+	await expect(page.getByRole('dialog', { name: 'List options' })).toBeVisible();
+	expect(await smallTargets(page), 'small targets in List options').toEqual([]);
+	await page.keyboard.press('Escape');
+	await expect(page.getByRole('dialog', { name: 'List options' })).toBeHidden();
+	await page.getByRole('button', { name: /^Save: / }).click();
+	await expect(page.getByRole('dialog', { name: 'Switch save' })).toBeVisible();
+	expect(await smallTargets(page), 'small targets in Switch save').toEqual([]);
+});
+
+test('one marking control: Got it fills as Done on a thing, Confirm unlocked turns gold on an achievement', async ({ page }) => {
+	await ready(page, '/item/charm-grubsong');
+	const got = page.getByRole('button', { name: 'Got it', exact: true });
+	await expect(got).toHaveAttribute('aria-pressed', 'false');
+	await got.click();
+	const done = page.getByRole('button', { name: 'Done', exact: true });
+	await expect(done).toHaveAttribute('aria-pressed', 'true');
+	await expect.poll(() => storedLevel(page, 'charm-grubsong')).toBe(1);
+	// Pressing Done again takes the mark back, with an undo on the way.
+	await done.click();
+	await expect(page.getByRole('button', { name: 'Got it', exact: true })).toHaveAttribute('aria-pressed', 'false');
+
+	await ready(page, '/achievements/fk_defeat');
+	await page.getByRole('button', { name: 'Confirm unlocked' }).click();
+	await expect(page.getByRole('button', { name: 'Unlocked', exact: true })).toHaveAttribute('aria-pressed', 'true');
+	// The achievement page uses the same steps as Here: no whisper, Hint first.
+	const how = page.locator('section.how');
+	await expect(how.getByRole('button', { name: /^Whisper for/ })).toHaveCount(0);
+	await how.getByRole('button', { name: /^Hint for/ }).click();
+	await expect(how.getByRole('button', { name: /^Hide again/ })).toBeVisible();
+});
+
+test('List options narrows a list and says so; the spoiler level stays one tap away', async ({ page }) => {
+	await ready(page, '/checklist/charm');
+	await expect(page.getByRole('radiogroup', { name: 'Spoilers' })).toBeVisible();
+	const tune = page.getByRole('button', { name: /^List options/ });
+	await expect(tune).toHaveAccessibleName('List options');
+	await expect(page.locator('.section-title')).toHaveCount(0);
+	await tune.click();
+	const sheet = page.getByRole('dialog');
+	await sheet.getByRole('switch', { name: '112% only' }).click();
+	await expect(sheet.getByRole('switch', { name: '112% only' })).toHaveAttribute('aria-checked', 'true');
+	await sheet.getByRole('switch', { name: 'Group by area' }).click();
+	await page.keyboard.press('Escape');
+	await expect(sheet).toBeHidden();
+	// Tune carries the dot, and the count says what the list leaves out.
+	await expect(page.getByRole('button', { name: 'List options: 112% only' })).toBeVisible();
+	await expect(page.locator('p.count')).toContainText(/of \d+ done · 112% only/);
+	await expect(page.locator('.section-title').first()).toBeVisible();
+	// The Checklist's own view is not a list option: switching it does not regroup this list.
+	await ready(page, '/checklist');
+	await page.getByRole('tab', { name: 'By area' }).click();
+	await page.getByRole('tab', { name: 'By category' }).click();
+	await ready(page, '/checklist/charm');
+	await expect(page.locator('.section-title').first()).toBeVisible();
+});
+
+test('a thing with levels shows Journal pips, not a fraction', async ({ page }) => {
+	await played(page);
+	await ready(page, '/checklist/journal');
+	const mark = page.getByRole('button', { name: 'Mark Vengefly (level 0 of 2)' });
+	await mark.click();
+	const part = page.getByRole('button', { name: 'Mark Vengefly (level 1 of 2)' });
+	await expect(part).toHaveAttribute('aria-pressed', 'false');
+	await expect(part.locator('.pips i')).toHaveCount(2);
+	await expect(part.locator('.pips i.on')).toHaveCount(1);
+	await expect(part).not.toContainText('1/2');
+});
+
+/* ------------------------------------------------------------------ hit areas that meet but do not overlap */
+
+/**
+ * Puts `hitBox(el)` on the page: the area a tap on `el` lands in. That is its box, grown by a
+ * `.hit`/`.chip` ::after and clipped by any ancestor that hides overflow and by the viewport.
+ */
+async function installHitBox(page: Page) {
+	await page.evaluate(() => {
+		(window as unknown as { hitBox: (el: Element) => number[] }).hitBox = (el: Element) => {
+			const r = el.getBoundingClientRect();
+			const cs = getComputedStyle(el);
+			let [x0, y0, x1, y1] = [r.left, r.top, r.right, r.bottom];
+			const a = getComputedStyle(el, '::after');
+			if (a.content !== 'none' && a.position === 'absolute' && cs.overflow === 'visible') {
+				const ax = r.left + parseFloat(cs.borderLeftWidth) + parseFloat(a.left);
+				const ay = r.top + parseFloat(cs.borderTopWidth) + parseFloat(a.top);
+				[x0, y0, x1, y1] = [Math.min(x0, ax), Math.min(y0, ay), Math.max(x1, ax + parseFloat(a.width)), Math.max(y1, ay + parseFloat(a.height))];
+			}
+			for (let p = el.parentElement; p && p !== document.documentElement; p = p.parentElement) {
+				const ps = getComputedStyle(p);
+				if (ps.overflowX === 'visible' && ps.overflowY === 'visible') continue;
+				const pr = p.getBoundingClientRect();
+				[x0, y0, x1, y1] = [Math.max(x0, pr.left), Math.max(y0, pr.top), Math.min(x1, pr.right), Math.min(y1, pr.bottom)];
+			}
+			return [Math.max(x0, 0), Math.max(y0, 0), Math.min(x1, innerWidth), Math.min(y1, innerHeight), r.left, r.top, r.right, r.bottom];
+		};
+	});
+}
+
+/**
+ * Every control on screen, scrolled to the middle and tapped (by hit test) at its centre and 1.5px
+ * inside each edge of its hit area. Returns each point that lands on something else: an overlap.
+ */
+async function hitMisses(page: Page) {
+	await installHitBox(page);
+	return page.evaluate(() => {
+		const hitBox = (window as unknown as { hitBox: (el: Element) => number[] }).hitBox;
+		const SEL = 'button, a[href], [role=radio], [role=tab], [role=switch], input:not(.sr-only), select, textarea';
+		const dialog = document.querySelector('dialog[open]');
+		const name = (el: Element) => (el.getAttribute('aria-label') || el.textContent || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 36);
+		const out: string[] = [];
+		for (const el of document.querySelectorAll<HTMLElement>(SEL)) {
+			if (dialog ? !dialog.contains(el) : el.closest('dialog')) continue;
+			if (el.closest('ul.missing')) continue;
+			const cs = getComputedStyle(el);
+			if (cs.visibility === 'hidden' || (el as HTMLButtonElement).disabled || !el.getClientRects().length) continue;
+			if (el.tagName === 'A' && cs.display === 'inline' && el.closest('p')) continue;
+			el.scrollIntoView({ block: 'center', inline: 'nearest' });
+			const [x0, y0, x1, y1] = hitBox(el);
+			if (x1 - x0 < 4 || y1 - y0 < 4) continue;
+			const [cx, cy] = [(x0 + x1) / 2, (y0 + y1) / 2];
+			const points: Record<string, number[]> = { centre: [cx, cy], top: [cx, y0 + 1.5], bottom: [cx, y1 - 1.5], left: [x0 + 1.5, cy], right: [x1 - 1.5, cy] };
+			for (const [k, [x, y]] of Object.entries(points)) {
+				const ctl = document.elementFromPoint(x, y)?.closest(SEL);
+				if (ctl !== el) out.push(`${name(el)} @${k} → ${ctl ? name(ctl) : 'nothing'}`);
+			}
+		}
+		scrollTo(0, 0);
+		return out;
+	});
+}
+
+/**
+ * Taps `target` 2px inside the `side` edge of its hit area, so outside the drawn control wherever
+ * the hit area is larger than it. A finger on a phone, the mouse on desktop.
+ */
+async function edgeTap(page: Page, target: ReturnType<Page['locator']>, side: 'top' | 'bottom' | 'left' | 'right' = 'bottom') {
+	// To the middle of the screen, clear of the sticky header and the tab bar.
+	await target.evaluate((el) => el.scrollIntoView({ block: 'center', inline: 'nearest' }));
+	await installHitBox(page);
+	const [x0, y0, x1, y1] = await target.evaluate((el) => (window as unknown as { hitBox: (el: Element) => number[] }).hitBox(el));
+	const [cx, cy] = [(x0 + x1) / 2, (y0 + y1) / 2];
+	const [x, y] = { top: [cx, y0 + 2], bottom: [cx, y1 - 2], left: [x0 + 2, cy], right: [x1 - 2, cy] }[side];
+	if (test.info().project.use.hasTouch) await page.touchscreen.tap(x, y);
+	else await page.mouse.click(x, y);
+}
+
+test('no hit area overlaps another, in rows that wrap too', async ({ page }) => {
+	await played(page);
+	for (const path of ['/', '/tracker', '/checklist/charm', '/areas/greenpath', '/achievements', '/achievements/fk_defeat', '/item/boss-false-knight', '/more']) {
+		await ready(page, path);
+		expect(await hitMisses(page), `overlapping hit areas on ${path}`).toEqual([]);
+	}
+	// A long category line wraps on a phone and pushes the area link down towards Got it.
+	await ready(page, '/item/pantheon-4-no-hit');
+	expect(await hitMisses(page), 'overlapping hit areas on a Pantheon').toEqual([]);
+	// The same in an open sheet.
+	await ready(page, '/checklist/charm');
+	await page.getByRole('button', { name: /^List options/ }).click();
+	await expect(page.getByRole('dialog', { name: 'List options' })).toBeVisible();
+	expect(await hitMisses(page), 'overlapping hit areas in List options').toEqual([]);
+});
+
+test('a tap at the edge of a hit area, outside the drawn control, does what the control does', async ({ page }) => {
+	await played(page);
+
+	// A filter chip.
+	await ready(page, '/achievements');
+	const filter = page.getByRole('group', { name: 'Filter' }).getByRole('button').nth(1);
+	await edgeTap(page, filter);
+	await expect(filter).toHaveAttribute('aria-pressed', 'true');
+
+	// A segment, a list checkbox, Tune and a toggle in its sheet.
+	await ready(page, '/checklist/charm');
+	const hint = page.getByRole('radiogroup', { name: 'Spoilers' }).getByRole('radio', { name: 'Hint' });
+	await edgeTap(page, hint, 'top');
+	await expect(hint).toHaveAttribute('aria-checked', 'true');
+	await edgeTap(page, page.getByRole('button', { name: `Mark ${CHARM}` }), 'left');
+	await expect(page.getByRole('button', { name: `Unmark ${CHARM}` })).toHaveAttribute('aria-pressed', 'true');
+	await edgeTap(page, page.getByRole('button', { name: /^List options/ }), 'top');
+	const sheet = page.getByRole('dialog', { name: 'List options' });
+	await expect(sheet).toBeVisible();
+	const only = sheet.getByRole('switch', { name: '112% only' });
+	await edgeTap(page, only, 'right');
+	await expect(only).toHaveAttribute('aria-checked', 'true');
+	await page.keyboard.press('Escape');
+	await expect(sheet).toBeHidden();
+
+	// A ladder step, Got it and the area link on a thing.
+	await ready(page, '/item/charm-grubsong');
+	const guide = page.getByRole('region', { name: 'Guide' });
+	await edgeTap(page, guide.getByRole('button', { name: /^Whisper for/ }));
+	await expect(guide.locator('p.whisper')).toBeVisible();
+	await edgeTap(page, page.getByRole('button', { name: 'Got it', exact: true }), 'top');
+	await expect(page.getByRole('button', { name: 'Done', exact: true })).toHaveAttribute('aria-pressed', 'true');
+	await edgeTap(page, page.locator('a.area-link'));
+	await expect(page).toHaveURL(/\/areas\/forgotten-crossroads$/);
+
+	// Chips in a row that wraps: the edge between two lines belongs to the chip on each side of it.
+	await ready(page, '/item/boss-false-knight');
+	const unlocks = page.locator('.links a.chip');
+	expect(await unlocks.count()).toBeGreaterThan(1);
+	for (let i = 0; i < Math.min(await unlocks.count(), 4); i++) {
+		for (const side of ['top', 'bottom'] as const) {
+			const href = await unlocks.nth(i).getAttribute('href');
+			await edgeTap(page, unlocks.nth(i), side);
+			await expect(page, `Helps unlock ${i}, ${side} edge`).toHaveURL(new RegExp(`${href}$`));
+			await ready(page, '/item/boss-false-knight');
+		}
+	}
+
+	// The answers on More (they change the save's protection, so they come last).
+	await ready(page, '/more');
+	const answers = page.getByRole('group', { name: 'Played before?' }).getByRole('button');
+	const n = await answers.count();
+	expect(n).toBeGreaterThan(1);
+	for (let i = 0; i < n; i++) {
+		for (const side of ['top', 'bottom'] as const) {
+			// Choose another answer first, so the edge tap is a real change.
+			await answers.nth(i ? 0 : 1).click();
+			await expect(answers.nth(i)).toHaveAttribute('aria-pressed', 'false');
+			await edgeTap(page, answers.nth(i), side);
+			await expect(answers.nth(i), `answer ${i}, ${side} edge`).toHaveAttribute('aria-pressed', 'true');
+		}
+	}
 });

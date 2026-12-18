@@ -97,7 +97,7 @@
 	.first {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 6px;
+		gap: 12px 6px;
 		align-items: center;
 	}
 	.first .chip :global(svg) {

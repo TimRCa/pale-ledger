@@ -91,7 +91,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 6px 10px;
+		gap: 12px 10px;
 	}
 	.what {
 		flex: 1 1 200px;

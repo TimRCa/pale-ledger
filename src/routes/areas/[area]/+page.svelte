@@ -13,7 +13,6 @@
 	import Missing from '#lib/ui/Missing.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { to } from '#lib/ui/nav.ts';
-	import TrackScope from '#lib/ui/TrackScope.svelte';
 	import WarningCard from '#lib/ui/WarningCard.svelte';
 	import { listFocus, focusItems } from '#lib/ui/track.svelte.ts';
 
@@ -69,8 +68,7 @@
 			</div>
 		{/if}
 
-		<TrackScope hidden={allItems.length - items.length} />
-		<ItemList {items} groupBy="category" emptyText={items.length ? undefined : 'Nothing you track is in this area. Choose Everything to see it all.'} />
+		<ItemList {items} groupBy="category" hidden={allItems.length - items.length} emptyText={items.length ? undefined : 'Nothing you track is in this area. Choose Everything under List options to see it all.'} />
 	{:else}
 		<div class="card empty">Unknown area.</div>
 	{/if}

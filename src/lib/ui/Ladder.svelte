@@ -20,16 +20,16 @@
 </script>
 
 {#if listen}
-	<button class="step" onclick={() => whisper!.hear()} aria-label={`Whisper for ${what}`}>
+	<button class="step hit press" onclick={() => whisper!.hear()} aria-label={`Whisper for ${what}`}>
 		<Icon name="sparkle" size={16} />Whisper
 	</button>
 {:else if level < 2}
-	<button class="step" onclick={() => set((level + 1) as SpoilerLevel)} aria-label={`${level === 0 ? 'Hint' : 'Full guide'} for ${what}`}>
+	<button class="step hit press" onclick={() => set((level + 1) as SpoilerLevel)} aria-label={`${level === 0 ? 'Hint' : 'Full guide'} for ${what}`}>
 		<Icon name="eye" size={16} />{level === 0 ? 'Hint' : 'Full guide'}
 	</button>
 {/if}
 {#if level > 0 || named || whisper?.heard}
-	<button class="step hide" onclick={() => set(0)} aria-label={`Hide again: ${what}`} title="Hide again">
+	<button class="step hide hit press" onclick={() => set(0)} aria-label={`Hide again: ${what}`} title="Hide again">
 		<Icon name="eyeoff" size={16} /><span class="txt">Hide</span>
 	</button>
 {/if}

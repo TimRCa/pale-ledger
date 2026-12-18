@@ -8,6 +8,7 @@
 	import { displayName, itemKnown } from '#lib/logic/guide.ts';
 	import Icon from './Icon.svelte';
 	import Silhouette from './Silhouette.svelte';
+	import Check from './Check.svelte';
 	import { to } from './nav.ts';
 
 	/** `named`: show the real name even if it is hidden (the player just typed it in a search). */
@@ -23,20 +24,7 @@
 </script>
 
 <div class="row-item" class:done={status === 'done'} class:dim>
-	<button
-		class="check"
-		class:on={lvl >= max}
-		class:part={lvl > 0 && lvl < max}
-		aria-label={`${lvl >= max ? 'Unmark' : 'Mark'} ${name}${max > 1 ? ` (level ${lvl} of ${max})` : ''}`}
-		aria-pressed={lvl >= max}
-		onclick={() => app.toggle(item.id)}
-	>
-		{#if max > 1}
-			<span class="lvl">{lvl}/{max}</span>
-		{:else if lvl >= max}
-			<Icon name="check" size={22} />
-		{/if}
-	</button>
+	<Check level={lvl} {max} label={`${lvl >= max ? 'Unmark' : 'Mark'} ${name}${max > 1 ? ` (level ${lvl} of ${max})` : ''}`} onclick={() => app.toggle(item.id)} />
 	<a class="main" href={to.item(item.id)}>
 		<Silhouette {item} size={40} known={show} found={lvl > 0} lit={lvl >= max} />
 		<span class="text">
@@ -58,42 +46,6 @@
 		display: flex;
 		align-items: stretch;
 		min-height: 58px;
-	}
-	.check {
-		flex: 0 0 56px;
-		display: grid;
-		place-items: center;
-		position: relative;
-	}
-	.check::before {
-		content: '';
-		position: absolute;
-		width: 28px;
-		height: 28px;
-		border-radius: 8px;
-		border: 2px solid var(--locked);
-	}
-	.check.on::before {
-		background: var(--done);
-		border-color: var(--done);
-	}
-	/* Partly found: an essence hairline, the solid fill waits for done. */
-	.check.part::before {
-		border-color: color-mix(in srgb, var(--essence) 55%, var(--line-2));
-		background: color-mix(in srgb, var(--essence) 9%, transparent);
-	}
-	.check :global(svg),
-	.lvl {
-		position: relative;
-		color: var(--on-light);
-	}
-	.lvl {
-		font-size: 0.68rem;
-		font-weight: 700;
-		color: var(--text);
-	}
-	.check.on .lvl {
-		color: var(--on-light);
 	}
 	.main {
 		flex: 1;

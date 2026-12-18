@@ -99,6 +99,8 @@ export function migrateSettings(raw: unknown): Settings {
 		view: r.view === 'grid' ? 'grid' : 'list',
 		onlyCompletion: r.onlyCompletion === true,
 		groupBy: r.groupBy === 'area' ? 'area' : 'category',
+		// Before it was its own option, choosing By area also sorted category lists into areas: keep that.
+		areaGroups: r.areaGroups === true || (r.areaGroups === undefined && r.groupBy === 'area'),
 		filter: ['all', 'missing', 'done', 'available', 'unavailable'].includes(r.filter as string) ? (r.filter as Settings['filter']) : 'all',
 		showExcluded: r.showExcluded !== false,
 		focus,

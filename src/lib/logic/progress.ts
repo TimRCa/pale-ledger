@@ -66,7 +66,10 @@ export interface Settings {
 	spoiler: SpoilerLevel;
 	view: 'list' | 'grid';
 	onlyCompletion: boolean;
+	/** The Checklist's view: by category (`/checklist`) or by area (`/areas`). */
 	groupBy: 'category' | 'area';
+	/** Category lists sorted into areas instead of their own groups (a list option in Tune). */
+	areaGroups: boolean;
 	filter: StatusFilter;
 	showExcluded: boolean;
 	/** Categories the player chose to track (Tracker, and the filter on Here). Empty = not chosen yet. */
@@ -131,6 +134,7 @@ export const DEFAULT_SETTINGS: Settings = {
 	view: 'list',
 	onlyCompletion: false,
 	groupBy: 'category',
+	areaGroups: false,
 	filter: 'all',
 	showExcluded: true,
 	focus: [],

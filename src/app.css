@@ -184,10 +184,11 @@ p {
 	gap: 12px;
 }
 
+/* 12px between wrapped lines: two lines of 36px chips then sit 48px apart, so their hit areas meet without overlapping. */
 .row {
 	display: flex;
 	align-items: center;
-	gap: 10px;
+	gap: 12px 10px;
 }
 
 .section-title {
@@ -263,7 +264,9 @@ p {
 	display: flex;
 	gap: 8px;
 	overflow-x: auto;
-	padding: 2px 2px 6px;
+	/* 6px above and below, so a chip's 48px hit area is not clipped by the scroller; the margin keeps the row where it was. */
+	padding: 6px 2px;
+	margin-top: -4px;
 	scrollbar-width: none;
 }
 .chips::-webkit-scrollbar {
@@ -399,6 +402,43 @@ textarea {
 	font-family: var(--font-dream);
 	font-weight: 600;
 	letter-spacing: 0;
+}
+
+/*
+ * Every target is 48px, drawn or not. A smaller pill (a 36px chip, a 40px ladder step) carries an
+ * invisible hit area that grows it to 48px tall, and to 48px wide when it is narrower than that.
+ * Taller or wider controls are left as they are. `.hit` gives the same to any other control.
+ */
+.chip,
+.hit {
+	position: relative;
+}
+.chip::after,
+.hit::after {
+	content: '';
+	position: absolute;
+	top: min(0px, calc(50% - var(--tap) / 2));
+	bottom: min(0px, calc(50% - var(--tap) / 2));
+	left: min(0px, calc(50% - var(--tap) / 2));
+	right: min(0px, calc(50% - var(--tap) / 2));
+}
+
+/*
+ * Press feedback: what a thumb presses gives a little (97%), and lets go quickly. Only where motion
+ * is welcome; rows and cards answer with a background instead. `.press` gives the same to any control.
+ */
+@media (prefers-reduced-motion: no-preference) {
+	.btn,
+	.chip,
+	.press {
+		transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	.btn:active:not(:disabled),
+	.chip:active:not(:disabled),
+	.press:active:not(:disabled) {
+		transform: scale(0.97);
+		transition-duration: 60ms;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {

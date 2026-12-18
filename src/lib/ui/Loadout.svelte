@@ -170,7 +170,7 @@
 	.missing .names {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 6px;
+		gap: 12px 6px;
 	}
 	.loadout.flat {
 		background: var(--surface);

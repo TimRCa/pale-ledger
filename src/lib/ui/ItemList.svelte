@@ -6,8 +6,7 @@
 	import type { StatusFilter } from '#lib/logic/progress.ts';
 	import ItemRow from './ItemRow.svelte';
 	import ItemCard from './ItemCard.svelte';
-	import Icon from './Icon.svelte';
-	import SpoilerToggle from './SpoilerToggle.svelte';
+	import ListHeader from './ListHeader.svelte';
 	import { spoil } from './spoil.svelte.ts';
 	import { areaKnown, categoryKnown, categoryName } from '#lib/logic/guide.ts';
 
@@ -15,8 +14,19 @@
 		items,
 		groupBy = 'group',
 		controls = true,
+		groups: areaOption = false,
+		hidden = 0,
 		emptyText = 'Nothing here with the current filters.'
-	}: { items: ItemDef[]; groupBy?: 'group' | 'area' | 'category' | 'none'; controls?: boolean; emptyText?: string } = $props();
+	}: {
+		items: ItemDef[];
+		groupBy?: 'group' | 'area' | 'category' | 'none';
+		controls?: boolean;
+		/** Offer Group by area in Tune (a category's own list). */
+		groups?: boolean;
+		/** How many the tracked subset leaves out. */
+		hidden?: number;
+		emptyText?: string;
+	} = $props();
 
 	const FILTERS: { id: StatusFilter; label: string }[] = [
 		{ id: 'all', label: 'All' },
@@ -60,29 +70,19 @@
 			.map(([name, list]) => ({ name, label: label(name, list[0].item), list, t: tally(app.profile, list.map((r) => r.item)) }));
 	});
 
-	const total = $derived(tally(app.profile, items));
+	// The count follows 112% only like the rows do; the status chips only pick which rows show.
+	const total = $derived(tally(app.profile, controls && app.settings.onlyCompletion ? items.filter((i) => COMPLETION_ITEM_IDS.has(i.id)) : items));
 </script>
 
 {#if controls}
 	<div class="controls">
-		<div class="chips" role="group" aria-label="Filter">
+		<ListHeader layout groups={areaOption} {hidden} />
+		<div class="chips filters" role="group" aria-label="Filter">
 			{#each FILTERS as f (f.id)}
 				<button class="chip" aria-pressed={app.settings.filter === f.id} onclick={() => app.updateSettings({ filter: f.id })}>{f.label}</button>
 			{/each}
 		</div>
-		<div class="spoil-row"><SpoilerToggle bind:level={spoil.level} /></div>
-		<div class="row tools">
-			<span class="muted small">{total.done} / {total.total} done</span>
-			<span class="grow"></span>
-			<button class="chip" aria-pressed={app.settings.onlyCompletion} onclick={() => app.updateSettings({ onlyCompletion: !app.settings.onlyCompletion })}>112% only</button>
-			<button
-				class="chip icon"
-				aria-label={app.settings.view === 'list' ? 'Switch to image view' : 'Switch to list view'}
-				onclick={() => app.updateSettings({ view: app.settings.view === 'list' ? 'grid' : 'list' })}
-			>
-				<Icon name={app.settings.view === 'list' ? 'grid' : 'rows'} size={18} />
-			</button>
-		</div>
+		<p class="count small muted"><strong>{total.done}</strong> of {total.total} done{#if app.settings.onlyCompletion}{" · 112% only"}{/if}</p>
 	</div>
 {/if}
 
@@ -110,9 +110,6 @@
 {/if}
 
 <style>
-	.spoil-row {
-		margin: 2px 0 4px;
-	}
 	.controls {
 		position: sticky;
 		top: calc(var(--top-h) + var(--safe-t));
@@ -122,14 +119,16 @@
 		margin: 0 -14px 4px;
 		padding: 8px 14px 6px;
 	}
-	.tools {
-		gap: 8px;
+	.filters {
+		margin-top: 2px;
 	}
-	.grow {
-		flex: 1;
+	.count {
+		margin: 0 2px;
 	}
-	.chip.icon {
-		padding: 0 10px;
+	.count strong {
+		color: var(--text);
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
 	}
 	.grid {
 		display: grid;

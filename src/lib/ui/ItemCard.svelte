@@ -8,6 +8,7 @@
 	import { displayName, itemKnown } from '#lib/logic/guide.ts';
 	import Icon from './Icon.svelte';
 	import Silhouette from './Silhouette.svelte';
+	import Pips from './Pips.svelte';
 	import { to } from './nav.ts';
 
 	let { item, status, points }: { item: ItemDef; status: ItemStatus; points?: number } = $props();
@@ -23,8 +24,8 @@
 		{#if item.charm}<span class="num">#{item.charm.number}</span>{/if}
 		{#if points}<span class="pts" title="Counts toward 112%">{points}%</span>{/if}
 	</a>
-	<button class="label" onclick={() => app.toggle(item.id)} aria-pressed={lvl >= max} aria-label={`${lvl >= max ? 'Unmark' : 'Mark'} ${name}`}>
-		<span class="tick">{#if max > 1}{lvl}/{max}{:else if lvl >= max}<Icon name="check" size={14} />{/if}</span>
+	<button class="label" onclick={() => app.toggle(item.id)} aria-pressed={lvl >= max} aria-label={`${lvl >= max ? 'Unmark' : 'Mark'} ${name}${max > 1 ? ` (level ${lvl} of ${max})` : ''}`}>
+		<span class="tick" class:part={lvl > 0 && lvl < max}>{#if lvl >= max}<Icon name="check" size={14} />{:else if max > 1}<Pips level={lvl} {max} />{/if}</span>
 		<span class="act">{lvl >= max ? 'Done' : max > 1 ? (lvl ? 'Next level' : 'Got it') : 'Got it'}</span>
 	</button>
 </div>
@@ -81,6 +82,9 @@
 		text-align: left;
 		border-top: 1px solid var(--line);
 	}
+	.label:active {
+		background: var(--surface-2);
+	}
 	.tick {
 		flex: 0 0 auto;
 		min-width: 22px;
@@ -90,9 +94,10 @@
 		border: 2px solid var(--locked);
 		display: grid;
 		place-items: center;
-		font-size: 0.72rem;
-		font-weight: 700;
-		font-variant-numeric: tabular-nums;
+	}
+	.tick.part {
+		border-color: color-mix(in srgb, var(--essence) 55%, var(--line-2));
+		background: color-mix(in srgb, var(--essence) 9%, transparent);
 	}
 	.act {
 		font-size: 0.8rem;
