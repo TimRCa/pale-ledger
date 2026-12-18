@@ -34,16 +34,12 @@
 <main class="page stack">
 	<TrackScope />
 	<div><SpoilerToggle bind:level={spoil.level} /></div>
-	<div class="chips" role="group" aria-label="Show categories on the map">
+	<div class="chips" role="group" aria-label="Filter by category">
 		<button class="chip" aria-pressed={cats.length === 0} onclick={() => (cats = [])}>Everything</button>
 		{#each FILTER_CATS.filter((c) => categoryKnown(c, app.profile, spoil.level)) as c (c)}
 			<button class="chip" aria-pressed={cats.includes(c)} onclick={() => toggleCat(c)}>{CATEGORY_BY_ID.get(c)!.name}</button>
 		{/each}
 	</div>
-
-	<div class="row"><button class="chip" aria-pressed={hideDone} onclick={() => (hideDone = !hideDone)}><Icon name="check" size={16} />Hide done</button></div>
-
-	<ItemMap items={mapItems} {hideDone} />
 
 	<div class="list">
 		{#each rows as r (r.a.id)}
@@ -61,12 +57,30 @@
 			</a>
 		{/each}
 	</div>
+
+	<!-- The places come first; the whole map, busy with pins, waits one scroll below. -->
+	<section class="stack map" aria-label="World map">
+		<div class="row map-head">
+			<h2 class="grow">World map</h2>
+			<button class="chip" aria-pressed={hideDone} onclick={() => (hideDone = !hideDone)}><Icon name="check" size={16} />Hide done</button>
+		</div>
+		<ItemMap items={mapItems} {hideDone} />
+	</section>
 </main>
 
 <style>
 	.grow {
 		flex: 1;
 		min-width: 0;
+	}
+	.map {
+		margin-top: 12px;
+	}
+	.map-head {
+		align-items: center;
+	}
+	.map-head h2 {
+		margin: 0;
 	}
 	.between {
 		justify-content: space-between;
