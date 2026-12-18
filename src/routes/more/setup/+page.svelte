@@ -52,7 +52,7 @@
 		<div class="dots" aria-label={`Step ${step + 1} of ${STEPS.length + 1}`}>
 			{#each [...STEPS, null] as _, i (i)}<span class:on={i <= step}></span>{/each}
 		</div>
-		<span class="badge gold">{pct}%</span>
+		<span class="small muted pct">{pct}%</span>
 	</div>
 
 	{#if s}
@@ -141,17 +141,27 @@
 		border: 1px solid var(--line);
 	}
 	.tile.on {
-		background: color-mix(in srgb, var(--done) 22%, var(--surface));
-		border-color: var(--done);
+		background: color-mix(in srgb, var(--essence) 9%, var(--surface));
+		border-color: color-mix(in srgb, var(--essence) 55%, var(--line));
+		color: var(--essence);
 	}
 	.pic {
 		position: relative;
-		flex: 0 0 32px;
-		width: 32px;
-		height: 32px;
+		flex: 0 0 36px;
+		width: 36px;
+		height: 36px;
+		border-radius: 50%;
 		display: grid;
 		place-items: center;
 		color: var(--muted);
+		background: radial-gradient(circle at 50% 42%, var(--surface-3), var(--surface) 72%);
+		border: 1px solid var(--line-2);
+	}
+	.tile.on .pic {
+		border-color: color-mix(in srgb, var(--essence) 45%, var(--line-2));
+	}
+	.pct {
+		font-variant-numeric: tabular-nums;
 	}
 	.check {
 		position: absolute;

@@ -129,7 +129,7 @@
 	<div class="list">
 		{#each menu as m (m.href)}
 			<a class="link-row" href={m.href}>
-				<Icon name={m.icon} />
+				<span class="ico"><Icon name={m.icon} size={20} /></span>
 				<span class="grow"><span>{m.label}</span><br /><span class="small muted">{m.sub}</span></span>
 				<Icon name="chevron" size={18} />
 			</a>
@@ -156,5 +156,16 @@
 	}
 	a.between {
 		color: var(--text);
+	}
+	.ico {
+		flex: 0 0 40px;
+		width: 40px;
+		height: 40px;
+		border-radius: 50%;
+		display: grid;
+		place-items: center;
+		color: var(--muted);
+		background: radial-gradient(circle at 50% 42%, var(--surface-3), var(--surface) 72%);
+		border: 1px solid var(--line-2);
 	}
 </style>

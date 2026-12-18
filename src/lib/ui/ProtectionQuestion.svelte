@@ -33,8 +33,8 @@
 		background: var(--surface-2);
 	}
 	.answer.on {
-		border-color: var(--accent);
-		background: color-mix(in srgb, var(--accent) 12%, var(--surface-2));
+		border-color: color-mix(in srgb, var(--essence) 55%, var(--line-2));
+		background: color-mix(in srgb, var(--essence) 9%, var(--surface-2));
 	}
 	strong {
 		font-weight: 600;

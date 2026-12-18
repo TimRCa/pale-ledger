@@ -152,7 +152,8 @@
 		flex: 0 0 auto;
 	}
 	.radio.on {
-		border: 7px solid var(--accent);
+		border-color: color-mix(in srgb, var(--essence) 70%, transparent);
+		background: radial-gradient(circle, var(--essence) 0 5px, transparent 6px);
 	}
 	.grow {
 		flex: 1;
@@ -176,8 +177,8 @@
 		background: var(--surface-2);
 	}
 	.kind.on {
-		border-color: var(--accent);
-		background: color-mix(in srgb, var(--accent) 12%, var(--surface-2));
+		border-color: color-mix(in srgb, var(--essence) 55%, var(--line-2));
+		background: color-mix(in srgb, var(--essence) 9%, var(--surface-2));
 	}
 	h3 {
 		margin: 6px 0 0;

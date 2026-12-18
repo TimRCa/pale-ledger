@@ -64,7 +64,7 @@
 	<TrackScope hidden={outside} />
 	<div class="spoil-row"><SpoilerToggle bind:level={spoil.level} /></div>
 	<div class="head">
-		<p class="count"><strong>{sum.unlocked}</strong> of 63 on {app.profile.name}{#if app.profiles.length > 1}<span class="muted"> · {glob.size} across all {app.profiles.length} profiles</span>{/if}</p>
+		<p class="count"><strong>{sum.unlocked}</strong> of 63 on {app.profile.name}{#if app.profiles.length > 1}<span class="muted">&nbsp;· {glob.size} across all {app.profiles.length} profiles</span>{/if}</p>
 		<div class="bar"><span style:width="{(sum.unlocked / 63) * 100}%"></span></div>
 		<p class="tiny faint">Tap the circle to confirm an achievement once the game shows it. “Confirm” means the tracker thinks you have earned it.</p>
 	</div>
