@@ -1,0 +1,559 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-18T16:41:59+00:00",
+  "title": "Design System: Pale Ledger",
+  "extensions": {
+    "colorMeta": {
+      "night-ground": {
+        "role": "neutral",
+        "displayName": "Night Ground",
+        "canonical": "#0b0f17",
+        "oklch": "oklch(16.8% 0.018 263.9)",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#22252a",
+          "#3e4249",
+          "#5c616b",
+          "#7d828d",
+          "#a1a5ae",
+          "#c6c9d0",
+          "#eceef3"
+        ]
+      },
+      "ground-glow": {
+        "role": "neutral",
+        "displayName": "Ground Glow",
+        "canonical": "#17213a",
+        "oklch": "oklch(25.2% 0.050 266.4)",
+        "tonalRamp": [
+          "#070b14",
+          "#1f2533",
+          "#394256",
+          "#55617c",
+          "#76829e",
+          "#9aa5bd",
+          "#c1c9dc",
+          "#e8effc"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "#121925",
+        "oklch": "oklch(21.3% 0.026 261.0)",
+        "tonalRamp": [
+          "#090b10",
+          "#21252c",
+          "#3c424d",
+          "#5a626f",
+          "#7a8391",
+          "#9ea5b2",
+          "#c4c9d3",
+          "#ebeff6"
+        ]
+      },
+      "surface-raised": {
+        "role": "neutral",
+        "displayName": "Surface Raised",
+        "canonical": "#1a2231",
+        "oklch": "oklch(25.2% 0.031 262.6)",
+        "tonalRamp": [
+          "#080b10",
+          "#20252e",
+          "#3b424f",
+          "#596272",
+          "#798394",
+          "#9da5b4",
+          "#c3c9d5",
+          "#eaeff7"
+        ]
+      },
+      "surface-high": {
+        "role": "neutral",
+        "displayName": "Surface High",
+        "canonical": "#232d3f",
+        "oklch": "oklch(29.6% 0.036 261.9)",
+        "tonalRamp": [
+          "#080b11",
+          "#20252f",
+          "#3a4250",
+          "#576274",
+          "#788397",
+          "#9ca6b6",
+          "#c2cad7",
+          "#e9eff8"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#263043",
+        "oklch": "oklch(30.9% 0.037 262.9)",
+        "tonalRamp": [
+          "#080b12",
+          "#202530",
+          "#3a4251",
+          "#576275",
+          "#788397",
+          "#9ca5b7",
+          "#c2c9d7",
+          "#e9eff9"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#e7eaf0",
+        "oklch": "oklch(93.6% 0.009 264.5)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#242528",
+          "#404246",
+          "#5f6166",
+          "#808287",
+          "#a3a5a9",
+          "#c7c9cc",
+          "#edeef1"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Ink Muted",
+        "canonical": "#9aa5b8",
+        "oklch": "oklch(71.9% 0.030 261.4)",
+        "tonalRamp": [
+          "#080b10",
+          "#20252e",
+          "#3b424e",
+          "#596271",
+          "#798393",
+          "#9da5b4",
+          "#c3c9d5",
+          "#eaeff7"
+        ]
+      },
+      "ink-faint": {
+        "role": "neutral",
+        "displayName": "Ink Faint",
+        "canonical": "#6b7589",
+        "oklch": "oklch(56.1% 0.033 264.3)",
+        "tonalRamp": [
+          "#080b11",
+          "#20252f",
+          "#3b4250",
+          "#596173",
+          "#798395",
+          "#9da5b5",
+          "#c3c9d6",
+          "#eaeff8"
+        ]
+      },
+      "soul-white": {
+        "role": "primary",
+        "displayName": "Soul White",
+        "canonical": "#c6d3f0",
+        "oklch": "oklch(86.6% 0.043 266.3)",
+        "tonalRamp": [
+          "#080b12",
+          "#1f2531",
+          "#3a4253",
+          "#576178",
+          "#77829a",
+          "#9ca5ba",
+          "#c2c9da",
+          "#e9eefa"
+        ]
+      },
+      "soul-white-bright": {
+        "role": "primary",
+        "displayName": "Soul White Bright",
+        "canonical": "#e9efff",
+        "oklch": "oklch(95.2% 0.022 269.4)",
+        "tonalRamp": [
+          "#0a0b0f",
+          "#22252b",
+          "#3e424b",
+          "#5c616d",
+          "#7d828f",
+          "#a1a5b0",
+          "#c6c9d2",
+          "#eceef5"
+        ]
+      },
+      "relic-gold": {
+        "role": "secondary",
+        "displayName": "Relic Gold",
+        "canonical": "#e5c46b",
+        "oklch": "oklch(83.1% 0.115 89.5)",
+        "tonalRamp": [
+          "#130900",
+          "#322300",
+          "#543f00",
+          "#795d00",
+          "#9b7f2c",
+          "#baa365",
+          "#dac898",
+          "#fbeecc"
+        ]
+      },
+      "moss-done": {
+        "role": "tertiary",
+        "displayName": "Moss",
+        "canonical": "#79c9a5",
+        "oklch": "oklch(77.4% 0.095 163.7)",
+        "tonalRamp": [
+          "#001007",
+          "#022d1e",
+          "#134e38",
+          "#277154",
+          "#4b9374",
+          "#7bb399",
+          "#a9d5c0",
+          "#d8f7e8"
+        ]
+      },
+      "ember-warn": {
+        "role": "tertiary",
+        "displayName": "Ember",
+        "canonical": "#e9a35c",
+        "oklch": "oklch(76.9% 0.121 64.7)",
+        "tonalRamp": [
+          "#180600",
+          "#3b1c00",
+          "#623600",
+          "#8b5101",
+          "#af7332",
+          "#cc9968",
+          "#e9c09a",
+          "#ffe9cd"
+        ]
+      },
+      "rose-danger": {
+        "role": "tertiary",
+        "displayName": "Rose",
+        "canonical": "#e77b7b",
+        "oklch": "oklch(70.4% 0.134 21.0)",
+        "tonalRamp": [
+          "#1d0103",
+          "#431114",
+          "#6d282a",
+          "#9b3f42",
+          "#c16162",
+          "#dd8c8a",
+          "#f7b6b4",
+          "#ffe1df"
+        ]
+      },
+      "locked-slate": {
+        "role": "neutral",
+        "displayName": "Locked Slate",
+        "canonical": "#5e687c",
+        "oklch": "oklch(51.6% 0.034 264.2)",
+        "tonalRamp": [
+          "#080b11",
+          "#20252f",
+          "#3b4250",
+          "#586173",
+          "#798396",
+          "#9da5b5",
+          "#c3c9d6",
+          "#eaeff8"
+        ]
+      },
+      "on-soul": {
+        "role": "neutral",
+        "displayName": "Ink on Soul White",
+        "canonical": "#0b0f17",
+        "oklch": "oklch(16.8% 0.018 263.9)",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#22252a",
+          "#3e4249",
+          "#5c616b",
+          "#7d828d",
+          "#a1a5ae",
+          "#c6c9d0",
+          "#eceef3"
+        ]
+      },
+      "on-gold": {
+        "role": "neutral",
+        "displayName": "Ink on Relic Gold",
+        "canonical": "#1b1406",
+        "oklch": "oklch(19.6% 0.028 84.1)",
+        "tonalRamp": [
+          "#0d0b06",
+          "#29251c",
+          "#474136",
+          "#686051",
+          "#8a8171",
+          "#aba497",
+          "#cec8be",
+          "#f2eee6"
+        ]
+      },
+      "on-moss": {
+        "role": "neutral",
+        "displayName": "Ink on Moss",
+        "canonical": "#06140e",
+        "oklch": "oklch(17.6% 0.024 165.1)",
+        "tonalRamp": [
+          "#080c0a",
+          "#1f2723",
+          "#394540",
+          "#56655e",
+          "#77877f",
+          "#9ba9a2",
+          "#c1ccc7",
+          "#e9f1ed"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Big totals on the completion, everything and achievement overviews."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Screen headings; the area name on Here."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card and sheet headings; the top bar title."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Guide text and paragraphs; item names at 550."
+      },
+      "body-small": {
+        "displayName": "Body Small",
+        "purpose": "Explanations, chips, secondary paragraphs."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Sub-lines under names: area, category, count."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase section titles; the only uppercase text."
+      },
+      "nav-label": {
+        "displayName": "Nav Label",
+        "purpose": "Bottom navigation labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "toast-lift",
+        "value": "0 8px 24px #0008",
+        "purpose": "The undo toast above the bottom nav."
+      },
+      {
+        "name": "earned-glow",
+        "value": "0 0 0 1px color-mix(in srgb, var(--gold) 30%, transparent), 0 0 14px color-mix(in srgb, var(--gold) 20%, transparent)",
+        "purpose": "A Tracker tile whose achievement looks earned."
+      },
+      {
+        "name": "gold-inset",
+        "value": "inset 0 0 0 1px color-mix(in srgb, var(--gold) 50%, transparent)",
+        "purpose": "An achievement picture once earned."
+      },
+      {
+        "name": "nav-glow",
+        "value": "drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 60%, transparent))",
+        "purpose": "The active bottom-nav icon (filter)."
+      },
+      {
+        "name": "scroll-fade",
+        "value": "0 -12px 12px -4px var(--bg)",
+        "purpose": "Fades content under a sticky bottom edge."
+      },
+      {
+        "name": "focus-ring",
+        "value": "outline: 2px solid var(--accent); outline-offset: 2px",
+        "purpose": "Every :focus-visible."
+      },
+      {
+        "name": "frosted-bar",
+        "value": "backdrop-filter: blur(10px)",
+        "purpose": "Top bar (88% Night Ground) and bottom nav (94% Surface)."
+      },
+      {
+        "name": "sheet-backdrop",
+        "value": "background: rgb(4 6 10 / 0.6); backdrop-filter: blur(2px)",
+        "purpose": "Behind the bottom sheet."
+      }
+    ],
+    "motion": [
+      {
+        "name": "sheet-rise",
+        "value": "translateY(30px) + opacity 0 → rest, 0.18s ease-out",
+        "purpose": "Bottom sheet opening."
+      },
+      {
+        "name": "tile-light",
+        "value": "transition: filter 0.2s",
+        "purpose": "Tracker tile picture lighting up."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "@media (prefers-reduced-motion: reduce) { transition: none; animation: none }",
+        "purpose": "Turns off all motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "page-max",
+        "value": "760px"
+      },
+      {
+        "name": "small-phone",
+        "value": "360px (tested floor)"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default action: plain, sturdy, 48px.",
+      "html": "<button class=\"ds-btn\">Download backup</button>",
+      "css": ".ds-btn { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif; display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:0 16px; border-radius:10px; background:#1a2231; border:1px solid #263043; color:#e7eaf0; font-size:16px; font-weight:600; cursor:pointer; } .ds-btn:hover { background:#232d3f; } .ds-btn:active { background:#121925; } .ds-btn:focus-visible { outline: 2px solid #c6d3f0; outline-offset: 2px; } .ds-btn:disabled { opacity:.5; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action on a screen, filled Soul White.",
+      "html": "<button class=\"ds-btn-primary\">Start tracking</button>",
+      "css": ".ds-btn-primary { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif; display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 16px; border-radius:10px; background:#c6d3f0; border:1px solid #c6d3f0; color:#0b0f17; font-size:16px; font-weight:600; cursor:pointer; } .ds-btn-primary:hover { background:#e9efff; } .ds-btn-primary:active { background:#aebbd8; } .ds-btn-primary:focus-visible { outline: 2px solid #c6d3f0; outline-offset: 2px; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Destructive actions such as Reset progress or Replace all.",
+      "html": "<button class=\"ds-btn-danger\">Reset progress</button>",
+      "css": ".ds-btn-danger { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif; display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 16px; border-radius:10px; background:#1a2231; border:1px solid #263043; color:#e77b7b; font-size:16px; font-weight:600; cursor:pointer; } .ds-btn-danger:hover { background:#232d3f; } .ds-btn-danger:focus-visible { outline: 2px solid #c6d3f0; outline-offset: 2px; }"
+    },
+    {
+      "name": "Filter Chips",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Pill filters and scopes; pressed fills Soul White.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">All</button><button class=\"ds-chip\" aria-pressed=\"false\">Missing</button><button class=\"ds-chip\" aria-pressed=\"false\">In reach</button></div>",
+      "css": ".ds-chips { display:flex; gap:8px; } .ds-chip { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif; display:inline-flex; align-items:center; min-height:36px; padding:0 12px; border-radius:999px; background:#1a2231; border:1px solid #263043; color:#9aa5b8; font-size:13.6px; white-space:nowrap; cursor:pointer; } .ds-chip:hover { color:#e7eaf0; } .ds-chip[aria-pressed=\"true\"] { background:#c6d3f0; border-color:#c6d3f0; color:#0b0f17; font-weight:600; } .ds-chip:focus-visible { outline: 2px solid #c6d3f0; outline-offset: 2px; }"
+    },
+    {
+      "name": "Hint Card",
+      "kind": "card",
+      "refersTo": "hint-card",
+      "description": "Signature: an unfound item with its spoiler ladder and Got it.",
+      "html": "<article class=\"ds-hint\"><div class=\"ds-hint-top\"><div class=\"ds-hint-art\">?</div><div class=\"ds-hint-title\"><button class=\"ds-hint-ask\">Undiscovered charm</button><span class=\"ds-hint-sub\">Greenpath · In reach</span></div></div><div class=\"ds-hint-guide\"><span class=\"ds-dots\"><i class=\"on\"></i><i></i><i></i></span><p>A short hint says where to look, without naming the thing.</p></div><div class=\"ds-hint-actions\"><button class=\"ds-step\">Full guide</button><button class=\"ds-step\">Hide</button><span style=\"flex:1\"></span><button class=\"ds-got\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg>Got it</button></div></article>",
+      "css": ".ds-hint { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif; background:#121925; border:1px solid #263043; border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:8px; color:#e7eaf0; max-width:420px; } .ds-hint-top { display:flex; align-items:center; gap:10px; } .ds-hint-art { flex:0 0 52px; height:52px; border-radius:12px; display:grid; place-items:center; background:radial-gradient(circle at 50% 40%, #232d3f, #1a2231); color:#c6d3f0; font-weight:700; } .ds-hint-title { display:flex; flex-direction:column; min-width:0; } .ds-hint-ask { font:inherit; font-weight:600; color:#e7eaf0; background:none; border:0; padding:0; text-align:left; text-decoration:underline dotted #6b7589; text-underline-offset:3px; cursor:pointer; } .ds-hint-sub { font-size:12.5px; color:#9aa5b8; } .ds-hint-guide { display:flex; gap:10px; align-items:flex-start; } .ds-hint-guide p { margin:0; flex:1; font-size:16px; line-height:1.4; } .ds-dots { display:flex; flex-direction:column; gap:3px; padding-top:5px; } .ds-dots i { width:6px; height:6px; border-radius:50%; background:#232d3f; } .ds-dots i.on { background:#c6d3f0; } .ds-hint-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; } .ds-step, .ds-got { font:inherit; display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:0 14px; border-radius:999px; font-size:14px; font-weight:600; border:1px solid #263043; background:#1a2231; color:#9aa5b8; cursor:pointer; } .ds-step:hover { color:#e7eaf0; } .ds-got { background:color-mix(in srgb, #79c9a5 16%, #1a2231); border-color:color-mix(in srgb, #79c9a5 45%, #263043); color:#79c9a5; } .ds-got:active { background:#79c9a5; color:#06140e; } .ds-step:focus-visible { outline: 2px solid #c6d3f0; outline-offset: 2px; } .ds-got:focus-visible { outline: 2px solid #c6d3f0; outline-offset: 2px; } .ds-hint-ask:focus-visible { outline: 2px solid #c6d3f0; outline-offset: 2px; }"
+    },
+    {
+      "name": "Item Row",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "A list row with the done checkbox: empty, done and locked.",
+      "html": "<div class=\"ds-list\"><div class=\"ds-row\"><button class=\"ds-check on\" aria-label=\"Done\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg></button><span class=\"ds-row-main\"><span class=\"ds-row-name\">Mothwing Cloak</span><span class=\"ds-row-sub\">Greenpath · Ability</span></span></div><div class=\"ds-row\"><button class=\"ds-check\" aria-label=\"Not done\"></button><span class=\"ds-row-main\"><span class=\"ds-row-name\">Vengeful Spirit</span><span class=\"ds-row-sub\">Forgotten Crossroads · Spell</span></span></div><div class=\"ds-row dim\"><button class=\"ds-check\" aria-label=\"Locked\"></button><span class=\"ds-row-main\"><span class=\"ds-row-name\">Undiscovered key</span><span class=\"ds-row-sub\">City of Tears · Locked</span></span></div></div>",
+      "css": ".ds-list { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif; background:#121925; border:1px solid #263043; border-radius:14px; overflow:hidden; color:#e7eaf0; max-width:420px; } .ds-list > * + * { border-top:1px solid #263043; } .ds-row { display:flex; align-items:stretch; min-height:58px; } .ds-row.dim { opacity:.55; } .ds-check { flex:0 0 56px; display:grid; place-items:center; position:relative; background:none; border:0; color:#06140e; cursor:pointer; } .ds-check::before { content:\"\"; position:absolute; width:28px; height:28px; border-radius:8px; border:2px solid #5e687c; box-sizing:border-box; } .ds-check.on::before { background:#79c9a5; border-color:#79c9a5; } .ds-check svg { position:relative; } .ds-check:focus-visible { outline: 2px solid #c6d3f0; outline-offset: 2px; } .ds-row-main { flex:1; display:flex; flex-direction:column; justify-content:center; padding:8px 12px 8px 0; min-width:0; } .ds-row-main:active { background:#1a2231; } .ds-row-name { font-weight:550; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .ds-check.on + .ds-row-main .ds-row-name { color:#9aa5b8; } .ds-row-sub { font-size:12.5px; color:#9aa5b8; }"
+    },
+    {
+      "name": "Tracker Tiles",
+      "kind": "custom",
+      "refersTo": "tracker-tile",
+      "description": "Signature: the picture wall where light tells state (done, reachable, locked, earned).",
+      "html": "<div class=\"ds-tiles\"><div class=\"ds-tile full\"><span class=\"ds-tick\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg></span><span class=\"ds-pic\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z\"/></svg></span><span class=\"ds-label\">Done</span></div><div class=\"ds-tile available\"><span class=\"ds-pic\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z\"/></svg></span><span class=\"ds-label\">In reach</span></div><div class=\"ds-tile locked\"><span class=\"ds-lock\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 017 0v3\"/></svg></span><span class=\"ds-pic\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z\"/></svg></span><span class=\"ds-label\">Locked</span></div><div class=\"ds-tile ready\"><span class=\"ds-tick gold\">!</span><span class=\"ds-pic gold\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z\"/></svg></span><span class=\"ds-label\">Looks earned</span></div><div class=\"ds-tile ach-full\"><span class=\"ds-tick gold\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg></span><span class=\"ds-pic gold\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z\"/></svg></span><span class=\"ds-label\">Confirmed</span></div></div>",
+      "css": ".ds-tiles { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif; display:grid; grid-template-columns:repeat(auto-fill, minmax(76px, 1fr)); gap:8px; max-width:440px; } .ds-tile { position:relative; display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px 4px 6px; border-radius:12px; background:#121925; border:1px solid #263043; min-height:92px; } .ds-pic { width:48px; height:48px; display:grid; place-items:center; color:#9aa5b8; filter:grayscale(.85) brightness(.7); } .ds-label { font-size:11px; color:#9aa5b8; text-align:center; } .ds-tile.full { border-color:color-mix(in srgb, #79c9a5 50%, #263043); background:radial-gradient(circle at 50% 35%, color-mix(in srgb, #79c9a5 14%, #121925), #121925 70%); } .ds-tile.full .ds-pic { filter:none; color:#e7eaf0; } .ds-tile.full .ds-label { color:#e7eaf0; } .ds-tile.available { border-color:color-mix(in srgb, #c6d3f0 35%, #263043); } .ds-tile.available .ds-pic { filter:grayscale(.4) brightness(.9); } .ds-tile.locked .ds-pic { filter:grayscale(1) brightness(.45); } .ds-tile.ready { border-color:color-mix(in srgb, #e5c46b 70%, #263043); box-shadow:0 0 0 1px color-mix(in srgb, #e5c46b 30%, transparent), 0 0 14px color-mix(in srgb, #e5c46b 20%, transparent); } .ds-tile.ready .ds-pic { filter:none; } .ds-tile.ach-full { border-color:color-mix(in srgb, #e5c46b 55%, #263043); background:radial-gradient(circle at 50% 35%, color-mix(in srgb, #e5c46b 14%, #121925), #121925 70%); } .ds-tile.ach-full .ds-pic { filter:none; } .ds-pic.gold { color:#e5c46b; } .ds-tick, .ds-lock { position:absolute; top:5px; right:5px; font-size:10px; font-weight:700; } .ds-tick { width:18px; height:18px; border-radius:50%; display:grid; place-items:center; background:#79c9a5; color:#06140e; } .ds-tick svg { width:12px; height:12px; } .ds-tick.gold { background:#e5c46b; color:#1b1406; } .ds-lock { color:#6b7589; }"
+    },
+    {
+      "name": "Search Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "The Got something? field and every search box.",
+      "html": "<input class=\"ds-input\" type=\"search\" placeholder=\"Got something? Type a name\" aria-label=\"Got something?\">",
+      "css": ".ds-input { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif; width:100%; max-width:420px; min-height:48px; background:#1a2231; border:1px solid #263043; border-radius:10px; padding:10px 12px; color:#e7eaf0; font-size:16px; box-sizing:border-box; } .ds-input::placeholder { color:#6b7589; } .ds-input:hover { border-color:#5e687c; } .ds-input:focus-visible { outline: 2px solid #c6d3f0; outline-offset: 2px; }"
+    },
+    {
+      "name": "Bottom Navigation",
+      "kind": "nav",
+      "refersTo": "bottom-nav",
+      "description": "Frosted five-tab bar; the active tab is Soul White Bright with a soft glow.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" class=\"active\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10\"/></svg><span>Here</span></a><a href=\"#\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z\"/></svg><span>Tracker</span></a><a href=\"#\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01\"/></svg><span>Checklist</span></a></nav>",
+      "css": ".ds-nav { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif; display:grid; grid-template-columns:repeat(3, 1fr); height:64px; max-width:420px; background:color-mix(in srgb, #121925 94%, transparent); backdrop-filter:blur(10px); border-top:1px solid #263043; } .ds-nav a { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; color:#6b7589; font-size:10.9px; font-weight:600; text-decoration:none; } .ds-nav a:hover { color:#9aa5b8; } .ds-nav a.active { color:#e9efff; } .ds-nav a.active svg { filter:drop-shadow(0 0 6px color-mix(in srgb, #c6d3f0 60%, transparent)); } .ds-nav a:focus-visible { outline: 2px solid #c6d3f0; outline-offset: 2px; }"
+    },
+    {
+      "name": "Undo Toast",
+      "kind": "custom",
+      "refersTo": "toast",
+      "description": "Floats above the bottom nav after a mark, with Undo.",
+      "html": "<div class=\"ds-toast\"><span class=\"ds-toast-text\">Marked Mothwing Cloak.</span><button class=\"ds-undo\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 7L4 12l5 5M4 12h11a5 5 0 010 10h-2\"/></svg>Undo</button></div>",
+      "css": ".ds-toast { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif; display:flex; align-items:center; gap:12px; max-width:420px; min-height:52px; padding:6px 6px 6px 16px; background:#232d3f; border:1px solid #263043; border-radius:14px; box-shadow:0 8px 24px #0008; color:#e7eaf0; } .ds-toast-text { flex:1; font-size:14.4px; } .ds-undo { font:inherit; display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 14px; border-radius:10px; background:none; border:0; color:#e9efff; font-weight:700; cursor:pointer; } .ds-undo:hover { background:#1a2231; } .ds-undo:focus-visible { outline: 2px solid #c6d3f0; outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Lamplit Ledger",
+    "overview": "A book kept open beside the console in a dark room. The page is deep blue-black and nearly silent; the ink is pale and plain; the rules are thin hairlines. Light is the only emphasis, and it is earned. Soul White falls on what you can reach now, what is selected, and how far you have come. Relic Gold is lamplight on achievements that look earned or are confirmed. Everything you have not found stays in shadow: greyed, dimmed, a ? where a name would be. The ledger fills in as you play.\n\nThe phone sits at arm's length while hands are on a controller, so every screen answers one glance: what state is this thing in? Done, reachable, locked, gone or earned is told first by light (lit, dim, darkened, struck through, gold), then by a mark (tick, lock, line-through), and only then by words. Nothing glows for decoration; a screen that lights up everything has said nothing.\n\nThe ledger is the player's own record, not a copy of the game. It rejects gamer RGB and neon (glowing gradients, saturated purples, esports chrome), the SaaS dashboard (stat tiles, bright white cards, KPI charts, growth-app polish), and wiki clutter (dense tables, link soup, banners, sidebars). Game art appears only as small identifying pictures inside the ledger's own frames.",
+    "keyCharacteristics": [
+      "One dark, cool ground with three tonal steps of surface; no light theme.",
+      "Light as state: Soul White for reachable and selected, Moss for done, Relic Gold for earned, slate and grey for locked and unfound.",
+      "System sans at modest sizes; hierarchy from weight and color, not scale.",
+      "Hairline borders on every container; shadows only for what floats.",
+      "Phone-first single column, 48px touch targets, fixed top bar and bottom nav."
+    ],
+    "rules": [
+      {
+        "name": "The Earned Light Rule",
+        "body": "Light goes only to state. Soul White means reachable or selected, Moss means done, Relic Gold means earned; never use them as decoration, background washes or brand flourishes.",
+        "section": "colors"
+      },
+      {
+        "name": "The Gold Is Kept Rule",
+        "body": "Relic Gold belongs to achievements (and the favourite star). If gold appears on anything else, it is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tint, Don't Paint Rule",
+        "body": "Tinted states mix the hue into a surface with `color-mix` (12 to 18% fill, 35 to 55% border), so a lit item glows from within its frame rather than becoming a solid block. Solid fills are for the final state: confirmed, done, selected.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Voice Rule",
+        "body": "One family, no display face, no imitation of the game's lettering. Emphasis is weight and ink, never a new font.",
+        "section": "typography"
+      },
+      {
+        "name": "The Arm's Length Rule",
+        "body": "Every screen must render at 360px wide without sideways scrolling, with one-thumb reach to Got it and the bottom nav.",
+        "section": "layout"
+      },
+      {
+        "name": "The Only What Floats Rule",
+        "body": "Shadows belong to toasts, sheets and the fixed bars. A card on the page never gets a drop shadow; glow is reserved for earned gold and the active tab.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do tell state with light first: Moss tick and bloom for done, Soul White border for reachable, grey and dim for missing, darker with a lock for locked, 35% and struck through for gone.",
+      "Do keep Relic Gold (#e5c46b) for achievements and the favourite star.",
+      "Do tint states with `color-mix` into a surface (12 to 18% fill, 35 to 55% border) and keep solid fills for the final state.",
+      "Do put a 1px Hairline (#263043) on every card, list, input and control.",
+      "Do keep every tappable target at least 48px and every screen free of sideways scrolling at 360px.",
+      "Do use the original 24×24 line icons (1.8 stroke, round caps) for interface actions.",
+      "Do honor `prefers-reduced-motion`; the app already turns off all transitions and animations under it."
+    ],
+    "donts": [
+      "Don't add neon, glowing gradients, saturated purples or esports chrome (gamer RGB).",
+      "Don't build stat tiles, bright white cards, KPI charts or growth-app polish (SaaS dashboard).",
+      "Don't pack screens with dense tables, link lists, banners or sidebars (wiki clutter).",
+      "Don't use Soul White, Moss or Relic Gold as decoration, washes or brand accents.",
+      "Don't drop shadows on cards that sit on the page; only toasts, sheets and the fixed bars float.",
+      "Don't add a second typeface or use large type jumps for emphasis; use weight and ink tone.",
+      "Don't show a picture or name for something the spoiler logic hides; hidden things get the category picture or a ?."
+    ]
+  }
+}
