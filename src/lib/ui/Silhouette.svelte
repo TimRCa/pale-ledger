@@ -12,20 +12,37 @@
 	 * picture in full. Things not found yet stay in shadow: their own shape once their name is
 	 * known, otherwise the shadow of their kind (the category's line icon, drawn heavy); a secret
 	 * category is only a question. `lit`: the thing you are listening to, or one you found, glows
-	 * with essence.
+	 * with essence. `earned` glows pale gold instead (an achievement you have).
+	 *
+	 * Give `item` for a thing, or `src` (its picture) and `icon` (its kind) for anything else, such
+	 * as an achievement.
 	 */
-	let { item, size = 104, known, found = false, lit = false }: { item: ItemDef; size?: number; known: boolean; found?: boolean; lit?: boolean } = $props();
-	const veiled = $derived(!known && !categoryKnown(item.category, app.profile, Math.max(spoil.level, app.reveal(item.id)) as 0 | 1 | 2));
+	let {
+		item,
+		src,
+		icon = 'unknown',
+		size = 104,
+		known,
+		found = false,
+		lit = false,
+		earned = false
+	}: { item?: ItemDef; src?: string; icon?: string; size?: number; known: boolean; found?: boolean; lit?: boolean; earned?: boolean } = $props();
+	const veiled = $derived(!!item && !known && !categoryKnown(item.category, app.profile, Math.max(spoil.level, app.reveal(item.id)) as 0 | 1 | 2));
+	const kind = $derived(veiled ? 'unknown' : item ? CATEGORY_BY_ID.get(item.category)!.icon : icon);
 	const glyph = $derived(Math.round(size * 0.5));
 </script>
 
-<span class="plate" class:lit style:--s="{size}px" aria-hidden="true">
-	{#if known && found}
-		<Picture {item} size={glyph} show />
-	{:else if known}
-		<span class="shade shape"><Picture {item} size={glyph} show /></span>
+{#snippet picture()}
+	{#if item}<Picture {item} size={glyph} show />{:else}<img {src} alt="" width={glyph} height={glyph} />{/if}
+{/snippet}
+
+<span class="plate" class:lit={lit && !earned} class:earned style:--s="{size}px" aria-hidden="true">
+	{#if known && (item || src) && found}
+		{@render picture()}
+	{:else if known && (item || src)}
+		<span class="shade shape">{@render picture()}</span>
 	{:else}
-		<span class="shade"><Icon name={veiled ? 'unknown' : CATEGORY_BY_ID.get(item.category)!.icon} size={glyph} weight={size > 60 ? 3.2 : 2.8} /></span>
+		<span class="shade"><Icon name={kind} size={glyph} weight={size > 60 ? 3.2 : 2.8} /></span>
 	{/if}
 </span>
 
@@ -47,6 +64,16 @@
 		border-color: color-mix(in srgb, var(--essence) 30%, var(--line-2));
 		background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--essence) 16%, var(--surface-3)), var(--surface) 74%);
 		box-shadow: 0 6px 26px -6px var(--essence-glow);
+	}
+	/* Earned: the same light in pale gold. */
+	.plate.earned {
+		border-color: color-mix(in srgb, var(--gold) 45%, var(--line-2));
+		background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--gold) 14%, var(--surface-3)), var(--surface) 74%);
+		box-shadow: 0 6px 24px -8px color-mix(in srgb, var(--gold) 40%, transparent);
+	}
+	img {
+		display: block;
+		object-fit: contain;
 	}
 	.shade {
 		display: grid;

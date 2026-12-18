@@ -234,6 +234,6 @@
 	.got.on {
 		background: var(--gold);
 		border-color: var(--gold);
-		color: #1b1406;
+		color: var(--on-gold);
 	}
 </style>

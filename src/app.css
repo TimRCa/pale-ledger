@@ -53,6 +53,7 @@
 	--danger: #ef8a8a;
 	--locked: #6b6182;
 	--on-light: #120d1a;
+	--on-gold: #1b1406;
 	--font-dream: 'Alegreya', Georgia, 'Times New Roman', serif;
 	--radius: 16px;
 	--radius-sm: 12px;
@@ -268,7 +269,7 @@ p {
 	white-space: nowrap;
 }
 .badge.gold {
-	color: #1b1406;
+	color: var(--on-gold);
 	background: var(--gold);
 }
 .badge.done {

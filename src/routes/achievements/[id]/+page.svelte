@@ -110,7 +110,7 @@
 	}
 	.trophy.on {
 		background: var(--gold);
-		color: #1b1406;
+		color: var(--on-gold);
 	}
 	.ach-name {
 		margin: 2px 0 4px;

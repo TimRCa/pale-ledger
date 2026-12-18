@@ -8,13 +8,12 @@
 	import { displayName, itemKnown, achievementName, achievementKnown, achievementVeiled, categoryName, categoryKnown, categoryOf } from '#lib/logic/guide.ts';
 	import { PRESETS, categoryOrder, trackerItems, currentArea, areaKnown, achievementItems, type Preset } from '#lib/logic/companion.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
-	import Progress from '#lib/ui/Progress.svelte';
 	import SpoilerToggle from '#lib/ui/SpoilerToggle.svelte';
 	import HintCard from '#lib/ui/HintCard.svelte';
 	import AchievementCard from '#lib/ui/AchievementCard.svelte';
 	import { achievementPicture } from '#lib/ui/art.ts';
 	import Sheet from '#lib/ui/Sheet.svelte';
-	import Picture from '#lib/ui/Picture.svelte';
+	import Silhouette from '#lib/ui/Silhouette.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { to } from '#lib/ui/nav.ts';
 
@@ -62,6 +61,18 @@
 		const groups = [...new Set(tiles.map((t) => groupOf(t.a)))].map((g) => ({ group: g, tiles: tiles.filter((t) => groupOf(t.a) === g) }));
 		return { groups, count: tiles.length, done: ach.unlocked, total: ach.total };
 	});
+	const goals = $derived([
+		{
+			label: 'Completion',
+			href: to.completion(),
+			value: `${comp.percent}%`,
+			of: 'of 112%',
+			frac: comp.percent / 112,
+			note: comp.percent >= 112 ? '112% reached. Pure Completion also needs you to finish the game afterwards.' : `${112 - comp.percent}% to go for 112%.`
+		},
+		{ label: 'Achievements', href: to.achievements(), value: `${ach.unlocked}`, of: `of ${ach.total}`, frac: ach.total ? ach.unlocked / ach.total : 0, note: '' },
+		{ label: 'Everything', href: to.everything(), value: `${every.total ? Math.floor((every.done / every.total) * 100) : 0}%`, of: 'of everything', frac: every.total ? every.done / every.total : 0, note: '' }
+	]);
 	const shown = $derived(sections.reduce((s, x) => s + x.tiles.length, 0) + (achSection?.count ?? 0));
 	const openItem = $derived(openId ? ITEM_BY_ID.get(openId) : undefined);
 	const openAchievement = $derived(openAch ? ACHIEVEMENT_BY_ID.get(openAch) : undefined);
@@ -119,15 +130,17 @@
 <TopBar title="Tracker" />
 
 <main class="page stack">
-	<section class="card goals" aria-label="Goals">
-		<a href={to.completion()}><Progress value={comp.percent} max={112} size={78} label="Completion" sub="of 112%" /></a>
-		<a href={to.achievements()}><Progress value={ach.unlocked} max={ach.total} size={78} label="Achievements" sub="of 63" /></a>
-		<a href={to.everything()}><Progress value={every.total ? Math.floor((every.done / every.total) * 100) : 0} max={100} size={78} label="Everything" sub="%" /></a>
+	<!-- The three goals as a ruled list: what you have, against what there is. -->
+	<section class="list goals" aria-label="Goals">
+		{#each goals as g (g.label)}
+			<a class="goal" href={g.href}>
+				<span class="g-name">{g.label}{#if g.note}<span class="g-note small muted">{g.note}</span>{/if}</span>
+				<span class="g-val">{g.value}<span class="faint">&nbsp;{g.of}</span></span>
+				<Icon name="chevron" size={16} />
+				<span class="bar"><span style:width="{Math.min(g.frac, 1) * 100}%"></span></span>
+			</a>
+		{/each}
 	</section>
-	<p class="muted small center">
-		{comp.percent >= 112 ? '112% reached. Pure Completion also needs you to finish the game afterwards.' : `${112 - comp.percent}% to go for 112%.`}
-	</p>
-
 
 	{#if choosing}
 		<section class="stack" aria-label="Choose what to track">
@@ -165,22 +178,14 @@
 			{/if}
 		</section>
 	{:else}
-		<section class="summary" aria-label="Tracked categories">
+		<nav class="chips jump" aria-label="Tracked categories">
 			{#each sections as s (s.cat.id)}
-				<a class="stat" href={`#cat-${s.cat.id}`}>
-					<span class="stat-top"><Icon name={catIcon(s.cat.id)} size={18} /><span class="stat-name">{categoryName(s.cat.id, spoil.level, p)}</span></span>
-					<span class="stat-num">{s.t.done}<span class="faint">/{s.t.total}</span></span>
-					<span class="bar"><span style:width="{s.t.total ? (s.t.done / s.t.total) * 100 : 0}%"></span></span>
-				</a>
+				<a class="chip" href={`#cat-${s.cat.id}`}><Icon name={catIcon(s.cat.id)} size={16} />{categoryName(s.cat.id, spoil.level, p)}<span class="n">{s.t.done}/{s.t.total}</span></a>
 			{/each}
 			{#if achSection}
-				<a class="stat" href="#cat-achievements">
-					<span class="stat-top"><Icon name="trophy" size={18} /><span class="stat-name">Achievements</span></span>
-					<span class="stat-num">{achSection.done}<span class="faint">/{achSection.total}</span></span>
-					<span class="bar"><span style:width="{(achSection.done / achSection.total) * 100}%"></span></span>
-				</a>
+				<a class="chip" href="#cat-achievements"><Icon name="trophy" size={16} />Achievements<span class="n">{achSection.done}/{achSection.total}</span></a>
 			{/if}
-		</section>
+		</nav>
 
 		<div class="controls">
 			<div class="chips" role="group" aria-label="Filter">
@@ -211,7 +216,7 @@
 								aria-label={tileLabel(t.item, t.status)}
 								onclick={() => open(t.item)}
 							>
-								<span class="pic"><Picture item={t.item} size={44} /></span>
+								<Silhouette item={t.item} size={52} {known} found={lvl > 0} lit={lvl >= m} />
 								{#if lvl >= m}<span class="tick"><Icon name="check" size={12} /></span>{:else if m > 1 && lvl > 0}<span class="lv">{lvl}/{m}</span>{/if}
 								{#if t.status === 'locked'}<span class="lock"><Icon name="lock" size={12} /></span>{/if}
 								<span class="label">{known ? t.item.name : '?'}</span>
@@ -239,9 +244,9 @@
 								aria-label={`${achievementName(t.a, spoil.level, p)}: ${ACHIEVEMENT_STATUS_LABEL[t.status].toLowerCase()}`}
 								onclick={() => openA(t.a)}
 							>
-								<span class="pic">{#if pic}<img src={pic} alt="" width="44" height="44" />{:else}<Icon name="trophy" size={30} />{/if}</span>
+								<Silhouette src={pic} icon="trophy" size={52} known={!!pic} found={t.status === 'unlocked' || t.status === 'ready'} earned={t.status === 'unlocked'} />
 								{#if t.status === 'unlocked'}<span class="tick gold"><Icon name="check" size={12} /></span>
-								{:else if t.status === 'ready'}<span class="tick ready">!</span>
+								{:else if t.status === 'ready'}<span class="tick ready" title="Looks earned"><Icon name="trophy" size={11} /></span>
 								{:else if t.status === 'locked'}<span class="lock"><Icon name="lock" size={12} /></span>
 								{:else if t.status === 'separate-run'}<span class="lock" title="Needs another save"><Icon name="user" size={12} /></span>{/if}
 								<span class="label">{known ? t.a.name : '?'}</span>
@@ -289,71 +294,72 @@
 		background: var(--surface);
 		border: 1px solid var(--line);
 	}
+	.preset:hover {
+		border-color: var(--locked);
+	}
+	/* A chosen set is an essence hairline, like a pressed chip. */
 	.preset[aria-pressed='true'] {
-		border-color: var(--accent);
-		background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+		border-color: color-mix(in srgb, var(--essence) 55%, var(--line-2));
+		background: color-mix(in srgb, var(--essence) 7%, var(--surface));
 	}
 	.icons {
 		display: flex;
 		gap: 6px;
-		color: var(--accent);
+		color: var(--muted);
 		margin-bottom: 2px;
+	}
+	.preset[aria-pressed='true'] .icons {
+		color: var(--essence);
 	}
 	.cats {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 8px;
 	}
-	.goals {
+	.goal {
 		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 6px;
-		justify-items: center;
+		grid-template-columns: minmax(0, 1fr) auto auto;
+		align-items: center;
+		column-gap: 10px;
+		row-gap: 8px;
+		min-height: 56px;
+		padding: 12px 14px;
 		color: var(--text);
 	}
-	.goals a {
-		color: inherit;
+	.goal:active {
+		background: var(--surface-2);
 	}
-	.center {
-		text-align: center;
-		margin: -4px 0 0;
+	.goal :global(svg) {
+		color: var(--faint);
 	}
-	.summary {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-		gap: 8px;
-	}
-	.stat {
+	.g-name {
 		display: flex;
 		flex-direction: column;
-		gap: 4px;
-		padding: 10px 12px;
-		border-radius: var(--radius-sm);
-		background: var(--surface);
-		border: 1px solid var(--line);
-		color: var(--text);
+		gap: 2px;
+		font-weight: 600;
 	}
-	.stat-top {
-		display: flex;
-		align-items: center;
-		gap: 6px;
-		color: var(--muted);
-		font-size: 0.78rem;
-		min-width: 0;
+	.g-note {
+		font-weight: 400;
 	}
-	.stat-name {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.stat-num {
-		font-size: 1.35rem;
+	.g-val {
 		font-weight: 650;
 		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
 	}
-	.stat-num .faint {
+	.g-val .faint {
 		font-size: 0.85rem;
 		font-weight: 500;
+	}
+	.goal .bar {
+		grid-column: 1 / -1;
+		height: 4px;
+	}
+	.jump {
+		padding-top: 4px;
+	}
+	.jump .n {
+		color: var(--faint);
+		font-variant-numeric: tabular-nums;
 	}
 	.controls {
 		position: sticky;
@@ -370,6 +376,7 @@
 	.cat {
 		scroll-margin-top: calc(var(--top-h) + var(--safe-t) + 110px);
 	}
+	/* A page of the Hunter's Journal: every thing a plate, found ones lit. */
 	.tiles {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
@@ -380,20 +387,15 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 4px;
-		padding: 8px 4px 6px;
-		border-radius: 12px;
+		gap: 6px;
+		padding: 10px 4px 8px;
+		border-radius: var(--radius-sm);
 		background: var(--surface);
 		border: 1px solid var(--line);
-		min-height: 92px;
+		min-height: 100px;
 	}
-	.pic {
-		width: 48px;
-		height: 48px;
-		display: grid;
-		place-items: center;
-		color: var(--accent);
-		transition: filter 0.2s;
+	.tile:hover {
+		border-color: var(--locked);
 	}
 	.label {
 		font-size: 0.68rem;
@@ -407,20 +409,14 @@
 		overflow: hidden;
 		max-width: 100%;
 	}
-	/* Not yet got: dimmed, so the collection "lights up" as you play. */
-	.tile:not(.full) .pic {
-		filter: grayscale(0.85) brightness(0.7);
-	}
+	/* In reach: a lavender hairline shows the way (wayfinding, not light). */
 	.tile.available:not(.full),
 	.tile.partial:not(.full) {
 		border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
 	}
-	.tile.available:not(.full) .pic,
-	.tile.partial:not(.full) .pic {
-		filter: grayscale(0.4) brightness(0.9);
-	}
-	.tile.locked .pic {
-		filter: grayscale(1) brightness(0.45);
+	/* Needs more first: the plate recedes a step, its shadow still readable. */
+	.tile.locked :global(.plate) {
+		opacity: 0.72;
 	}
 	.tile.excluded,
 	.tile.missed {
@@ -431,8 +427,7 @@
 		text-decoration: line-through;
 	}
 	.tile.full {
-		border-color: color-mix(in srgb, var(--done) 50%, var(--line));
-		background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--done) 14%, var(--surface)), var(--surface) 70%);
+		border-color: color-mix(in srgb, var(--essence) 28%, var(--line));
 	}
 	.tile.full .label {
 		color: var(--text);
@@ -466,10 +461,11 @@
 	.lv {
 		top: 5px;
 		right: 5px;
-		padding: 1px 5px;
+		padding: 1px 6px;
 		border-radius: 99px;
-		background: var(--accent);
-		color: var(--on-light);
+		background: var(--surface-3);
+		color: var(--text);
+		font-variant-numeric: tabular-nums;
 	}
 	.group-name {
 		margin: 10px 2px 6px;
@@ -477,38 +473,20 @@
 		text-transform: uppercase;
 		letter-spacing: 0.06em;
 	}
-	.tile.ach .pic {
-		color: var(--faint);
-	}
-	/* Achievements stay dark until confirmed, so the trophy wall fills in as you confirm. */
-	.tile.ach:not(.full):not(.ready) .pic {
-		filter: grayscale(0.9) brightness(0.55);
-	}
-	.tile.ach.full .pic {
-		color: var(--gold);
-	}
+	/* Achievements: pale gold only for what you have, or what the game already gave you. */
 	.tile.ach.full {
-		border-color: color-mix(in srgb, var(--gold) 55%, var(--line));
-		background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--gold) 14%, var(--surface)), var(--surface) 70%);
+		border-color: color-mix(in srgb, var(--gold) 40%, var(--line));
 	}
 	.tile.ready {
-		border-color: color-mix(in srgb, var(--gold) 70%, var(--line));
-		box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 30%, transparent), 0 0 14px color-mix(in srgb, var(--gold) 20%, transparent);
-	}
-	.tile.ready .pic {
-		filter: none;
+		border-color: color-mix(in srgb, var(--gold) 60%, var(--line));
 	}
 	.tile.separate-run {
 		opacity: 0.55;
 	}
-	.tick.gold {
-		background: var(--gold);
-		color: #1b1406;
-	}
+	.tick.gold,
 	.tick.ready {
 		background: var(--gold);
-		color: #1b1406;
-		font-size: 0.72rem;
+		color: var(--on-gold);
 	}
 	.mini {
 		position: absolute;

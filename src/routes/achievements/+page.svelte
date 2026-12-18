@@ -126,7 +126,7 @@
 		display: grid;
 		place-items: center;
 		position: relative;
-		color: #1b1406;
+		color: var(--on-gold);
 	}
 	.check::before {
 		content: '';
