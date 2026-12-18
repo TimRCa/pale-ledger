@@ -85,6 +85,8 @@ export interface Settings {
 	follow: boolean;
 	/** Ask the browser to keep the screen on while the app is open. */
 	keepAwake: boolean;
+	/** A short vibration when marking, where the device can vibrate (lib/ui/haptics.ts). On by default. */
+	haptics: boolean;
 	/**
 	 * No longer used: spoiler protection is chosen per save (`Profile.lift`). Read once so saves
 	 * from before keep the protection that was chosen for the whole app.
@@ -142,6 +144,7 @@ export const DEFAULT_SETTINGS: Settings = {
 	questsAdded: false,
 	follow: true,
 	keepAwake: false,
+	haptics: true,
 	lift: { ...NO_LIFT }
 };
 

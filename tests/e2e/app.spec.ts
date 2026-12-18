@@ -844,3 +844,198 @@ test('a tap at the edge of a hit area, outside the drawn control, does what the 
 		}
 	}
 });
+
+/* ------------------------------------------------------------------ Phase 3: Android platform */
+// These run in emulated Chromium. They check the app's side of each platform feature (what it asks the
+// browser to do, and what it does when the browser says no); whether a phone actually vibrates, which
+// apps the share sheet offers and what the launcher shows on a long press need a real Android phone.
+
+/** Records every `navigator.vibrate` call in `window.__ticks`, or removes the API (`absent`). */
+async function stubVibrate(page: Page, absent = false) {
+	await page.addInitScript((absent) => {
+		const w = window as unknown as { __ticks: unknown[] };
+		w.__ticks = [];
+		if (absent) {
+			delete (Navigator.prototype as { vibrate?: unknown }).vibrate;
+			return;
+		}
+		Object.defineProperty(navigator, 'vibrate', {
+			configurable: true,
+			value: (p: unknown) => {
+				w.__ticks.push(p);
+				return true;
+			}
+		});
+	}, absent);
+}
+const ticks = (page: Page) => page.evaluate(() => (window as unknown as { __ticks: unknown[] }).__ticks);
+
+test('marking gives a short tick where the phone can vibrate, with an off switch in Display', async ({ page }, info) => {
+	const touch = info.project.name !== 'desktop';
+	await stubVibrate(page);
+	await markCharm(page);
+	expect(await ticks(page)).toEqual(touch ? [10] : []);
+	// Undo is not a mark: nothing is felt.
+	await page.getByRole('button', { name: 'Undo' }).click();
+	await expect(page.getByRole('button', { name: `Mark ${CHARM}` })).toHaveAttribute('aria-pressed', 'false');
+	expect(await ticks(page)).toHaveLength(touch ? 1 : 0);
+
+	await ready(page, '/more');
+	const sw = page.getByRole('switch', { name: 'Vibrate when marking' });
+	if (!touch) {
+		// No touch screen: nothing to feel, so no setting.
+		await expect(page.getByRole('switch', { name: 'Show excluded and missed items' })).toBeVisible();
+		await expect(sw).toHaveCount(0);
+		return;
+	}
+	await expect(sw).toHaveAttribute('aria-checked', 'true');
+	await sw.click();
+	await expect(sw).toHaveAttribute('aria-checked', 'false');
+	await ready(page, '/checklist/charm');
+	await page.getByRole('button', { name: `Mark ${CHARM}` }).click();
+	await expect(page.getByRole('button', { name: `Unmark ${CHARM}` })).toBeVisible();
+	expect(await ticks(page)).toHaveLength(0); // a new page load starts a new record
+	// The choice is kept on the device.
+	await ready(page, '/more');
+	await expect(sw).toHaveAttribute('aria-checked', 'false');
+	// Turning it back on gives one tick, so you know what it feels like.
+	await sw.click();
+	await expect(sw).toHaveAttribute('aria-checked', 'true');
+	expect(await ticks(page)).toEqual([10]);
+});
+
+test('without the Vibration API (Safari on iPhone) there is no haptics setting and marking works the same', async ({ page }) => {
+	const errors: string[] = [];
+	page.on('pageerror', (e) => errors.push(e.message));
+	await stubVibrate(page, true);
+	await markCharm(page);
+	await ready(page, '/more');
+	await expect(page.getByRole('switch', { name: 'Show excluded and missed items' })).toBeVisible();
+	await expect(page.getByRole('switch', { name: 'Vibrate when marking' })).toHaveCount(0);
+	expect(errors).toEqual([]);
+});
+
+type ShareMode = 'ok' | 'abort' | 'deny';
+/** A share sheet: records what was shared in `window.__shared`; `window.__shareMode` decides how it ends. */
+async function stubShare(page: Page, supported = true) {
+	await page.addInitScript((supported) => {
+		const w = window as unknown as { __shared: { name: string; type: string; text: string }[]; __shareMode: ShareMode };
+		w.__shared = [];
+		w.__shareMode = 'ok';
+		if (!supported) {
+			delete (Navigator.prototype as { share?: unknown }).share;
+			delete (Navigator.prototype as { canShare?: unknown }).canShare;
+			return;
+		}
+		Object.defineProperty(navigator, 'canShare', { configurable: true, value: (d: { files?: File[] }) => !!d.files?.length });
+		Object.defineProperty(navigator, 'share', {
+			configurable: true,
+			value: async (d: { files: File[] }) => {
+				if (w.__shareMode === 'abort') throw new DOMException('Share canceled', 'AbortError');
+				if (w.__shareMode === 'deny') throw new DOMException('Permission denied', 'NotAllowedError');
+				for (const f of d.files) w.__shared.push({ name: f.name, type: f.type, text: await f.text() });
+			}
+		});
+	}, supported);
+}
+const setShareMode = (page: Page, mode: ShareMode) => page.evaluate((m) => ((window as unknown as { __shareMode: string }).__shareMode = m), mode);
+const shared = (page: Page) => page.evaluate(() => (window as unknown as { __shared: { name: string; type: string; text: string }[] }).__shared);
+
+test('a backup goes out through the share sheet as text, says when it was made, and downloads when sharing fails', async ({ page, browser }, info) => {
+	await stubShare(page);
+	await markCharm(page);
+	await ready(page, '/more');
+	await expect(page.getByRole('link', { name: /Backup.*No backup from this device yet/ })).toBeVisible();
+	await page.getByRole('link', { name: /Backup/ }).click();
+	await expect(page.getByText('No backup from this device yet')).toBeVisible();
+	const share = page.getByRole('button', { name: 'Share backup…' });
+	await expect(share).toHaveClass(/primary/);
+	await expect(page.getByRole('button', { name: /Download backup/ })).toBeVisible();
+
+	// Closing the share sheet: nothing left the device, nothing is recorded, nothing downloads.
+	await setShareMode(page, 'abort');
+	let downloaded = false;
+	page.on('download', () => (downloaded = true));
+	await share.click();
+	await expect(share).toBeEnabled();
+	await expect(page.getByText('No backup from this device yet')).toBeVisible();
+	expect(downloaded).toBe(false);
+
+	// Shared: a .txt file holding the backup's JSON, and Last backup today.
+	await setShareMode(page, 'ok');
+	await share.click();
+	await expect(page.getByText('Backup shared.')).toBeVisible();
+	await expect(page.getByText('Last backup today')).toBeVisible();
+	const [file] = await shared(page);
+	expect(file.name).toMatch(/^pale-ledger-backup-\d{4}-\d{2}-\d{2}\.txt$/);
+	expect(file.type).toBe('text/plain');
+	const backup = JSON.parse(file.text);
+	expect(backup.format).toBe('pale-ledger-backup');
+	expect(backup.profiles[0].items['charm-thorns-of-agony']).toBe(1);
+	await page.getByRole('link', { name: 'Back' }).click();
+	await expect(page.getByRole('link', { name: /Backup.*Last backup today/ })).toBeVisible();
+
+	// The share sheet refuses (a file type it does not allow, a policy): the backup downloads instead.
+	await ready(page, '/more/backup');
+	await expect(page.getByText('Last backup today')).toBeVisible();
+	await setShareMode(page, 'deny');
+	const [dl] = await Promise.all([page.waitForEvent('download'), share.click()]);
+	expect(dl.suggestedFilename()).toMatch(/\.json$/);
+	await expect(page.getByText('Sharing did not work here, so the backup was downloaded instead.')).toBeVisible();
+
+	// The shared .txt restores on a new phone.
+	const fresh = await browser.newContext({ ...info.project.use });
+	const other = await fresh.newPage();
+	other.on('dialog', (d) => d.accept());
+	await ready(other, '/more/backup');
+	await other.locator('#file').setInputFiles({ name: file.name, mimeType: 'text/plain', buffer: Buffer.from(file.text) });
+	await other.getByRole('button', { name: 'Replace all' }).click();
+	await expect(other.getByText(/Imported 1 profile/)).toBeVisible();
+	// Importing does not count as backing up this device.
+	await expect(other.getByText('No backup from this device yet')).toBeVisible();
+	await ready(other, '/checklist/charm');
+	await expect(other.getByRole('button', { name: `Unmark ${CHARM}` })).toBeVisible();
+	await fresh.close();
+});
+
+test('without file sharing, Download is the one way out and still records Last backup', async ({ page }) => {
+	await stubShare(page, false);
+	await ready(page, '/more/backup');
+	await expect(page.getByRole('button', { name: 'Share backup…' })).toHaveCount(0);
+	const dl = page.getByRole('button', { name: /Download backup/ });
+	await expect(dl).toHaveClass(/primary/);
+	await Promise.all([page.waitForEvent('download'), dl.click()]);
+	await expect(page.getByText('Last backup today')).toBeVisible();
+	await page.reload();
+	await expect(page.getByText('Last backup today')).toBeVisible();
+});
+
+test('the app shortcuts open Search and Tracker, offline too', async ({ page, context }) => {
+	await ready(page, '/');
+	const manifestUrl = await page.locator('link[rel="manifest"]').evaluate((l: HTMLLinkElement) => l.href);
+	const manifest = await (await page.request.get(manifestUrl)).json();
+	const shortcuts: { name: string; url: string; icons: { src: string }[] }[] = manifest.shortcuts;
+	expect(shortcuts.map((s) => s.name)).toEqual(['Search', 'Tracker']);
+	for (const s of shortcuts)
+		for (const i of s.icons) {
+			const res = await page.request.get(new URL(i.src, manifestUrl).href);
+			expect(res.status()).toBe(200);
+			expect(res.headers()['content-type']).toContain('image/png');
+		}
+	await page.evaluate(async () => {
+		await navigator.serviceWorker.ready;
+	});
+	await page.reload();
+	await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+	await context.setOffline(true);
+	const open = async (name: string) => {
+		await page.goto(new URL(shortcuts.find((s) => s.name === name)!.url, manifestUrl).href);
+		await expect(nav(page)).toBeVisible();
+	};
+	await open('Search');
+	await expect(page.getByRole('searchbox', { name: 'Search' })).toBeVisible();
+	await open('Tracker');
+	await expect(page.getByRole('heading', { name: 'Tracker' })).toBeVisible();
+	await expect(nav(page).getByRole('link', { name: 'Tracker' })).toHaveAttribute('aria-current', 'page');
+	await context.setOffline(false);
+});

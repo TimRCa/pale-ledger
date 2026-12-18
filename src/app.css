@@ -119,6 +119,15 @@ nav a {
 	user-select: none;
 }
 
+/* A tap on a control answers at once: it never waits to see whether a second tap makes a double-tap zoom. Pinch zoom still works. */
+button,
+a,
+label.btn,
+[role='button'],
+[role='switch'] {
+	touch-action: manipulation;
+}
+
 button {
 	cursor: pointer;
 	background: none;

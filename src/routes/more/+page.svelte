@@ -9,17 +9,26 @@
 	import Segmented from '#lib/ui/Segmented.svelte';
 	import { to } from '#lib/ui/nav.ts';
 	import { NO_LIFT, PROTECTIONS, protectionOf } from '#lib/logic/progress.ts';
+	import { lastBackupLabel } from '#lib/store/backup.ts';
+	import { canVibrate, tick } from '#lib/ui/haptics.ts';
 
-	const menu = [
+	const menu = $derived([
 		{ href: to.profiles(), icon: 'user', label: 'Profiles', sub: 'Switch, add, reset or delete playthroughs' },
 		{ href: to.setup(), icon: 'wand', label: 'Quick setup', sub: 'Mark what you already have' },
 		{ href: to.completion(), icon: 'percent', label: 'Completion breakdown', sub: 'Every source of the 112%' },
 		{ href: to.everything(), icon: 'list', label: 'Everything goal', sub: 'All tracked content and its scope' },
 		{ href: to.choices(), icon: 'fork', label: 'Choices & points of no return', sub: 'What to finish before irreversible steps' },
 		{ href: to.saved(), icon: 'star', label: 'Favourites, later & notes', sub: 'Your saved items' },
-		{ href: to.backup(), icon: 'download', label: 'Backup', sub: 'Export or import your progress' },
+		{ href: to.backup(), icon: 'download', label: 'Backup', sub: lastBackupLabel(app.lastBackup) },
 		{ href: to.about(), icon: 'info', label: 'About, sources & licences', sub: 'Data sources and credits' }
-	];
+	]);
+	// Only where a tick can be felt: a touch screen with the Vibration API (not Safari on iPhone, not desktop).
+	const vibrates = canVibrate();
+	function setHaptics(on: boolean) {
+		app.updateSettings({ haptics: on });
+		// Turning it on gives one tick, so you know what it feels like.
+		if (on) tick();
+	}
 
 	// Each row says how much is protected; the lift stored on the save is the opposite.
 	const SWITCHES = [
@@ -113,6 +122,9 @@
 			/>
 		</div>
 		<Toggle on={app.settings.showExcluded} label="Show excluded and missed items" sub="Things another choice ruled out, or that can no longer be had on this save." onchange={(v) => app.updateSettings({ showExcluded: v })} />
+		{#if vibrates}
+			<Toggle on={app.settings.haptics} label="Vibrate when marking" sub="A short tick when you mark something, so you feel it without looking." onchange={setHaptics} />
+		{/if}
 	</section>
 
 	<section class="card stack">

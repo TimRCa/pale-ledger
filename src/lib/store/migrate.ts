@@ -108,6 +108,8 @@ export function migrateSettings(raw: unknown): Settings {
 		questsAdded: r.questsAdded === true || focus.length > 0,
 		follow: r.follow !== false,
 		keepAwake: r.keepAwake === true,
+		// On unless it was turned off: saves from before the setting existed get the tick too.
+		haptics: r.haptics !== false,
 		lift: migrateLift(r.lift)
 	};
 }

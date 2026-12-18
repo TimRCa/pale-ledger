@@ -9,6 +9,7 @@ import { useLift } from '#lib/logic/guide.ts';
 import { createProfile, DEFAULT_SETTINGS, LOG_MAX, maxLevel, NO_LIFT, protectionOf, type Lift, type Profile, type ProfileKind, type Settings, type SpoilerLevel } from '#lib/logic/progress.ts';
 import { combine, makeBackup, type Backup } from './backup';
 import { memoryStore, openStore, requestPersistence, type Store } from './db';
+import { tick } from '#lib/ui/haptics.ts';
 
 interface Change {
 	id: string;
@@ -49,6 +50,8 @@ class AppState {
 	activeId = $state<string>('');
 	settings = $state<Settings>({ ...DEFAULT_SETTINGS });
 	toast = $state<Toast | null>(null);
+	/** When a backup was last exported from this device (ms), or null. */
+	lastBackup = $state<number | null>(null);
 	private undoStack: UndoEntry[] = [];
 	private store: Store = memoryStore();
 	private queue: Promise<unknown> = Promise.resolve();
@@ -77,6 +80,7 @@ class AppState {
 		this.durable = this.store.durable;
 		const data = await this.store.load();
 		this.settings = data.settings;
+		this.lastBackup = data.lastBackup;
 		if (data.profiles.length === 0) {
 			const p = createProfile('Main playthrough', 'main');
 			data.profiles.push(p);
@@ -125,6 +129,14 @@ class AppState {
 		clearTimeout(this.toastTimer);
 		this.toast = { id: Date.now(), text, undo, profileId: this.undoStack.at(-1)?.profileId ?? this.activeId };
 		this.toastTimer = setTimeout(() => (this.toast = null), undo ? 6000 : 3500);
+	}
+
+	/**
+	 * A tick for a mark the player just made (a tap), unless turned off. Undo, reset, import and
+	 * marks a step makes by implication stay silent: only the tap is felt.
+	 */
+	private felt() {
+		if (this.settings.haptics) tick();
 	}
 
 	/* ---------------------------------------------------------------- progress */
@@ -274,6 +286,7 @@ class AppState {
 		this.undoStack.push({ profileId: p.id, label: item.name, changes, implied });
 		if (this.undoStack.length > 100) this.undoStack.shift();
 		this.persist(p);
+		this.felt();
 		if (!opts.silent) {
 			const extra = changes.length - 1;
 			const verb = target === 0 ? 'Unmarked' : target >= maxLevel(item) ? 'Marked' : `Level ${target}:`;
@@ -303,6 +316,7 @@ class AppState {
 		this.track(p, known, changes);
 		this.undoStack.push({ profileId: p.id, label, changes, implied });
 		this.persist(p);
+		this.felt();
 		return changes.length;
 	}
 
@@ -338,6 +352,7 @@ class AppState {
 		else delete p.achievements[id];
 		this.undoStack.push({ profileId: p.id, label, changes: [], achievements: [{ id, before }] });
 		this.persist(p);
+		this.felt();
 		this.notify(`${unlocked ? 'Confirmed' : 'Unconfirmed'} ${label}`, true);
 	}
 
@@ -454,6 +469,12 @@ class AppState {
 		Object.assign(this.settings, patch);
 		const snap = $state.snapshot(this.settings);
 		this.write(() => this.store.putMeta('settings', snap));
+	}
+
+	/** Remember that a backup left this device now (downloaded, or handed to another app). */
+	backedUp(at = Date.now()) {
+		this.lastBackup = at;
+		this.write(() => this.store.putMeta('lastBackup', at));
 	}
 
 	exportBackup(): Backup {

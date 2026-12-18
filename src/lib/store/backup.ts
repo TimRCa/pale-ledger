@@ -33,6 +33,34 @@ export function backupFileName(now = new Date()): string {
 	return `pale-ledger-backup-${now.toISOString().slice(0, 10)}.json`;
 }
 
+/**
+ * The name of a backup handed to another app through the share sheet. Chrome shares only a short
+ * list of file types (on Android and desktop alike) and JSON is not on it, so the same JSON goes
+ * out as plain text; Import takes `.txt` as well as `.json`.
+ */
+export function shareFileName(now = new Date()): string {
+	return backupFileName(now).replace(/\.json$/, '.txt');
+}
+
+/** What the file picker on Import accepts: a downloaded backup (.json) and a shared one (.txt). */
+export const BACKUP_ACCEPT = 'application/json,.json,text/plain,.txt';
+
+const DAY = 24 * 60 * 60 * 1000;
+
+/** "Last backup today", "… yesterday", "… 3 days ago", "… 2 Nov 2026"; or none yet. By calendar day, in local time. */
+export function lastBackupLabel(at: number | null, now = Date.now()): string {
+	if (!at) return 'No backup from this device yet';
+	const day = (t: number) => {
+		const d = new Date(t);
+		return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY;
+	};
+	const days = day(now) - day(at);
+	if (days <= 0) return 'Last backup today';
+	if (days === 1) return 'Last backup yesterday';
+	if (days < 30) return `Last backup ${days} days ago`;
+	return `Last backup ${new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+}
+
 export type ParseResult = { ok: true; backup: Backup } | { ok: false; error: string };
 
 export function parseBackup(text: string): ParseResult {

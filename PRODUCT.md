@@ -6,7 +6,7 @@
 
 web
 
-Installable PWA, Android first (Chrome), also used on desktop; iPhone via Safari's Add to Home Screen. Fully offline after the first visit.
+Installable PWA, Android first (Chrome), also used on desktop; iPhone via Safari's Add to Home Screen. Fully offline after the first visit. Web technology only, not a native Android app: platform features (haptics, share sheet, app shortcuts, wake lock) are used where the browser offers them, and the app works the same without them.
 
 ## Users
 
@@ -32,7 +32,7 @@ Success: the player can keep playing with the phone beside them, mark things in 
 
 - Playing on a console (or PC) with the phone beside it, often in a dim room, one hand on a controller.
 - Sessions: marks less than 90 minutes apart form a session; companion prompts only appear while one is going.
-- Several save profiles per player, JSON backup and restore, moving to a new phone via backup.
+- Several save profiles per player, JSON backup and restore (shared through the phone's share sheet, or downloaded), moving to a new phone via backup.
 - Reference sources the player may also open: hollowknightinteractivemap.com (deep links to exact markers), hollowknight.wiki, the Fandom wiki.
 
 ## Capabilities and Constraints

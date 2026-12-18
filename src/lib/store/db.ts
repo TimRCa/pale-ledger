@@ -14,6 +14,8 @@ export interface Persisted {
 	profiles: Profile[];
 	activeId: string | null;
 	settings: Settings;
+	/** When a backup was last exported from this device (ms), or null. Not part of a backup. */
+	lastBackup: number | null;
 }
 
 export interface Store {
@@ -22,7 +24,7 @@ export interface Store {
 	putProfile(p: Profile): Promise<void>;
 	deleteProfile(id: string): Promise<void>;
 	replaceAll(profiles: Profile[]): Promise<void>;
-	putMeta(key: 'activeId' | 'settings', value: unknown): Promise<void>;
+	putMeta(key: 'activeId' | 'settings' | 'lastBackup', value: unknown): Promise<void>;
 }
 
 export async function openStore(): Promise<Store> {
@@ -41,7 +43,7 @@ export async function openStore(): Promise<Store> {
 	return {
 		durable: true,
 		async load() {
-			const [rawProfiles, activeId, settings] = await Promise.all([db.getAll('profiles'), db.get('meta', 'activeId'), db.get('meta', 'settings')]);
+			const [rawProfiles, activeId, settings, lastBackup] = await Promise.all([db.getAll('profiles'), db.get('meta', 'activeId'), db.get('meta', 'settings'), db.get('meta', 'lastBackup')]);
 			const profiles: Profile[] = [];
 			for (const r of rawProfiles) {
 				try {
@@ -51,7 +53,7 @@ export async function openStore(): Promise<Store> {
 				}
 			}
 			profiles.sort((a, b) => a.createdAt - b.createdAt);
-			return { profiles, activeId: typeof activeId === 'string' ? activeId : null, settings: migrateSettings(settings) };
+			return { profiles, activeId: typeof activeId === 'string' ? activeId : null, settings: migrateSettings(settings), lastBackup: time(lastBackup) };
 		},
 		async putProfile(p) {
 			await db.put('profiles', p);
@@ -71,13 +73,15 @@ export async function openStore(): Promise<Store> {
 	};
 }
 
+const time = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : null);
+
 export function memoryStore(): Store {
 	let profiles: Profile[] = [];
 	const meta: Record<string, unknown> = {};
 	return {
 		durable: false,
 		async load() {
-			return { profiles: structuredClone(profiles), activeId: (meta.activeId as string) ?? null, settings: migrateSettings(meta.settings) };
+			return { profiles: structuredClone(profiles), activeId: (meta.activeId as string) ?? null, settings: migrateSettings(meta.settings), lastBackup: time(meta.lastBackup) };
 		},
 		async putProfile(p) {
 			profiles = [...profiles.filter((x) => x.id !== p.id), structuredClone(p)];

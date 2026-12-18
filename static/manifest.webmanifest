@@ -15,5 +15,29 @@
 		{ "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
 		{ "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
 		{ "src": "icons/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+	],
+	"shortcuts": [
+		{
+			"name": "Search",
+			"short_name": "Search",
+			"description": "Find anything by name",
+			"url": "./search",
+			"icons": [
+				{ "src": "icons/shortcut-search-96.png", "sizes": "96x96", "type": "image/png" },
+				{ "src": "icons/shortcut-search-192.png", "sizes": "192x192", "type": "image/png" },
+				{ "src": "icons/shortcut-search-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" }
+			]
+		},
+		{
+			"name": "Tracker",
+			"short_name": "Tracker",
+			"description": "What you track, as pictures",
+			"url": "./tracker",
+			"icons": [
+				{ "src": "icons/shortcut-tracker-96.png", "sizes": "96x96", "type": "image/png" },
+				{ "src": "icons/shortcut-tracker-192.png", "sizes": "192x192", "type": "image/png" },
+				{ "src": "icons/shortcut-tracker-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" }
+			]
+		}
 	]
 }

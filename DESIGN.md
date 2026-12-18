@@ -438,7 +438,7 @@ A **toggle** is an on/off setting as one row (`role="switch"`): the setting's na
 Surface, Hairline, 16px radius, 12px inset, 8px gaps: plate, name and meta, badges, small reason pills (0.7rem, Ink Faint, Hairline), guide, actions. A hidden name is a dotted-underlined button with an eye. The **featured** card is centred, 22px radius, Hairline Strong border, 20px 16px 16px inset, 12px gaps, badges pinned top right, guide text at 34ch. Whisper fragments surface one after another.
 
 ### Buttons
-48px pills, 16px padding, 600, Surface Raised with Hairline Strong. Hover border Locked Violet, only where a pointer can hover (`@media (hover: hover) and (pointer: fine)`), so it never sticks after a tap; pressed Surface High. A long press never selects a control's label. **Primary** fills Lavender with On Light text. **Danger** keeps the plain fill with Rose text. Disabled is 50% opacity. Focus everywhere is a 2px Lavender outline offset 2px. Pills, chips, ladder steps, Got it and segments press to 97% where motion is allowed; rows and cards answer with a background instead.
+48px pills, 16px padding, 600, Surface Raised with Hairline Strong. Hover border Locked Violet, only where a pointer can hover (`@media (hover: hover) and (pointer: fine)`), so it never sticks after a tap; pressed Surface High. A long press never selects a control's label. **Primary** fills Lavender with On Light text. **Danger** keeps the plain fill with Rose text. Disabled is 50% opacity. Focus everywhere is a 2px Lavender outline offset 2px. Every control answers a tap at once (`touch-action: manipulation`: no wait for a double-tap zoom; pinch zoom still works). Pills, chips, ladder steps, Got it and segments press to 97% where motion is allowed; rows and cards answer with a background instead.
 
 ### Chips
 36px pills with a 48px target, 12px padding, Body Small, Ink Muted on Surface Raised with Hairline Strong. Pressed (`aria-pressed`) is the essence hairline (see The Hairline Not Fill Rule). Rows of chips scroll sideways with the scrollbar hidden, or wrap with 12px between lines (`.row` does this by default).
@@ -455,6 +455,8 @@ Pills at 2px by 8px, Badge type, Surface High with Ink Muted. **Earned** is Pale
 ### Navigation
 A frosted top bar (56px) with a one-line title, the save as a small Hairline pill and 48px icon buttons. The save pill sits in a 48px tap area and opens **Switch save**, a sheet of option cards, one per save (name, then type and progress as meta; the save you are on is the essence hairline), with Manage profiles below. A frosted bottom nav (64px, five equal tabs: Here, Tracker, Checklist, Achievements, More) with 24px icons over Nav Label in Ink Faint; the active tab is Lavender Bright with the Nav glow.
 
+**App shortcuts.** A long press on the installed app's icon offers Search and Tracker, each drawn as a 46% line icon (the bottom nav's own) in Lavender Bright on a silhouette plate (Surface High to Surface, Hairline Strong rim); the maskable version sets the plate on Dream Ground inside the safe zone. `npm run icons` draws them.
+
 **The Way Back Rule.** Back goes where Android's back gesture goes: to the screen this one was opened from, at the same scroll and with the same list filters. Only the spoiler level is not kept; every screen opens spoiler-free. A screen opened directly (a link, a reload) goes up to its parent instead, in place of itself. The lit tab is the one a screen was opened from: an item opened from the Tracker keeps Tracker lit; a screen opened directly lights its own section (items and areas: Checklist). Areas belongs to Checklist. A change of view (By category · By area) replaces the screen, so Back leaves the Checklist rather than flipping views (`src/lib/ui/tabs.ts`, `history.svelte.ts`).
 
 ### Map
@@ -469,11 +471,17 @@ Choices with a sentence each (a profile's type, a save in Switch save, Played be
 ### Further fold
 A full-width 52px row with a Hairline above: Further in Alegreya italic, a muted note of what waits (most in reach, maybe here, for later), and a chevron. Inside: Maybe reachable here and Come back later as collapsible 48px rows, Where next, Worth a trip.
 
+### Backup
+Export leads with the way that leaves the phone in one step: **Share backup…** is the primary button where the browser can share a file, with **Download backup (.json)** under it; where it cannot, Download is the primary button and Share is absent. **Last backup today** (yesterday, N days ago, a date) sits above them in Ink, or "No backup from this device yet" in Ink Muted, and the same line is the Backup row's sub-line in More. It is said, never warned: no orange, no badge.
+
 ### Sheets and toasts
 The bottom sheet is a native `dialog` on Surface, 20px top corners, a 40 by 4px grab bar, at most 88% of the visible height (`dvh`, so it does not jump with the browser bar), over a Shade Black veil at 62% with a 2px blur. It rises 32px and fades in over 220ms (ease-out), and sinks back faster than it came, over 160ms (ease-in), however it was closed: the close button, the veil, Escape or the back gesture. Its content stays until it has gone. The toast sits above the bottom nav on Surface High with the Toast lift and an Undo; it rises 12px as it comes (200ms) and fades as it goes (140ms), and a new one replaces the last in place.
 
 ### Motion
 Whisper fragments surface over 900ms (`cubic-bezier(0.22, 1, 0.36, 1)`) from 0 opacity, 5px blur and 3px down, staggered 320ms. Plates light over 700ms ease-out. A press gives to 97% in 60ms and lets go over 160ms (`cubic-bezier(0.22, 1, 0.36, 1)`). Sheets and toasts move as above. Under `prefers-reduced-motion` nothing animates: the whisper simply appears, nothing presses, sheets and toasts appear and go, and every transition is off.
+
+### Haptics
+A mark is felt: one 10ms tick, the same for marking and unmarking, from whatever control made it (a list checkbox, Got it on a card, in the Tracker sheet or on a page, Confirm unlocked, Quick setup). It comes with the change of state, on the tap, never on touch-down, so a scroll that starts on a checkbox is not felt. Nothing else vibrates: not undo, not the marks a step implies, not navigation, never a pattern. It is on by default and switched off under More → Display (**Vibrate when marking**), offered only where a tick can be felt (a touch screen with the Vibration API); turning it on gives one tick. Reduced motion does not turn it off: it is not motion.
 
 ## Do's and Don'ts
 

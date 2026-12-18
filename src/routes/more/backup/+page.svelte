@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { app } from '#lib/store/app.svelte.ts';
-	import { backupFileName, parseBackup, type Backup } from '#lib/store/backup.ts';
+	import { BACKUP_ACCEPT, backupFileName, lastBackupLabel, parseBackup, shareFileName, type Backup } from '#lib/store/backup.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { to } from '#lib/ui/nav.ts';
@@ -8,32 +8,54 @@
 	let pending = $state<Backup | null>(null);
 	let error = $state('');
 	let fileInput: HTMLInputElement | undefined = $state();
+	let sharing = $state(false);
 
-	function file(): File {
-		const b = app.exportBackup();
-		return new File([JSON.stringify(b, null, 1)], backupFileName(), { type: 'application/json' });
+	/** The backup as a file: `.json` to download, the same JSON as plain text to share (see `shareFileName`). */
+	function file(kind: 'download' | 'share'): File {
+		const text = JSON.stringify(app.exportBackup(), null, 1);
+		return kind === 'share' ? new File([text], shareFileName(), { type: 'text/plain' }) : new File([text], backupFileName(), { type: 'application/json' });
 	}
-	async function download() {
+
+	async function download(message = 'Backup saved to your downloads.') {
 		await app.flush();
-		const f = file();
+		const f = file('download');
 		const url = URL.createObjectURL(f);
 		const a = document.createElement('a');
 		a.href = url;
 		a.download = f.name;
 		a.click();
 		setTimeout(() => URL.revokeObjectURL(url), 1000);
-		app.notify('Backup saved to your downloads.');
+		app.backedUp();
+		app.notify(message);
 	}
+
+	/**
+	 * Hand the backup to another app (Drive, email, a chat with yourself) through the system share
+	 * sheet. The share starts straight from the tap: the browser allows it only right after one.
+	 */
 	async function share() {
-		await app.flush();
-		const f = file();
+		if (sharing) return;
+		sharing = true;
 		try {
-			await navigator.share({ files: [f], title: 'Pale Ledger backup' });
-		} catch {
-			/* cancelled */
+			await navigator.share({ files: [file('share')], title: 'Pale Ledger backup' });
+			app.backedUp();
+			app.notify('Backup shared.');
+		} catch (e) {
+			// Closing the share sheet is not a failure, and nothing left the device.
+			if ((e as Error)?.name !== 'AbortError') await download('Sharing did not work here, so the backup was downloaded instead.');
+		} finally {
+			sharing = false;
 		}
 	}
-	const canShare = typeof navigator !== 'undefined' && 'canShare' in navigator && navigator.canShare?.({ files: [new File(['{}'], 'x.json', { type: 'application/json' })] });
+
+	/** Whether this browser can share a file (Android Chrome, Safari, Chrome on Windows and macOS). */
+	const canShare = (() => {
+		try {
+			return typeof navigator !== 'undefined' && typeof navigator.share === 'function' && navigator.canShare?.({ files: [new File(['{}'], 'x.txt', { type: 'text/plain' })] }) === true;
+		} catch {
+			return false;
+		}
+	})();
 
 	async function pick(e: Event) {
 		error = '';
@@ -60,13 +82,19 @@
 	<section class="card stack">
 		<h2>Export</h2>
 		<p class="small muted">Progress is stored on this device only. Export a backup to move to another device or to keep it safe. The file contains all profiles, notes and settings.</p>
-		<button class="btn primary block" onclick={download}><Icon name="download" />Download backup (.json)</button>
-		{#if canShare}<button class="btn block" onclick={share}><Icon name="external" />Share backup…</button>{/if}
+		<p class="small last" class:muted={!app.lastBackup}>{lastBackupLabel(app.lastBackup)}</p>
+		{#if canShare}
+			<button class="btn primary block" disabled={sharing} onclick={share}><Icon name="share" />Share backup…</button>
+			<button class="btn block" onclick={() => download()}><Icon name="download" />Download backup (.json)</button>
+			<p class="tiny faint">Share sends it to another app, like Drive or email, as a text file. Import takes either file.</p>
+		{:else}
+			<button class="btn primary block" onclick={() => download()}><Icon name="download" />Download backup (.json)</button>
+		{/if}
 	</section>
 
 	<section class="card stack">
 		<h2>Import</h2>
-		<input bind:this={fileInput} class="sr-only" id="file" type="file" accept="application/json,.json" onchange={pick} />
+		<input bind:this={fileInput} class="sr-only" id="file" type="file" accept={BACKUP_ACCEPT} onchange={pick} />
 		<label class="btn block" for="file"><Icon name="upload" />Choose backup file</label>
 		{#if error}<p class="small err">{error}</p>{/if}
 		{#if pending}
@@ -85,6 +113,9 @@
 </main>
 
 <style>
+	.last {
+		margin: 0;
+	}
 	.err {
 		color: var(--danger);
 	}
