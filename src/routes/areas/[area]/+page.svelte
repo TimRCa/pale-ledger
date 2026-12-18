@@ -39,9 +39,10 @@
 
 <main class="page">
 	{#if area}
-		<div class="card stack head">
-			{#if known}<p class="muted small">{area.summary}</p>{/if}
-			<div class="row"><span class="grow small">{t.done} / {t.total} done</span><span class="badge" class:done={open}>{open ? 'Probably reachable' : 'Locked'}</span></div>
+		<section class="head stack" aria-label="About this area">
+			<h1 class="area-name" class:dream-name={known}>{known ? area.name : 'Undiscovered area'}</h1>
+			{#if known}<p class="summary">{area.summary}</p>{/if}
+			<div class="row count"><span class="grow small"><strong>{t.done}</strong> of {t.total} done</span><span class="badge">{#if !open}<Icon name="lock" size={12} />{/if}{open ? 'Probably reachable' : 'Probably locked'}</span></div>
 			<div class="bar"><span style:width="{t.total ? (t.done / t.total) * 100 : 0}%"></span></div>
 			{#if !open}
 				<div class="small">
@@ -54,7 +55,7 @@
 				<a class="btn grow" href={areaMapUrl(area)} target="_blank" rel="noopener"><Icon name="map" size={18} />Interactive map<Icon name="external" size={14} /></a>
 				<a class="btn" href={wikiUrl(area.wiki)} target="_blank" rel="noopener">Wiki<Icon name="external" size={14} /></a>
 			</div>
-		</div>
+		</section>
 
 		{#if items.some((i) => i.markers?.length)}
 			<div class="map-block"><ItemMap {items} zoomTo label={`Map of ${known ? area.name : 'this area'}`} /></div>
@@ -77,7 +78,32 @@
 
 <style>
 	.head {
-		margin-bottom: 8px;
+		margin: 4px 2px 8px;
+		gap: 8px;
+	}
+	.area-name {
+		margin: 0;
+		font-size: 1.4rem;
+		line-height: 1.1;
+		text-wrap: balance;
+	}
+	.area-name.dream-name {
+		font-size: 1.9rem;
+		color: var(--accent-strong);
+	}
+	.summary {
+		margin: 0;
+		color: var(--muted);
+		max-width: 60ch;
+	}
+	.count {
+		margin-top: 4px;
+	}
+	.count strong {
+		font-variant-numeric: tabular-nums;
+	}
+	.head .bar {
+		height: 4px;
 	}
 	.map-block {
 		margin: 12px 0;

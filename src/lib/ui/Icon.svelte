@@ -79,7 +79,7 @@
 </script>
 
 <script lang="ts">
-	let { name, size = 22, label, class: cls = '' }: { name: string; size?: number; label?: string; class?: string } = $props();
+	let { name, size = 22, label, class: cls = '', weight = 1.8 }: { name: string; size?: number; label?: string; class?: string; weight?: number } = $props();
 	const filled = $derived(name === 'star-filled' || name === 'bookmark-filled');
 	const d = $derived(P[name.replace('-filled', '')] ?? P.info);
 </script>
@@ -91,7 +91,7 @@
 	viewBox="0 0 24 24"
 	fill={filled ? 'currentColor' : 'none'}
 	stroke="currentColor"
-	stroke-width="1.8"
+	stroke-width={weight}
 	stroke-linecap="round"
 	stroke-linejoin="round"
 	role={label ? 'img' : undefined}

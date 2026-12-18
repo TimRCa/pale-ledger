@@ -5,7 +5,7 @@
 	import { followUps, type FollowUp } from '#lib/logic/companion.ts';
 	import { listFocus } from './track.svelte.ts';
 	import { categoryKnown, displayName, itemKnown } from '#lib/logic/guide.ts';
-	import Picture from './Picture.svelte';
+	import Silhouette from './Silhouette.svelte';
 	import Icon from './Icon.svelte';
 	import { to } from './nav.ts';
 
@@ -37,7 +37,7 @@
 			{#each items as f (f.item.id)}
 				<li>
 					<a class="what" href={to.item(f.item.id)}>
-						<span class="pic"><Picture item={f.item} size={30} show={names} generic={!names && hidden(f)} /></span>
+						<span class="pic"><Silhouette item={f.item} size={40} known={names || !hidden(f)} found={app.level(f.item.id) > 0} /></span>
 						<span class="grow">
 							<span class="name">{label(f)}</span>
 							<span class="why">{f.kind === 'reward' ? 'Only from winning this fight' : 'Opened by this fight, in the same area'}{names && f.item.place ? ` · ${f.item.place}` : ''}</span>
@@ -60,17 +60,17 @@
 		gap: 8px;
 		padding: 12px;
 		border-radius: var(--radius-sm);
-		background: color-mix(in srgb, var(--gold) 7%, var(--surface-2));
-		border: 1px solid color-mix(in srgb, var(--gold) 40%, var(--line));
+		background: var(--surface-2);
+		border: 1px solid var(--line-2);
 	}
 	.follow.flat {
-		background: color-mix(in srgb, var(--gold) 6%, var(--surface));
+		background: var(--surface);
 	}
 	.head {
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		color: var(--gold);
+		color: var(--essence);
 	}
 	.head strong {
 		color: var(--text);
@@ -102,10 +102,9 @@
 		color: var(--text);
 	}
 	.pic {
-		flex: 0 0 32px;
+		flex: 0 0 40px;
 		display: grid;
 		place-items: center;
-		color: var(--accent);
 	}
 	.name {
 		display: block;

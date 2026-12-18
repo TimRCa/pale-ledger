@@ -10,6 +10,7 @@
 	import { achievementPicture } from './art.ts';
 	import Icon from './Icon.svelte';
 	import Ladder from './Ladder.svelte';
+	import Silhouette from './Silhouette.svelte';
 	import { to } from './nav.ts';
 
 	/**
@@ -33,13 +34,13 @@
 	const related = $derived(a.related.map((id) => ITEM_BY_ID.get(id)!).filter(Boolean).slice(0, 10));
 	const choice = $derived(a.choice ? CHOICES.find((c) => c.id === a.choice) : undefined);
 	const RUN: Record<string, string> = { 'steel-soul': 'Needs a Steel Soul save (permadeath).', speedrun: "Timed: the save's play time counts.", any: '' };
-	const statusClass = $derived(unlocked ? 'done' : status === 'ready' ? 'gold' : status === 'missed' ? 'danger' : '');
+	const statusClass = $derived(unlocked ? 'gold' : status === 'ready' ? 'ready' : '');
 </script>
 
 <article class="ach" class:flat>
 	<div class="top">
-		<a class="art" class:on={unlocked} href={to.achievement(a.id)} aria-label={`Details for ${name}`}>
-			{#if pic}<img src={pic} alt="" width="40" height="40" />{:else}<Icon name="trophy" size={28} />{/if}
+		<a class="art" href={to.achievement(a.id)} aria-label={`Details for ${name}`}>
+			<Silhouette src={pic} icon="trophy" size={52} known={!!pic} found={unlocked || status === 'ready'} earned={unlocked} />
 		</a>
 		<div class="title">
 			<a class="name" href={to.achievement(a.id)}>{name}</a>
@@ -105,19 +106,9 @@
 	}
 	.art {
 		flex: 0 0 52px;
-		height: 52px;
-		border-radius: 12px;
 		display: grid;
 		place-items: center;
-		background: radial-gradient(circle at 50% 40%, var(--surface-3), var(--surface-2));
-		color: var(--faint);
-	}
-	.art.on {
-		color: var(--gold);
-		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 50%, transparent);
-	}
-	.art img {
-		object-fit: contain;
+		border-radius: 50%;
 	}
 	.title {
 		flex: 1;
@@ -164,7 +155,7 @@
 		background: var(--surface-3);
 	}
 	.dots i.on {
-		background: var(--accent);
+		background: var(--done);
 	}
 	.warn-text {
 		color: var(--warn);
@@ -220,20 +211,18 @@
 		border-radius: 999px;
 		font-size: 0.88rem;
 		font-weight: 600;
-		border: 1px solid var(--line);
-		background: var(--surface-2);
-	}
-	.got {
-		color: var(--muted);
+		border: 1px solid color-mix(in srgb, var(--done) 34%, transparent);
+		background: transparent;
+		color: var(--done);
 	}
 	.got.ready {
 		color: var(--gold);
-		border-color: color-mix(in srgb, var(--gold) 55%, var(--line));
-		background: color-mix(in srgb, var(--gold) 12%, var(--surface-2));
+		border-color: color-mix(in srgb, var(--gold) 55%, transparent);
+		background: color-mix(in srgb, var(--gold) 9%, transparent);
 	}
 	.got.on {
 		background: var(--gold);
 		border-color: var(--gold);
-		color: #1b1406;
+		color: var(--on-gold);
 	}
 </style>

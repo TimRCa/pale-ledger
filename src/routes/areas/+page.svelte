@@ -34,28 +34,38 @@
 <main class="page stack">
 	<TrackScope />
 	<div><SpoilerToggle bind:level={spoil.level} /></div>
-	<div class="chips" role="group" aria-label="Show categories on the map">
+	<div class="chips" role="group" aria-label="Filter by category">
 		<button class="chip" aria-pressed={cats.length === 0} onclick={() => (cats = [])}>Everything</button>
 		{#each FILTER_CATS.filter((c) => categoryKnown(c, app.profile, spoil.level)) as c (c)}
 			<button class="chip" aria-pressed={cats.includes(c)} onclick={() => toggleCat(c)}>{CATEGORY_BY_ID.get(c)!.name}</button>
 		{/each}
 	</div>
 
-	<div class="row"><button class="chip" aria-pressed={hideDone} onclick={() => (hideDone = !hideDone)}><Icon name="check" size={16} />Hide done</button></div>
-
-	<ItemMap items={mapItems} {hideDone} />
-
 	<div class="list">
 		{#each rows as r (r.a.id)}
-			<a class="link-row" href={to.area(r.a.id)}>
+			{@const left = r.t.total - r.t.done}
+			{@const named = areaKnown(r.a, spoil.level, app.profile)}
+			<a class="link-row place" class:locked={!r.open} href={to.area(r.a.id)}>
 				<span class="grow">
-					<span class="row between"><span>{name(r.a)}</span><span class="muted small">{r.t.total - r.t.done ? `${r.t.total - r.t.done} left` : 'Done'}</span></span>
+					<span class="row between">
+						<span class="name" class:dream-name={named}>{name(r.a)}</span>
+						<span class="left small" class:all={!left}>{left ? `${left} left` : 'All done'}</span>
+					</span>
 					<span class="bar"><span style:width="{(r.t.done / r.t.total) * 100}%"></span></span>
 				</span>
-				{#if !r.open}<Icon name="lock" size={16} />{/if}
+				{#if !r.open}<span class="lock" title="Probably locked for now"><Icon name="lock" size={16} /></span>{/if}
 			</a>
 		{/each}
 	</div>
+
+	<!-- The places come first; the whole map, busy with pins, waits one scroll below. -->
+	<section class="stack map" aria-label="World map">
+		<div class="row map-head">
+			<h2 class="grow">World map</h2>
+			<button class="chip" aria-pressed={hideDone} onclick={() => (hideDone = !hideDone)}><Icon name="check" size={16} />Hide done</button>
+		</div>
+		<ItemMap items={mapItems} {hideDone} />
+	</section>
 </main>
 
 <style>
@@ -63,8 +73,43 @@
 		flex: 1;
 		min-width: 0;
 	}
+	.map {
+		margin-top: 12px;
+	}
+	.map-head {
+		align-items: center;
+	}
+	.map-head h2 {
+		margin: 0;
+	}
 	.between {
 		justify-content: space-between;
-		margin-bottom: 6px;
+		align-items: baseline;
+		margin-bottom: 8px;
+	}
+	.name {
+		font-size: 1rem;
+	}
+	.name.dream-name {
+		font-size: 1.14rem;
+		line-height: 1.2;
+	}
+	.left {
+		color: var(--muted);
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+	.left.all {
+		color: var(--essence);
+	}
+	.place .bar {
+		height: 4px;
+	}
+	.place.locked .name {
+		color: var(--muted);
+	}
+	.lock {
+		display: grid;
+		color: var(--faint);
 	}
 </style>

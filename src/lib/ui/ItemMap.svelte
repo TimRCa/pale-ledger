@@ -8,7 +8,7 @@
 	import { maxLevel } from '#lib/logic/progress.ts';
 	import { itemPoints } from './art.ts';
 	import WorldMap, { type MapPoint } from './WorldMap.svelte';
-	import Picture from './Picture.svelte';
+	import Silhouette from './Silhouette.svelte';
 	import Icon from './Icon.svelte';
 	import { to } from './nav.ts';
 
@@ -77,7 +77,7 @@
 
 	{#if sel && card}
 		<div class="card sel" aria-live="polite">
-			<span class="pic"><Picture item={sel} size={44} /></span>
+			<Silhouette item={sel} size={44} known={itemKnown(sel, spoil.level, app.profile)} found={selLvl > 0} lit={selLvl >= selMax} />
 			<a class="text" href={to.item(sel.id)}>
 				<span class="name">{displayName(sel, spoil.level, app.profile)}</span>
 				<span class="sub">{AREA_BY_ID.get(sel.area)?.name}{itemKnown(sel, spoil.level, app.profile) && sel.place ? ` · ${sel.place}` : ''} · {STATUS_LABEL[itemStatus(app.profile, sel)]}</span>
@@ -117,10 +117,10 @@
 		background: var(--done);
 	}
 	.legend .open {
-		background: var(--gold);
+		background: var(--accent);
 	}
 	.legend .locked {
-		background: #9aa3b2;
+		background: var(--locked);
 	}
 	.sel {
 		display: flex;
@@ -128,12 +128,6 @@
 		gap: 10px;
 		border-color: var(--accent);
 		padding: 8px 10px;
-	}
-	.pic {
-		flex: 0 0 44px;
-		display: grid;
-		place-items: center;
-		color: var(--muted);
 	}
 	.text {
 		flex: 1;

@@ -46,14 +46,15 @@
 		<button class="btn primary block" onclick={() => install.prompt()}><Icon name="download" />Install app</button>
 	{/if}
 
-	<section class="card stack">
-		<h2>Spoilers</h2>
-		<p class="small muted">
-			Every page opens spoiler-free: things you have not found are unnamed and only their area is shown. Use the
-			<strong>Spoiler-free · Hint · Full guide</strong> switch on a page, or the Show buttons on a detail page, to see more. Leaving the page hides it again.
-			Warnings about irreversible choices are always shown, worded without spoilers.
-		</p>
-	</section>
+	<div class="list">
+		{#each menu as m (m.href)}
+			<a class="link-row" href={m.href}>
+				<span class="ico"><Icon name={m.icon} size={20} /></span>
+				<span class="grow"><span>{m.label}</span><br /><span class="small muted">{m.sub}</span></span>
+				<Icon name="chevron" size={18} />
+			</a>
+		{/each}
+	</div>
 
 	<section class="card stack">
 		<h2>Companion</h2>
@@ -126,15 +127,14 @@
 		</div>
 	</section>
 
-	<div class="list">
-		{#each menu as m (m.href)}
-			<a class="link-row" href={m.href}>
-				<Icon name={m.icon} />
-				<span class="grow"><span>{m.label}</span><br /><span class="small muted">{m.sub}</span></span>
-				<Icon name="chevron" size={18} />
-			</a>
-		{/each}
-	</div>
+	<section class="card stack">
+		<h2>How spoilers work</h2>
+		<p class="small muted">
+			Every page opens spoiler-free: things you have not found are unnamed and only their area is shown. Use the
+			<strong>Spoiler-free · Hint · Full guide</strong> switch on a page, or the Show buttons on a detail page, to see more. Leaving the page hides it again.
+			Warnings about irreversible choices are always shown, worded without spoilers.
+		</p>
+	</section>
 </main>
 
 <style>
@@ -156,5 +156,16 @@
 	}
 	a.between {
 		color: var(--text);
+	}
+	.ico {
+		flex: 0 0 40px;
+		width: 40px;
+		height: 40px;
+		border-radius: 50%;
+		display: grid;
+		place-items: center;
+		color: var(--muted);
+		background: radial-gradient(circle at 50% 42%, var(--surface-3), var(--surface) 72%);
+		border: 1px solid var(--line-2);
 	}
 </style>

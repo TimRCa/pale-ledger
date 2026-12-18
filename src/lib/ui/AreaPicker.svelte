@@ -25,13 +25,13 @@
 	<button class="link-row" class:here={app.profile.lastArea === c.area.id} onclick={() => pick(c.area.id)}>
 		<span class="grow">
 			<span class="line"
-				><span>{known ? c.area.name : 'Undiscovered area'}</span><span class="muted small"
+				><span class:dream-name={known} class="name">{known ? c.area.name : 'Undiscovered area'}</span><span class="muted small"
 					>{c.reachable ? `${c.reachable} in reach` : c.tally.total - c.tally.done ? `${c.tally.total - c.tally.done} left` : 'Done'}</span
 				></span
 			>
 			<span class="bar"><span style:width="{c.tally.total ? (c.tally.done / c.tally.total) * 100 : 0}%"></span></span>
 		</span>
-		{#if app.profile.lastArea === c.area.id}<Icon name="pin" size={18} />{:else if !c.open}<Icon name="lock" size={16} />{/if}
+		{#if app.profile.lastArea === c.area.id}<span class="pin"><Icon name="pin" size={18} /></span>{:else if !c.open}<Icon name="lock" size={16} />{/if}
 	</button>
 {/snippet}
 
@@ -57,11 +57,26 @@
 	.line {
 		display: flex;
 		justify-content: space-between;
+		align-items: baseline;
 		gap: 8px;
-		margin-bottom: 6px;
+		margin-bottom: 8px;
 	}
+	.name.dream-name {
+		font-size: 1.1rem;
+		line-height: 1.2;
+	}
+	.bar {
+		height: 4px;
+	}
+	/* Where you are: a pressed place, so an essence hairline rather than a fill. */
 	.here {
-		background: color-mix(in srgb, var(--accent) 10%, transparent);
+		background: color-mix(in srgb, var(--essence) 7%, transparent);
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--essence) 45%, transparent);
+		border-radius: inherit;
+	}
+	.pin {
+		display: grid;
+		color: var(--essence);
 	}
 	.stack > .chip {
 		align-self: flex-start;

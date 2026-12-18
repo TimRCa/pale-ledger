@@ -9,7 +9,7 @@
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import Missing from '#lib/ui/Missing.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
-	import Picture from '#lib/ui/Picture.svelte';
+	import Silhouette from '#lib/ui/Silhouette.svelte';
 	import ItemMap from '#lib/ui/ItemMap.svelte';
 	import Loadout from '#lib/ui/Loadout.svelte';
 	import FollowUps from '#lib/ui/FollowUps.svelte';
@@ -64,7 +64,8 @@
 		if (!c) return '';
 		return [c.geo && `${c.geo} Geo`, c.paleOre && `${c.paleOre} Pale Ore`, c.essence && `${c.essence} Essence`, c.grubs && `${c.grubs} Grubs`, c.note].filter(Boolean).join(' + ');
 	});
-	const statusClass = $derived(status === 'done' ? 'done' : status === 'available' || status === 'partial' ? '' : status === 'uncertain' ? 'warn' : status === 'locked' ? '' : 'danger');
+	// Found is lit; every other status is a plain fact, so nothing on the page shouts.
+	const statusClass = $derived(status === 'done' ? 'done' : '');
 </script>
 
 <TopBar title={item ? displayName(item, spoil.level, app.profile) : 'Not found'} back={cat ? to.category(cat.id) : to.checklist()} />
@@ -73,7 +74,7 @@
 	{#if item && cat && area}
 		<section class="card hero">
 			<div class="row">
-				<span class="art"><Picture {item} size={54} show={known} /></span>
+				<Silhouette {item} size={76} {known} found={lvl > 0} lit={lvl >= max} />
 				<div class="grow">
 					<div class="muted small">{catName ?? 'Undiscovered category'}{known && item.group ? ` · ${item.group}` : ''}</div>
 					<a class="small" href={to.area(area.id)}>{area.name}{known && item.place ? ` · ${item.place}` : ''}</a>
@@ -204,7 +205,7 @@
 						<h3>Completion</h3>
 						{#each comp as c (c.id)}
 							<p class="small">
-								<span class="badge gold">{c.percent}%</span>
+								<span class="badge" class:gold={lvl >= max}>{c.percent}%</span>
 								{known ? c.label : 'Counts towards completion'}{c.rule.kind === 'count' ? ' – counts as part of a set' : ''}{c.rule.kind === 'any' ? ' – shared with alternatives, counts once' : ''}
 							</p>
 						{/each}
@@ -280,16 +281,6 @@
 		flex-direction: column;
 		gap: 12px;
 	}
-	.art {
-		flex: 0 0 64px;
-		width: 64px;
-		height: 64px;
-		border-radius: 14px;
-		display: grid;
-		place-items: center;
-		background: radial-gradient(circle at 50% 40%, var(--surface-3), var(--surface-2));
-		color: var(--accent);
-	}
 	.grow {
 		flex: 1;
 		min-width: 0;
@@ -329,11 +320,12 @@
 		border: 1px solid var(--line);
 		font-weight: 600;
 		font-size: 0.85rem;
+		color: var(--muted);
 	}
 	.lv.on {
-		background: var(--done);
-		border-color: var(--done);
-		color: #06140e;
+		background: color-mix(in srgb, var(--essence) 9%, transparent);
+		border-color: color-mix(in srgb, var(--essence) 55%, transparent);
+		color: var(--essence);
 	}
 	.actions {
 		flex-wrap: wrap;
@@ -370,11 +362,9 @@
 		margin-bottom: 6px;
 	}
 	h3 {
-		margin: 4px 0;
-		color: var(--muted);
-		font-size: 0.8rem;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
+		margin: 6px 0 4px;
+		font-size: 0.92rem;
+		font-weight: 600;
 	}
 	.done-text {
 		color: var(--done);

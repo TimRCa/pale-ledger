@@ -60,7 +60,9 @@ export const revealKey = {
 	area: (id: string) => `area:${id}`,
 	warning: (id: string) => `warn:${id}`,
 	/** Only the name of an item (value 1), without its hint. */
-	name: (id: string) => `name:${id}`
+	name: (id: string) => `name:${id}`,
+	/** The whisper of an item (value 1): the step before its hint. */
+	whisper: (id: string) => `whisper:${id}`
 };
 
 /** The spoiler level the player chose for one thing (an item id or a `revealKey`). 0 when never asked. */

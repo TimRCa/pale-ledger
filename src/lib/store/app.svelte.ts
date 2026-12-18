@@ -222,12 +222,13 @@ class AppState {
 	setReveal(key: string, level: SpoilerLevel) {
 		const p = this.profile;
 		if (!p) return;
-		const name = !key.includes(':') && level === 0 ? `name:${key}` : undefined;
-		if ((p.reveal?.[key] ?? 0) === level && !(name && p.reveal?.[name])) return;
+		// Hiding an item again also takes back its name and its whisper.
+		const also = !key.includes(':') && level === 0 ? [`name:${key}`, `whisper:${key}`] : [];
+		if ((p.reveal?.[key] ?? 0) === level && !also.some((k) => p.reveal?.[k])) return;
 		const next = { ...(p.reveal ?? {}) };
 		if (level > 0) next[key] = level as 1 | 2;
 		else delete next[key];
-		if (name) delete next[name];
+		for (const k of also) delete next[k];
 		p.reveal = Object.keys(next).length ? next : undefined;
 		this.persist(p);
 	}

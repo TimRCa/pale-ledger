@@ -35,7 +35,7 @@
 		{@const passed = p.triggers.some((t) => levelOf(app.profile, t) > 0)}
 		{@const open = !!openIds[p.id]}
 		<section class="card stack" class:passed class:focus={focus === p.id} id={`c-${p.id}`}>
-			<div class="row"><Icon name="warning" size={18} /><h2 class="grow">{open ? p.title : 'Irreversible step'}</h2>{#if passed}<span class="badge">Passed</span>{/if}</div>
+			<div class="row"><span class="warn-ico"><Icon name="warning" size={18} /></span><h2 class="grow">{open ? p.title : 'Irreversible step'}</h2>{#if passed}<span class="badge">Passed</span>{/if}</div>
 			<p class="small">{open ? p.description : p.safeWarning}</p>
 			{#if open}
 				<div class="small">
@@ -54,7 +54,7 @@
 		{@const taken = choiceTaken(app.profile, c.id)}
 		{@const open = !!openIds[c.id]}
 		<section class="card stack" class:focus={focus === c.id} id={`c-${c.id}`}>
-			<div class="row"><Icon name="fork" size={18} /><h2 class="grow">{open ? c.title : 'A choice with consequences'}</h2>{#if taken >= 0}<span class="badge done">Decided</span>{/if}</div>
+			<div class="row"><Icon name="fork" size={18} /><h2 class="grow">{open ? c.title : 'A choice with consequences'}</h2>{#if taken >= 0}<span class="badge">Decided</span>{/if}</div>
 			<p class="small">{open ? c.description : c.safeWarning}</p>
 			{#if open}
 				{#each c.options as o, i (o.item)}
@@ -78,8 +78,11 @@
 	}
 	.focus {
 		border-color: var(--accent);
-		box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent);
 		scroll-margin: 80px;
+	}
+	.warn-ico {
+		display: grid;
+		color: var(--warn);
 	}
 	.chip {
 		margin: 4px 4px 0 0;
@@ -95,7 +98,8 @@
 		color: var(--text);
 	}
 	.option.taken {
-		border-color: var(--done);
+		border-color: color-mix(in srgb, var(--essence) 55%, var(--line));
+		background: color-mix(in srgb, var(--essence) 9%, var(--surface-2));
 	}
 	.option.gone {
 		opacity: 0.5;

@@ -5,9 +5,9 @@
 	import { app } from '#lib/store/app.svelte.ts';
 	import { maxLevel } from '#lib/logic/progress.ts';
 	import type { ItemStatus } from '#lib/logic/evaluate.ts';
-	import { displayName } from '#lib/logic/guide.ts';
+	import { displayName, itemKnown } from '#lib/logic/guide.ts';
 	import Icon from './Icon.svelte';
-	import Picture from './Picture.svelte';
+	import Silhouette from './Silhouette.svelte';
 	import { to } from './nav.ts';
 
 	let { item, status, points }: { item: ItemDef; status: ItemStatus; points?: number } = $props();
@@ -18,13 +18,14 @@
 
 <div class="card-item" class:done={lvl >= max} class:dim={status === 'excluded' || status === 'missed'} class:locked={status === 'locked'}>
 	<a class="art" href={to.item(item.id)} aria-label={`Open ${name}`}>
-		<Picture {item} size={56} />
+		<Silhouette {item} size={64} known={itemKnown(item, spoil.level, app.profile)} found={lvl > 0} lit={lvl >= max} />
+		<span class="name">{name}</span>
 		{#if item.charm}<span class="num">#{item.charm.number}</span>{/if}
 		{#if points}<span class="pts" title="Counts toward 112%">{points}%</span>{/if}
 	</a>
 	<button class="label" onclick={() => app.toggle(item.id)} aria-pressed={lvl >= max} aria-label={`${lvl >= max ? 'Unmark' : 'Mark'} ${name}`}>
 		<span class="tick">{#if max > 1}{lvl}/{max}{:else if lvl >= max}<Icon name="check" size={14} />{/if}</span>
-		<span class="name">{name}</span>
+		<span class="act">{lvl >= max ? 'Done' : max > 1 ? (lvl ? 'Next level' : 'Got it') : 'Got it'}</span>
 	</button>
 </div>
 
@@ -39,11 +40,13 @@
 	}
 	.art {
 		position: relative;
-		display: grid;
-		place-items: center;
-		aspect-ratio: 4 / 3;
-		color: var(--accent);
-		background: radial-gradient(circle at 50% 40%, var(--surface-3), var(--surface) 70%);
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 8px;
+		padding: 14px 8px 10px;
+		color: var(--text);
+		flex: 1;
 	}
 	.num {
 		position: absolute;
@@ -52,6 +55,7 @@
 		font-size: 0.7rem;
 		color: var(--faint);
 	}
+	/* What it counts toward 112%: plain until done, then gold, since it is earned. */
 	.pts {
 		position: absolute;
 		top: 6px;
@@ -59,21 +63,21 @@
 		font-size: 0.66rem;
 		font-weight: 700;
 		line-height: 1;
-		padding: 3px 5px;
-		border-radius: 6px;
-		color: #1a1406;
-		background: var(--gold);
+		padding: 3px 6px;
+		border-radius: 999px;
+		color: var(--muted);
+		background: var(--surface-3);
 	}
 	.done .pts {
-		background: var(--done);
-		color: #06140e;
+		background: var(--gold);
+		color: var(--on-gold);
 	}
 	.label {
 		display: flex;
 		align-items: center;
-		gap: 8px;
+		gap: 6px;
 		min-height: 48px;
-		padding: 6px 10px;
+		padding: 6px 8px;
 		text-align: left;
 		border-top: 1px solid var(--line);
 	}
@@ -87,27 +91,38 @@
 		font-size: 0.6rem;
 		font-weight: 700;
 	}
+	.act {
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: var(--muted);
+	}
+	.done .act {
+		color: var(--essence);
+	}
+	.done .name {
+		color: var(--muted);
+	}
 	.done .tick {
 		background: var(--done);
 		border-color: var(--done);
-		color: #06140e;
-	}
-	.done .art {
-		color: var(--done);
+		color: var(--on-light);
 	}
 	.name {
-		font-size: 0.82rem;
+		font-size: 0.8rem;
 		line-height: 1.2;
+		text-align: center;
+		max-width: 100%;
 		overflow: hidden;
 		display: -webkit-box;
 		-webkit-line-clamp: 2;
 		line-clamp: 2;
 		-webkit-box-orient: vertical;
+		hyphens: auto;
 	}
 	.dim {
 		opacity: 0.5;
 	}
-	.locked .art {
-		color: var(--locked);
+	.locked .art :global(.plate) {
+		opacity: 0.72;
 	}
 </style>

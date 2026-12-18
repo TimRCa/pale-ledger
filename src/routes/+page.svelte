@@ -16,16 +16,22 @@
 	import { PROTECTIONS, suggestedProtection } from '#lib/logic/progress.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import HintCard from '#lib/ui/HintCard.svelte';
+	import Silhouette from '#lib/ui/Silhouette.svelte';
+	import { itemKnown } from '#lib/logic/guide.ts';
 	import AreaPicker from '#lib/ui/AreaPicker.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { wake } from '#lib/ui/wake.svelte.ts';
 	import { to } from '#lib/ui/nav.ts';
 
-	const SHOW = 5;
+	const WAITING = 4;
 	let picker = $state(false);
 	let more = $state(false);
+	// The thing in reach that is offered: the most worthwhile one, or one the player brought forward.
+	let chosen = $state<string | undefined>(undefined);
 	let openMaybe = $state(false);
 	let openLater = $state(false);
+	// Everything beyond this place waits folded under Further.
+	let further = $state(false);
 
 	const p = $derived(app.profile);
 	const focus = $derived(app.settings.focus);
@@ -54,17 +60,27 @@
 	const elsewhere = $derived(suggestions(p, { notArea: areaId, filter: (i) => inFocus(i, tracked), limit: 3 }));
 	const next = $derived(whereNext(p, tracked));
 	const left = $derived(view.tally.total - view.tally.done);
-
-	// A new area starts with a short list again.
-	$effect.pre(() => {
-		void areaId;
-		more = openMaybe = openLater = false;
-	});
-
+	const offered = $derived(view.reachable.find((r) => r.item.id === chosen) ?? view.reachable[0]);
+	const waiting = $derived(view.reachable.filter((r) => r !== offered));
 	const areaLabel = (id: AreaId) => {
 		const a = AREA_BY_ID.get(id)!;
 		return areaKnown(a, 0, p) ? a.name : 'Undiscovered area';
 	};
+	// With nothing to offer here, what lies further is the answer, so it opens by itself.
+	const furtherOpen = $derived(further || !offered);
+	const furtherNote = $derived(
+		[next[0] && `most in reach: ${areaLabel(next[0].area.id)}`, view.maybe.length && `${view.maybe.length} maybe here`, view.later.length && `${view.later.length} for later`]
+			.filter(Boolean)
+			.join(' · ')
+	);
+
+	// A new area starts with a short list again.
+	$effect.pre(() => {
+		void areaId;
+		more = openMaybe = openLater = further = false;
+		chosen = undefined;
+	});
+
 </script>
 
 <TopBar title="Here" />
@@ -80,7 +96,7 @@
 		</section>
 	{/if}
 
-	{#if !p.setupDone && !p.log?.length}
+	{#if p.lift && !p.setupDone && !p.log?.length}
 		<div class="card banner setup">
 			<a class="banner-link grow" href={to.setup()}>
 				<Icon name="wand" />
@@ -91,31 +107,12 @@
 		</div>
 	{/if}
 
-	<section class="card where" aria-label="Where you are">
-		<div class="row">
-			<span class="pin"><Icon name="pin" size={26} /></span>
-			<div class="grow">
-				<div class="tiny faint">You are in</div>
-				<h1 class="area-name">{areaName}</h1>
-			</div>
+	<section class="where" aria-label="Where you are">
+		<div class="row place">
+			<h1 class="area-name dream-name grow">{areaName}</h1>
 			<button class="btn" onclick={() => (picker = true)}>Change</button>
 		</div>
-		{#if known}<p class="small muted">{view.area.summary}</p>{:else}<button class="chip small-chip" onclick={() => app.setReveal(revealKey.area(view.area.id), 2)}><Icon name="eye" size={14} />Show area name</button>{/if}
-		<div class="row prog">
-			<span class="bar grow"><span style:width="{view.tally.total ? (view.tally.done / view.tally.total) * 100 : 0}%"></span></span>
-			<span class="small muted">{view.tally.done}/{view.tally.total}{tracked ? ' tracked' : ''}</span>
-		</div>
-		<div class="row toggles">
-			<button class="chip" aria-pressed={app.settings.follow} onclick={() => app.updateSettings({ follow: !app.settings.follow })} title="Move here automatically when you mark something">
-				<Icon name="follow" size={16} />Follow me
-			</button>
-			{#if wake.supported}
-				<button class="chip" aria-pressed={app.settings.keepAwake} onclick={() => app.updateSettings({ keepAwake: !app.settings.keepAwake })}>
-					<Icon name="sun" size={16} />Screen on
-				</button>
-			{/if}
-			<a class="chip" href={to.area(view.area.id)}><Icon name="map" size={16} />Area</a>
-		</div>
+		{#if !known}<button class="chip small-chip" onclick={() => app.setReveal(revealKey.area(view.area.id), 2)}><Icon name="eye" size={14} />Show area name</button>{/if}
 	</section>
 
 	<QuickFind />
@@ -127,7 +124,7 @@
 	{#if unlock}
 		<section class="card unlock" aria-label="New paths">
 			<div class="row">
-				<span class="spark"><Icon name="sparkle" size={22} /></span>
+				<span class="spark lit"><Icon name="sparkle" size={22} /></span>
 				<div class="grow">
 					<strong>{unlock.item.name} opened new paths</strong>
 					<div class="small muted">
@@ -147,6 +144,37 @@
 			<div class="tiny faint">Tap an area to see what is in reach there.</div>
 		</section>
 	{/if}
+
+	<section class="offer" aria-label="In reach here">
+		{#if offered}
+			{#key offered.item.id}
+				<HintCard item={offered.item} status={offered.status} reasons={offered.reasons} feature />
+			{/key}
+			{#if waiting.length}
+				<div class="waiting">
+					{#each waiting.slice(0, WAITING) as r (r.item.id)}
+						<button class="wait" onclick={() => (chosen = r.item.id)} aria-label={`Bring forward: ${displayName(r.item, 0, p)}`} title={displayName(r.item, 0, p)}>
+							<Silhouette item={r.item} size={48} known={itemKnown(r.item, 0, p)} />
+						</button>
+					{/each}
+					<span class="small muted grow">{waiting.length} more in reach</span>
+					<button class="chip" aria-expanded={more} onclick={() => (more = !more)}>{more ? 'Fewer' : 'Show all'}</button>
+				</div>
+				{#if more}
+					<div class="stack">
+						{#each waiting as r (r.item.id)}
+							<HintCard item={r.item} status={r.status} reasons={r.reasons} />
+						{/each}
+					</div>
+				{/if}
+			{/if}
+		{:else}
+			<div class="card empty">
+				{left ? `Nothing ${tracked ? 'you track ' : ''}is in reach here right now.` : `You have done everything ${tracked ? 'you track ' : ''}here.`}
+				{#if next.length}<br />Try one of the areas below.{/if}
+			</div>
+		{/if}
+	</section>
 
 	{#if view.pnrs.length || view.choices.length || globalWarns.length}
 		<div class="section-title"><span>Heads-up</span></div>
@@ -174,69 +202,67 @@
 
 	{#if tracking}
 		<TrackScope />
-	{:else}
-		<a class="card track-cta" href={to.tracker()}>
-			<Icon name="grid" />
-			<span class="grow small"><strong>Only care about some things?</strong> Pick what to track (e.g. bosses and charms) and Here shows just that.</span>
-			<Icon name="chevron" size={18} />
-		</a>
 	{/if}
 
-	<div class="section-title"><span>In reach here</span><span class="tiny">{view.reachable.length}</span></div>
-	{#if view.reachable.length}
-		<div class="stack">
-			{#each more ? view.reachable : view.reachable.slice(0, SHOW) as r (r.item.id)}
-				<HintCard item={r.item} status={r.status} reasons={r.reasons} />
-			{/each}
-		</div>
-		{#if view.reachable.length > SHOW}
-			<button class="btn block" onclick={() => (more = !more)}>{more ? 'Show fewer' : `Show ${view.reachable.length - SHOW} more`}</button>
-		{/if}
-	{:else}
-		<div class="card empty">
-			{left ? `Nothing ${tracked ? 'you track ' : ''}is in reach here right now.` : `You have done everything ${tracked ? 'you track ' : ''}here.`}
-			{#if next.length}<br />Try one of the areas below.{/if}
-		</div>
-	{/if}
-
-	{#if view.maybe.length}
-		<button class="row group-head" onclick={() => (openMaybe = !openMaybe)} aria-expanded={openMaybe}>
-			<span class="grow">Maybe reachable here</span><span class="badge">{view.maybe.length}</span><Icon name={openMaybe ? 'down' : 'chevron'} size={16} />
+	<div class="row toggles" aria-label="While you play" role="group">
+		<button class="chip" aria-pressed={app.settings.follow} onclick={() => app.updateSettings({ follow: !app.settings.follow })} title="Move here automatically when you mark something">
+			<Icon name="follow" size={16} />Follow me
 		</button>
-		{#if openMaybe}
-			<div class="stack">{#each view.maybe as r (r.item.id)}<HintCard item={r.item} status={r.status} />{/each}</div>
+		{#if wake.supported}
+			<button class="chip" aria-pressed={app.settings.keepAwake} onclick={() => app.updateSettings({ keepAwake: !app.settings.keepAwake })}>
+				<Icon name="sun" size={16} />Screen on
+			</button>
 		{/if}
-	{/if}
+		<a class="chip" href={to.area(view.area.id)}><Icon name="map" size={16} />Area</a>
+	</div>
 
-	{#if view.later.length}
-		<button class="row group-head" onclick={() => (openLater = !openLater)} aria-expanded={openLater}>
-			<span class="grow">Come back later</span><span class="badge">{view.later.length}</span><Icon name={openLater ? 'down' : 'chevron'} size={16} />
+	{#if next.length || elsewhere.length || view.maybe.length || view.later.length}
+		<button class="row further" aria-expanded={furtherOpen} onclick={() => (further = !furtherOpen)}>
+			<span class="grow"><span class="further-label">Further</span>{#if furtherNote}<span class="small muted further-note">{furtherNote}</span>{/if}</span>
+			<Icon name={furtherOpen ? 'down' : 'chevron'} size={16} />
 		</button>
-		{#if openLater}
-			<div class="stack">{#each view.later as r (r.item.id)}<HintCard item={r.item} status={r.status} />{/each}</div>
+	{/if}
+
+	{#if furtherOpen}
+		{#if view.maybe.length}
+			<button class="row group-head" onclick={() => (openMaybe = !openMaybe)} aria-expanded={openMaybe}>
+				<span class="grow">Maybe reachable here</span><span class="badge">{view.maybe.length}</span><Icon name={openMaybe ? 'down' : 'chevron'} size={16} />
+			</button>
+			{#if openMaybe}
+				<div class="stack">{#each view.maybe as r (r.item.id)}<HintCard item={r.item} status={r.status} />{/each}</div>
+			{/if}
 		{/if}
-	{/if}
 
-	{#if next.length}
-		<div class="section-title"><span>Where next</span><span class="tiny">most in reach</span></div>
-		<div class="list">
-			{#each next as a (a.area.id)}
-				<button class="link-row" onclick={() => app.setHere(a.area.id)}>
-					<Icon name="compass" size={20} />
-					<span class="grow">{areaKnown(a.area, 0, p) ? a.area.name : 'Undiscovered area'}</span>
-					<span class="badge">{a.reachable} in reach</span>
-				</button>
-			{/each}
-		</div>
-	{/if}
+		{#if view.later.length}
+			<button class="row group-head" onclick={() => (openLater = !openLater)} aria-expanded={openLater}>
+				<span class="grow">Come back later</span><span class="badge">{view.later.length}</span><Icon name={openLater ? 'down' : 'chevron'} size={16} />
+			</button>
+			{#if openLater}
+				<div class="stack">{#each view.later as r (r.item.id)}<HintCard item={r.item} status={r.status} />{/each}</div>
+			{/if}
+		{/if}
 
-	{#if elsewhere.length}
-		<div class="section-title"><span>Worth a trip</span><span class="tiny">elsewhere</span></div>
-		<div class="stack">
-			{#each elsewhere as s (s.item.id)}
-				<HintCard item={s.item} status={s.status} reasons={s.reasons} showArea />
-			{/each}
-		</div>
+		{#if next.length}
+			<div class="section-title"><span>Where next</span><span class="tiny">most in reach</span></div>
+			<div class="list">
+				{#each next as a (a.area.id)}
+					<button class="link-row" onclick={() => app.setHere(a.area.id)}>
+						<Icon name="compass" size={20} />
+						<span class="grow">{areaKnown(a.area, 0, p) ? a.area.name : 'Undiscovered area'}</span>
+						<span class="badge">{a.reachable} in reach</span>
+					</button>
+				{/each}
+			</div>
+		{/if}
+
+		{#if elsewhere.length}
+			<div class="section-title"><span>Worth a trip</span><span class="tiny">elsewhere</span></div>
+			<div class="stack">
+				{#each elsewhere as s (s.item.id)}
+					<HintCard item={s.item} status={s.status} reasons={s.reasons} showArea />
+				{/each}
+			</div>
+		{/if}
 	{/if}
 
 	{#if !app.durable}
@@ -247,8 +273,7 @@
 <AreaPicker bind:open={picker} focus={tracked} />
 
 <style>
-	.banner,
-	.track-cta {
+	.banner {
 		display: flex;
 		align-items: center;
 		gap: 12px;
@@ -288,29 +313,67 @@
 	.where {
 		display: flex;
 		flex-direction: column;
-		gap: 10px;
-		background:
-			radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 60%),
-			var(--surface);
+		gap: 12px;
+		padding: 6px 2px 2px;
 	}
-	.where p {
-		margin: 0;
-	}
-	.pin {
-		color: var(--accent-strong);
-		display: grid;
-		filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 50%, transparent));
+	.place {
+		align-items: flex-end;
+		gap: 12px;
 	}
 	.area-name {
-		font-size: 1.45rem;
-		line-height: 1.15;
-	}
-	.prog .bar {
-		height: 8px;
+		font-size: 2.1rem;
+		line-height: 1.05;
+		color: var(--accent-strong);
+		text-wrap: balance;
 	}
 	.toggles {
 		flex-wrap: wrap;
 		gap: 8px;
+		padding-top: 4px;
+	}
+	.further {
+		width: 100%;
+		min-height: 52px;
+		padding: 8px 4px;
+		gap: 10px;
+		border: 0;
+		border-top: 1px solid var(--line);
+		border-radius: 0;
+		background: none;
+		color: var(--text);
+		text-align: left;
+	}
+	.further-label {
+		display: block;
+		font-family: var(--font-dream);
+		font-size: 1.15rem;
+		font-style: italic;
+		color: var(--accent-strong);
+	}
+	.further-note {
+		display: block;
+	}
+	.offer {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+	.waiting {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		flex-wrap: wrap;
+		padding: 0 2px;
+	}
+	.wait {
+		display: grid;
+		border-radius: 50%;
+	}
+	.wait:hover :global(.plate) {
+		border-color: var(--locked);
+	}
+	.wait:active {
+		transform: scale(0.96);
 	}
 	.small-chip {
 		align-self: flex-start;
@@ -321,9 +384,10 @@
 		display: flex;
 		flex-direction: column;
 		gap: 10px;
-		border-color: color-mix(in srgb, var(--gold) 45%, var(--line));
+		/* What a mark opened: essence, the light of found things. Gold stays for what was earned. */
+		border-color: color-mix(in srgb, var(--essence) 30%, var(--line-2));
 		background:
-			radial-gradient(100% 120% at 0% 0%, color-mix(in srgb, var(--gold) 12%, transparent), transparent 60%),
+			radial-gradient(100% 120% at 0% 0%, color-mix(in srgb, var(--essence) 8%, transparent), transparent 60%),
 			var(--surface);
 	}
 	.ready-card {
@@ -356,6 +420,9 @@
 	.spark {
 		color: var(--gold);
 		display: grid;
+	}
+	.spark.lit {
+		color: var(--essence);
 	}
 	.chips.wrap {
 		flex-wrap: wrap;

@@ -3,13 +3,16 @@
 	import { spoil } from '#lib/ui/spoil.svelte.ts';
 	import { app } from '#lib/store/app.svelte.ts';
 	import { achievementSummary, achievementProgress, globalAchievements, completion, ACHIEVEMENT_STATUS_LABEL, type AchievementStatus } from '#lib/logic/evaluate.ts';
-	import { achievementName, achievementKnown, achievementVeiled } from '#lib/logic/guide.ts';
+	import { achievementName, achievementKnown, achievementVeiled, itemKnown } from '#lib/logic/guide.ts';
+	import type { AchievementDef } from '#lib/data/types.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
+	import Silhouette from '#lib/ui/Silhouette.svelte';
+	import { achievementPicture } from '#lib/ui/art.ts';
 	import { to } from '#lib/ui/nav.ts';
 	import TrackScope from '#lib/ui/TrackScope.svelte';
 	import { trackView } from '#lib/ui/track.svelte.ts';
-	import { achievementInFocus } from '#lib/logic/companion.ts';
+	import { achievementInFocus, achievementItems } from '#lib/logic/companion.ts';
 
 	type F = 'all' | 'unlocked' | 'open' | 'ready' | 'locked' | 'other';
 	let filter = $state<F>('all');
@@ -46,7 +49,13 @@
 		}
 		return out;
 	});
-	const badge: Record<AchievementStatus, string> = { unlocked: 'done', ready: 'gold', available: '', locked: '', 'separate-run': 'warn', missed: 'danger' };
+	// Gold only for what is earned; the rest stay plain so nothing shouts.
+	const badge: Record<AchievementStatus, string> = { unlocked: 'gold', ready: 'ready', available: '', locked: '', 'separate-run': '', missed: '' };
+	// Same rule as the Tracker tiles: a picture only once its name and first item are known.
+	const pic = (a: AchievementDef) => {
+		const first = achievementItems(a)[0];
+		return achievementPicture(a, achievementKnown(a, spoil.level, app.profile) && (!first || itemKnown(first, spoil.level, app.profile)));
+	};
 </script>
 
 <TopBar title="Achievements" />
@@ -54,11 +63,10 @@
 <main class="page">
 	<TrackScope hidden={outside} />
 	<div class="spoil-row"><SpoilerToggle bind:level={spoil.level} /></div>
-	<div class="card head">
-		<div><strong class="big">{sum.unlocked}</strong><span class="muted"> / 63 on {app.profile.name}</span></div>
-		{#if app.profiles.length > 1}<div class="small muted">{glob.size} / 63 across all {app.profiles.length} profiles</div>{/if}
+	<div class="head">
+		<p class="count"><strong>{sum.unlocked}</strong> of 63 on {app.profile.name}{#if app.profiles.length > 1}<span class="muted">&nbsp;· {glob.size} across all {app.profiles.length} profiles</span>{/if}</p>
 		<div class="bar"><span style:width="{(sum.unlocked / 63) * 100}%"></span></div>
-		<p class="tiny faint">Tap the box to confirm an achievement once the game shows it. “Confirm” means the tracker thinks you have earned it.</p>
+		<p class="tiny faint">Tap the circle to confirm an achievement once the game shows it. “Confirm” means the tracker thinks you have earned it.</p>
 	</div>
 
 	<div class="chips filters" role="group" aria-label="Filter">
@@ -76,11 +84,13 @@
 				{@const others = (glob.get(a.id) ?? []).filter((n) => n !== app.profile.name)}
 				{@const shown = achievementKnown(a, spoil.level, app.profile)}
 				{@const veiled = achievementVeiled(a, spoil.level, app.profile)}
+				{@const art = pic(a)}
 				<div class="ach" class:dim={status === 'missed'}>
-					<button class="check" class:on={unlocked} aria-pressed={unlocked} aria-label={`${unlocked ? 'Unconfirm' : 'Confirm'} ${achievementName(a, spoil.level, app.profile)}`} onclick={() => app.setAchievement(a.id, !unlocked, a.name)}>
+					<button class="check" class:on={unlocked} class:ready={status === 'ready'} aria-pressed={unlocked} aria-label={`${unlocked ? 'Unconfirm' : 'Confirm'} ${achievementName(a, spoil.level, app.profile)}`} onclick={() => app.setAchievement(a.id, !unlocked, a.name)}>
 						{#if unlocked}<Icon name="check" />{/if}
 					</button>
 					<a class="main" href={to.achievement(a.id)}>
+						<Silhouette src={art} icon="trophy" size={40} known={!!art} found={unlocked || status === 'ready'} earned={unlocked} />
 						<span class="text">
 							<span class="name">{achievementName(a, spoil.level, app.profile)}</span>
 							<span class="sub">{shown ? a.condition : veiled ? 'Open it for a hint.' : a.hint}</span>
@@ -90,9 +100,9 @@
 						</span>
 						<span class="meta">
 							{#if status !== 'unlocked' && status !== 'available'}<span class="badge {badge[status]}">{ACHIEVEMENT_STATUS_LABEL[status]}</span>{/if}
-							{#if others.length && !unlocked}<span class="badge done" title={`Unlocked on ${others.join(', ')}`}>other save</span>{/if}
+							{#if others.length && !unlocked}<span class="badge" title={`Unlocked on ${others.join(', ')}`}>other save</span>{/if}
 							{#if a.excludes?.length}<span title="Exclusive with another achievement"><Icon name="fork" size={14} /></span>{/if}
-							{#if a.missable}<span class="badge warn" title="Missable">!</span>{/if}
+							{#if a.missable}<span class="badge warn" title="Missable" aria-label="Can be missed"><Icon name="warning" size={12} /></span>{/if}
 						</span>
 					</a>
 				</div>
@@ -110,9 +120,18 @@
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
+		padding: 2px 2px 0;
 	}
-	.big {
-		font-size: 1.6rem;
+	.count {
+		margin: 0;
+		color: var(--muted);
+	}
+	.count strong {
+		color: var(--text);
+		font-variant-numeric: tabular-nums;
+	}
+	.head .bar {
+		height: 4px;
 	}
 	.filters {
 		margin-top: 12px;
@@ -126,7 +145,7 @@
 		display: grid;
 		place-items: center;
 		position: relative;
-		color: #1b1406;
+		color: var(--on-gold);
 	}
 	.check::before {
 		content: '';
@@ -135,6 +154,9 @@
 		height: 28px;
 		border-radius: 50%;
 		border: 2px solid var(--locked);
+	}
+	.check.ready::before {
+		border-color: color-mix(in srgb, var(--gold) 60%, transparent);
 	}
 	.check.on::before {
 		background: var(--gold);
@@ -148,7 +170,7 @@
 		min-width: 0;
 		display: flex;
 		align-items: center;
-		gap: 8px;
+		gap: 12px;
 		padding: 8px 12px 8px 0;
 		color: var(--text);
 	}

@@ -7,23 +7,32 @@
 	import { itemStatus, missingReqs, completionFor, STATUS_LABEL, type ItemStatus } from '#lib/logic/evaluate.ts';
 	import { canAskName, categoryOf, displayName, guideText, itemKnown, nameOnly, revealKey } from '#lib/logic/guide.ts';
 	import { itemPoints } from './art.ts';
-	import Picture from './Picture.svelte';
 	import Icon from './Icon.svelte';
 	import Missing from './Missing.svelte';
 	import ItemMap from './ItemMap.svelte';
 	import Loadout from './Loadout.svelte';
 	import FollowUps from './FollowUps.svelte';
 	import Ladder from './Ladder.svelte';
+	import Silhouette from './Silhouette.svelte';
+	import { whisperFragments } from '#lib/data/whispers.ts';
 	import { hasLoadout } from '#lib/logic/loadout.ts';
 	import { to } from './nav.ts';
 
 	/**
-	 * One thing to do, with a spoiler ladder: closed (area only) → hint → full guide with the map.
+	 * One thing to do, with a spoiler ladder: closed (area only) → whisper → hint → full guide with the map.
 	 * The ladder is remembered per thing on the profile, so it opens the same everywhere; Hide goes
 	 * straight back to spoiler-free. The name shows once the ladder (or the page) reveals it; for
 	 * anything but a big story spoiler, tapping the hidden name shows only the name, without the hint.
 	 */
-	let { item, status: given, reasons = [], showArea = false, flat = false }: { item: ItemDef; status?: ItemStatus; reasons?: string[]; showArea?: boolean; flat?: boolean } = $props();
+	let {
+		item,
+		status: given,
+		reasons = [],
+		showArea = false,
+		flat = false,
+		feature = false
+	}: { item: ItemDef; status?: ItemStatus; reasons?: string[]; showArea?: boolean; flat?: boolean; feature?: boolean } = $props();
+	// `feature`: the one thing Here offers, centred on a large plate.
 
 	const level = $derived(app.reveal(item.id));
 	const setLevel = (l: SpoilerLevel) => app.setReveal(item.id, l);
@@ -37,6 +46,8 @@
 	const catName = $derived(categoryOf(item, spoil.level, app.profile));
 	const area = $derived(AREA_BY_ID.get(item.area)!);
 	const guide = $derived(guideText(item, level));
+	const heard = $derived(app.reveal(revealKey.whisper(item.id)) > 0);
+	const whisper = $derived({ heard, hear: () => app.setReveal(revealKey.whisper(item.id), 1) });
 	const pct = $derived(completionFor(item.id).reduce((s, c) => (c.rule.kind === 'count' ? s : s + c.percent), 0));
 	const missing = $derived(status === 'locked' || status === 'uncertain' ? missingReqs(item.requires, app.profile) : []);
 	const areaMissing = $derived(status === 'locked' || status === 'uncertain' ? missingReqs(area.requires, app.profile) : []);
@@ -49,9 +60,9 @@
 	);
 </script>
 
-<article class="hint" class:flat class:done>
+<article class="hint" class:flat class:done class:feature>
 	<div class="top">
-		<a class="art" href={to.item(item.id)} aria-label={`Details for ${name}`}><Picture {item} size={44} show={known} /></a>
+		<a class="art" href={to.item(item.id)} aria-label={`Details for ${name}`}><Silhouette {item} size={feature ? 104 : 52} {known} found={done} lit={done || heard || level > 0} /></a>
 		<div class="title">
 			{#if askName}
 				<button class="name ask" onclick={() => app.setReveal(revealKey.name(item.id), 1)} aria-label={`Show the name of this ${name.replace(/^Undiscovered /, '')}`}>{name}<Icon name="eye" size={14} /></button>
@@ -61,8 +72,8 @@
 			<span class="sub">{sub}</span>
 		</div>
 		<div class="badges">
-			{#if pct}<span class="badge gold" title="Counts toward 112%">{pct}%</span>{/if}
-			{#if item.missable && !done}<span class="badge warn" title="Can be missed">!</span>{/if}
+			{#if pct}<span class="badge" class:gold={done} title="Counts toward 112%">{pct}%</span>{/if}
+			{#if item.missable && !done}<span class="badge warn" title="Can be missed" aria-label="Can be missed"><Icon name="warning" size={12} /></span>{/if}
 		</div>
 	</div>
 
@@ -70,10 +81,16 @@
 		<div class="reasons">{#each reasons as r (r)}<span>{r}</span>{/each}</div>
 	{/if}
 
-	<div class="guide" class:open={level > 0}>
-		<span class="dots" aria-hidden="true"><i class:on={level >= 0}></i><i class:on={level >= 1}></i><i class:on={level >= 2}></i></span>
-		<p>{guide.text}</p>
+	{#if !(feature && level === 0 && !heard)}
+	<div class="guide" class:open={level > 0 || heard}>
+		<span class="dots" aria-hidden="true"><i class:on={true}></i><i class:on={heard || level >= 1}></i><i class:on={level >= 1}></i><i class:on={level >= 2}></i></span>
+		{#if level === 0 && heard}
+			<p class="whisper"><span class="sr-only">Whisper: </span>{#each whisperFragments(item) as f, i (i)}<span class="frag" style:--i={i}>…{f}…</span>{' '}{/each}</p>
+		{:else}
+			<p>{guide.text}</p>
+		{/if}
 	</div>
+	{/if}
 	{#if level === 2}
 		{#if item.boss}<p class="small extra"><strong>Fight:</strong> {item.boss.encounter}</p>{/if}
 		{#if item.missable && !done}<p class="small extra warn-text"><Icon name="warning" size={14} /> {item.missable}</p>{/if}
@@ -102,7 +119,7 @@
 			<Icon name={done ? 'check' : max > 1 ? 'plus' : 'check'} size={18} />
 			{done ? 'Done' : max > 1 ? (item.levels?.[lvl] ?? 'Next level') : 'Got it'}
 		</button>
-		<Ladder {level} set={setLevel} what={name} named={onlyName} />
+		<Ladder {level} set={setLevel} what={name} named={onlyName} {whisper} />
 		<span class="grow"></span>
 		{#if status !== 'available' && status !== 'partial' && status !== 'done'}<span class="badge">{STATUS_LABEL[status]}</span>{/if}
 	</div>
@@ -110,6 +127,7 @@
 
 <style>
 	.hint {
+		position: relative;
 		background: var(--surface);
 		border: 1px solid var(--line);
 		border-radius: var(--radius);
@@ -117,6 +135,92 @@
 		display: flex;
 		flex-direction: column;
 		gap: 8px;
+	}
+	.hint.feature {
+		padding: 20px 16px 16px;
+		gap: 12px;
+		border-color: var(--line-2);
+		border-radius: 22px;
+		text-align: center;
+	}
+	.feature .top {
+		flex-direction: column;
+		gap: 12px;
+	}
+	.feature .art {
+		flex-basis: auto;
+	}
+	.feature .title {
+		align-items: center;
+		max-width: 100%;
+	}
+	.feature .name {
+		font-size: 1.08rem;
+		white-space: normal;
+	}
+	.feature .ask {
+		align-self: center;
+	}
+	.feature .badges {
+		position: absolute;
+		top: 14px;
+		right: 14px;
+	}
+	.feature .reasons,
+	.feature .actions {
+		justify-content: center;
+	}
+	.feature .guide {
+		justify-content: center;
+	}
+	.feature .guide p {
+		flex: 0 1 auto;
+		max-width: 34ch;
+	}
+	.feature .dots {
+		display: none;
+	}
+	.whisper .frag {
+		display: inline-block;
+		animation: surface 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+		animation-delay: calc(var(--i) * 320ms);
+	}
+	/* A whisper surfaces out of the dark, one fragment after another. */
+	@keyframes surface {
+		from {
+			opacity: 0;
+			filter: blur(5px);
+			transform: translateY(3px);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.whisper .frag {
+			animation: none;
+		}
+	}
+	/* On the featured card Hide is only its icon, so the ladder keeps to one row. */
+	.feature .actions :global(.step.hide) {
+		position: relative;
+		padding: 0;
+		width: 40px;
+		justify-content: center;
+	}
+	/* The circle is 40px; the place to tap is the full 48px. */
+	.feature .actions :global(.step.hide)::after {
+		content: '';
+		position: absolute;
+		/* 5px beyond the padding box, inside the 1px border: 48px in all. */
+		inset: -5px;
+		border-radius: 50%;
+	}
+	.feature .actions :global(.step.hide .txt) {
+		display: none;
+	}
+	.feature .whisper {
+		font-size: 1.3rem;
+	}
+	.feature .actions .grow {
+		display: none;
 	}
 	.hint.flat {
 		background: none;
@@ -130,11 +234,8 @@
 	}
 	.art {
 		flex: 0 0 52px;
-		height: 52px;
-		border-radius: 12px;
 		display: grid;
-		place-items: center;
-		background: radial-gradient(circle at 50% 40%, var(--surface-3), var(--surface-2));
+		border-radius: 50%;
 		color: var(--accent);
 	}
 	.title {
@@ -210,7 +311,7 @@
 		background: var(--surface-3);
 	}
 	.dots i.on {
-		background: var(--accent);
+		background: var(--essence);
 	}
 	.extra {
 		margin: 0;
@@ -244,13 +345,16 @@
 		background: var(--surface-2);
 	}
 	.got {
-		background: color-mix(in srgb, var(--done) 16%, var(--surface-2));
-		border-color: color-mix(in srgb, var(--done) 45%, var(--line));
-		color: var(--done);
+		background: transparent;
+		border-color: color-mix(in srgb, var(--essence) 34%, var(--line-2));
+		color: var(--essence);
+	}
+	.got:active {
+		background: color-mix(in srgb, var(--essence) 10%, transparent);
 	}
 	.got.on {
 		background: var(--done);
-		color: #06140e;
+		color: var(--on-light);
 	}
 	.grow {
 		flex: 1;

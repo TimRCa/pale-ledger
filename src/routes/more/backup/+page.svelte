@@ -70,7 +70,7 @@
 		<label class="btn block" for="file"><Icon name="upload" />Choose backup file</label>
 		{#if error}<p class="small err">{error}</p>{/if}
 		{#if pending}
-			<div class="card inner small">
+			<div class="inner small stack">
 				<p><strong>{pending.profiles.length} profile{pending.profiles.length > 1 ? 's' : ''}</strong>: {pending.profiles.map((p) => p.name).join(', ')}</p>
 				{#if pending.exportedAt}<p class="muted">Exported {new Date(pending.exportedAt).toLocaleString()}</p>{/if}
 				<div class="row">
@@ -89,7 +89,12 @@
 		color: var(--danger);
 	}
 	.inner {
-		background: var(--surface-2);
+		gap: 8px;
+		padding-top: 12px;
+		border-top: 1px solid var(--line-2);
+	}
+	.inner p {
+		margin: 0;
 	}
 	.grow {
 		flex: 1;

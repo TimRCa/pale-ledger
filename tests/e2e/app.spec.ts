@@ -100,10 +100,17 @@ test('Here follows the player and opens hints step by step', async ({ page }) =>
 	await expect(page.getByRole('heading', { name: 'Greenpath' })).toBeVisible();
 	await expect(page.getByText(/This session|Welcome back/)).toHaveCount(0);
 	const card = page.locator('article.hint').first();
+	// The first step is a whisper: a few fragments, never the answer.
+	await expect(card.getByRole('button', { name: /^Hint for/ })).toHaveCount(0);
+	await card.getByRole('button', { name: /^Whisper for/ }).click();
+	await expect(card.locator('p.whisper')).toBeVisible();
 	await card.getByRole('button', { name: /^Hint for/ }).click();
 	// From the hint straight back to spoiler-free, without the full guide.
 	await card.getByRole('button', { name: /^Hide again/ }).click();
 	await expect(card.getByRole('button', { name: /^Full guide for/ })).toHaveCount(0);
+	// Hiding takes the whisper back too.
+	await expect(card.getByRole('button', { name: /^Whisper for/ })).toBeVisible();
+	await card.getByRole('button', { name: /^Whisper for/ }).click();
 	await card.getByRole('button', { name: /^Hint for/ }).click();
 	await card.getByRole('button', { name: /^Full guide for/ }).click();
 	await expect(card.getByRole('button', { name: /^Hide again/ })).toBeVisible();
@@ -114,6 +121,20 @@ test('Here follows the player and opens hints step by step', async ({ page }) =>
 	await page.getByRole('button', { name: 'Change' }).click();
 	await page.getByRole('dialog', { name: 'Where are you?' }).getByRole('button', { name: /Forgotten Crossroads/ }).click();
 	await expect(page.getByRole('heading', { name: 'Forgotten Crossroads' })).toBeVisible();
+});
+
+test('Here offers one thing at a time, brings a waiting one forward, and folds the rest under Further', async ({ page }) => {
+	await played(page);
+	const offer = page.getByRole('region', { name: 'In reach here' });
+	await expect(offer.locator('article.hint')).toHaveCount(1);
+	const wait = offer.getByRole('button', { name: /^Bring forward: / }).first();
+	const name = (await wait.getAttribute('aria-label'))!.replace('Bring forward: ', '');
+	await wait.click();
+	await expect(offer.locator('article.hint .name')).toHaveText(name);
+	// Everything beyond this place waits, folded.
+	await expect(page.getByText('Where next')).toHaveCount(0);
+	await page.getByRole('button', { name: /^Further/ }).click();
+	await expect(page.getByText('Where next')).toBeVisible();
 });
 
 test('tracker shows a chosen subset and marks from a tile', async ({ page }) => {
@@ -370,8 +391,8 @@ test('a first playthrough hides even harmless names, and one tap shows only the 
 	await expect(card.locator('.name')).toContainText('Undiscovered');
 	await card.getByRole('button', { name: /^Show the name of this/ }).click();
 	await expect(card.locator('a.name')).not.toContainText('Undiscovered');
-	// Only the name: the hint is still closed, and Hide takes the name back.
-	await expect(card.getByRole('button', { name: /^Hint for/ })).toBeVisible();
+	// Only the name: the whisper is still unheard, and Hide takes the name back.
+	await expect(card.getByRole('button', { name: /^Whisper for/ })).toBeVisible();
 	await page.reload();
 	await expect(page.locator('article.hint').first().locator('a.name')).not.toContainText('Undiscovered');
 	await page.locator('article.hint').first().getByRole('button', { name: /^Hide again/ }).click();

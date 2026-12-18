@@ -55,7 +55,8 @@
 		<div class="list">
 			{#each areas as h (h.id)}
 				{@const a = AREA_BY_ID.get(h.id as AreaId)!}
-				<a class="link-row" href={to.area(h.id)}><Icon name="map" size={18} /><span class="grow">{areaKnown(a, spoil.level, app.profile) || h.exact ? a.name : 'Undiscovered area'}</span><span class="small muted">Area</span></a>
+				{@const named = areaKnown(a, spoil.level, app.profile) || h.exact}
+				<a class="link-row" href={to.area(h.id)}><Icon name="map" size={18} /><span class="grow" class:dream-name={named}>{named ? a.name : 'Undiscovered area'}</span><span class="small muted">Area</span></a>
 			{/each}
 		</div>
 	{/if}
@@ -74,7 +75,7 @@
 		<div class="list">
 			{#each achs as h (h.id)}
 				{@const a = ACHIEVEMENT_BY_ID.get(h.id)!}
-				<a class="link-row" href={to.achievement(h.id)}><Icon name="trophy" size={18} /><span class="grow">{h.exact ? a.name : achievementName(a, spoil.level, app.profile)}</span>{#if app.profile.achievements[a.id]}<span class="badge done">Unlocked</span>{/if}</a>
+				<a class="link-row" href={to.achievement(h.id)}><Icon name="trophy" size={18} /><span class="grow">{h.exact ? a.name : achievementName(a, spoil.level, app.profile)}</span>{#if app.profile.achievements[a.id]}<span class="badge gold">Unlocked</span>{/if}</a>
 			{/each}
 		</div>
 	{/if}
@@ -103,6 +104,10 @@
 	}
 	.search-box input:focus {
 		outline: none;
+	}
+	/* The clear button below replaces the browser's own. */
+	.search-box input::-webkit-search-cancel-button {
+		appearance: none;
 	}
 	.search-box button {
 		width: 44px;

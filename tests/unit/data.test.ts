@@ -270,6 +270,46 @@ describe('hints', async () => {
 	});
 });
 
+describe('whispers', async () => {
+	const { whisperFor, whisperFragments, whisperSource, WHISPER_IDS } = await import('../../src/lib/data/whispers');
+	const { hintFor } = await import('../../src/lib/data/hints');
+
+	it('every item has a whisper of its own or of its family, never just its place', () => {
+		for (const i of ITEMS) expect(whisperSource(i), i.id).not.toBe('fallback');
+	});
+
+	it('is a few short fragments', () => {
+		for (const i of ITEMS) {
+			const f = whisperFragments(i);
+			expect(f.length, i.id).toBeGreaterThanOrEqual(1);
+			expect(f.length, i.id).toBeLessThanOrEqual(3);
+			for (const x of f) expect(x.split(' ').length, `${i.id}: ${x}`).toBeLessThanOrEqual(9);
+		}
+	});
+
+	it('says less than the hint', () => {
+		for (const i of ITEMS) expect(whisperFragments(i).join(' ').length, i.id).toBeLessThan(hintFor(i).length);
+	});
+
+	it('never gives a number the hint does not', () => {
+		for (const i of ITEMS) {
+			const hint = hintFor(i);
+			for (const n of whisperFragments(i).join(' ').match(/\d+/g) ?? []) expect(hint, `${i.id}: ${n}`).toContain(n);
+		}
+	});
+
+	it('never names the item', () => {
+		for (const i of ITEMS) {
+			const w = whisperFor(i).toLowerCase();
+			for (const n of [i.name, ...(i.aliases ?? [])]) if (n.length > 4) expect(w, i.id).not.toContain(n.toLowerCase());
+		}
+	});
+
+	it('hand-written whispers only belong to items that exist', () => {
+		for (const id of WHISPER_IDS) expect(ITEM_BY_ID.has(id), id).toBe(true);
+	});
+});
+
 import { CHARM_INVENTORY_ORDER, inGameOrder, journalEntry } from '../../src/lib/data/index.ts';
 describe('in-game order', () => {
 	it('places each of the 40 charm slots exactly once', () => {

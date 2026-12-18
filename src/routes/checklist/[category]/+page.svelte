@@ -4,6 +4,7 @@
 	import type { CategoryId } from '#lib/data/types.ts';
 	import { app } from '#lib/store/app.svelte.ts';
 	import TopBar from '#lib/ui/TopBar.svelte';
+	import Icon from '#lib/ui/Icon.svelte';
 	import ItemList from '#lib/ui/ItemList.svelte';
 	import { to } from '#lib/ui/nav.ts';
 	import TrackScope from '#lib/ui/TrackScope.svelte';
@@ -32,7 +33,7 @@
 		{#if known}
 			<button class="info" onclick={() => (showInfo = !showInfo)} aria-expanded={showInfo}>
 				<span class="muted small">{cat.description}</span>
-				{#if showInfo}<span class="small scope">{cat.scope}</span>{:else}<span class="tiny faint">Scope ▾</span>{/if}
+				{#if showInfo}<span class="small scope">{cat.scope}</span>{:else}<span class="tiny faint more">Scope<Icon name="down" size={12} /></span>{/if}
 			</button>
 		{:else}
 			<p class="muted small">You have not come across this in the game yet. Switch to Hint below to see what it is.</p>
@@ -52,6 +53,11 @@
 		text-align: left;
 		width: 100%;
 		margin-bottom: 4px;
+	}
+	.more {
+		display: inline-flex;
+		align-items: center;
+		gap: 2px;
 	}
 	.scope {
 		color: var(--text);

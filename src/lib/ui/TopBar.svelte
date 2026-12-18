@@ -25,7 +25,8 @@
 		right: 0;
 		z-index: 20;
 		height: calc(var(--top-h) + var(--safe-t));
-		padding: var(--safe-t) 4px 0;
+		/* On wide screens the bar's contents keep to the page column (760px wide). */
+		padding: var(--safe-t) max(4px, calc(50% - 380px + 4px)) 0;
 		display: flex;
 		align-items: center;
 		gap: 4px;

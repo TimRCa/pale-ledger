@@ -37,7 +37,7 @@
 		{#if app.settings.groupBy === 'category'}
 			{#each cats as { c, t } (c.id)}
 				<a class="link-row" href={to.category(c.id)}>
-					<span class="ico" class:complete={t.done === t.total}><Icon name={categoryKnown(c.id, app.profile, spoil.level) ? c.icon : 'unknown'} /></span>
+					<span class="ico" class:complete={t.done === t.total}><Icon name={categoryKnown(c.id, app.profile, spoil.level) ? c.icon : 'unknown'} size={20} /></span>
 					<span class="grow">
 						<span class="row between"><span>{categoryName(c.id, spoil.level, app.profile)}</span><span class="muted small">{t.done}/{t.total}</span></span>
 						<span class="bar"><span style:width="{(t.done / t.total) * 100}%"></span></span>
@@ -47,7 +47,7 @@
 		{:else}
 			{#each areas as { a, t } (a.id)}
 				<a class="link-row" href={to.area(a.id)}>
-					<span class="ico" class:complete={t.done === t.total}><Icon name="map" /></span>
+					<span class="ico" class:complete={t.done === t.total}><Icon name="map" size={20} /></span>
 					<span class="grow">
 						<span class="row between"><span>{areaKnown(a, spoil.level, app.profile) ? a.name : 'Undiscovered area'}</span><span class="muted small">{t.done}/{t.total}</span></span>
 						<span class="bar"><span style:width="{(t.done / t.total) * 100}%"></span></span>
@@ -80,17 +80,33 @@
 		font-size: 0.85rem;
 		color: var(--muted);
 	}
+	/* The chosen grouping is an essence hairline, like a pressed chip. */
 	.seg button[aria-selected='true'] {
-		background: var(--accent);
-		color: #0b0f17;
+		background: color-mix(in srgb, var(--essence) 9%, var(--surface-2));
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--essence) 55%, var(--line-2));
+		color: var(--essence);
 		font-weight: 650;
 	}
+	/* Each group on a small dream plate; a finished group is lit. */
 	.ico {
-		color: var(--muted);
+		flex: 0 0 40px;
+		width: 40px;
+		height: 40px;
+		border-radius: 50%;
 		display: grid;
+		place-items: center;
+		color: var(--muted);
+		background: radial-gradient(circle at 50% 42%, var(--surface-3), var(--surface) 72%);
+		border: 1px solid var(--line-2);
 	}
 	.ico.complete {
-		color: var(--done);
+		color: var(--essence);
+		border-color: color-mix(in srgb, var(--essence) 30%, var(--line-2));
+		background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--essence) 16%, var(--surface-3)), var(--surface) 74%);
+		box-shadow: 0 6px 20px -8px var(--essence-glow);
+	}
+	.link-row .bar {
+		height: 4px;
 	}
 	.between {
 		justify-content: space-between;
