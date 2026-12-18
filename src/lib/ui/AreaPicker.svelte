@@ -65,9 +65,6 @@
 		font-size: 1.1rem;
 		line-height: 1.2;
 	}
-	.bar {
-		height: 4px;
-	}
 	/* Where you are: a pressed place, so an essence hairline rather than a fill. */
 	.here {
 		background: color-mix(in srgb, var(--essence) 7%, transparent);

@@ -352,7 +352,6 @@
 	}
 	.goal .bar {
 		grid-column: 1 / -1;
-		height: 4px;
 	}
 	.jump {
 		padding-top: 4px;

@@ -22,16 +22,55 @@
 		if (app.ready) void wake.set(app.settings.keepAwake);
 	});
 
+	const UPDATED = 'pl-updated';
+	/**
+	 * A new version installs in the background and takes over the page, but the page keeps running
+	 * the old code until it reloads, and an installed app resumed from the background never does.
+	 * So: look for a new version whenever the app comes back into view, and switch to it by
+	 * reloading, right away if the app has only just opened, otherwise the next time the player
+	 * looks away, so nothing moves under their thumb. Progress lives in IndexedDB and is saved
+	 * first.
+	 */
+	function watchForUpdates() {
+		const sw = navigator.serviceWorker;
+		const opened = Date.now();
+		let hadController = !!sw.controller;
+		let pending = false;
+		const apply = async () => {
+			(document.activeElement as HTMLElement | null)?.blur?.();
+			await app.flush().catch(() => {});
+			sessionStorage.setItem(UPDATED, '1');
+			location.reload();
+		};
+		sw.addEventListener('controllerchange', () => {
+			if (!hadController) {
+				hadController = true;
+				return;
+			}
+			if (Date.now() - opened < 8000 || document.visibilityState === 'hidden') void apply();
+			else pending = true;
+		});
+		document.addEventListener('visibilitychange', () => {
+			if (document.visibilityState === 'hidden') {
+				if (pending) void apply();
+			} else {
+				void sw.getRegistration().then((r) => r?.update()).catch(() => {});
+			}
+		});
+	}
+
 	onMount(() => {
 		install.listen();
-		app.init().catch((e) => (error = String(e)));
-		if ('serviceWorker' in navigator) {
-			let hadController = !!navigator.serviceWorker.controller;
-			navigator.serviceWorker.addEventListener('controllerchange', () => {
-				if (hadController) app.notify('App updated. Your progress is untouched.');
-				hadController = true;
-			});
-		}
+		app
+			.init()
+			.then(() => {
+				if (sessionStorage.getItem(UPDATED)) {
+					sessionStorage.removeItem(UPDATED);
+					app.notify('App updated. Your progress is untouched.');
+				}
+			})
+			.catch((e) => (error = String(e)));
+		if ('serviceWorker' in navigator) watchForUpdates();
 	});
 </script>
 

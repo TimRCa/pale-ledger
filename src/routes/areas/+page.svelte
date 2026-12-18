@@ -102,9 +102,6 @@
 	.left.all {
 		color: var(--essence);
 	}
-	.place .bar {
-		height: 4px;
-	}
 	.place.locked .name {
 		color: var(--muted);
 	}

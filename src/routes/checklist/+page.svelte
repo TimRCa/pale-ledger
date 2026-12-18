@@ -105,9 +105,6 @@
 		background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--essence) 16%, var(--surface-3)), var(--surface) 74%);
 		box-shadow: 0 6px 20px -8px var(--essence-glow);
 	}
-	.link-row .bar {
-		height: 4px;
-	}
 	.between {
 		justify-content: space-between;
 		margin-bottom: 6px;

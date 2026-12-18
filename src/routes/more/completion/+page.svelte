@@ -14,7 +14,7 @@
 <main class="page stack">
 	<section class="card stack">
 		<p class="count"><strong>{comp.percent}%</strong> of 112%{#if comp.percent < 112}<span class="muted">&nbsp;· {112 - comp.percent}% to go</span>{/if}</p>
-		<div class="bar thin"><span style:width="{(comp.percent / 112) * 100}%"></span></div>
+		<div class="bar"><span style:width="{(comp.percent / 112) * 100}%"></span></div>
 		<ul class="small rules">
 			<li>100% is the base game; the content packs add 12% (Grimm Troupe 6%, Lifeblood 1%, Godmaster 5%).</li>
 			<li>Charm variants share a slot and count once. Mask Shards count per full mask, Vessel Fragments per full vessel.</li>
@@ -32,7 +32,7 @@
 			<a class="link-row" href={to.category(c.category)}>
 				<span class="grow">
 					<span class="row between"><span>{categoryName(c.category, 0, app.profile)}</span><span class="badge" class:gold={c.done === c.total}>{c.done}/{c.total}%</span></span>
-					<span class="bar thin"><span style:width="{(c.done / c.total) * 100}%"></span></span>
+					<span class="bar"><span style:width="{(c.done / c.total) * 100}%"></span></span>
 				</span>
 			</a>
 		{/each}
@@ -47,9 +47,6 @@
 	.count strong {
 		color: var(--text);
 		font-variant-numeric: tabular-nums;
-	}
-	.thin {
-		height: 4px;
 	}
 	.rules {
 		margin: 0;
