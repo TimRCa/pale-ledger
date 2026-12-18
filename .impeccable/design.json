@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-18T18:39:38+00:00",
+  "generatedAt": "2026-12-18T19:48:39+00:00",
   "title": "Design System: Pale Ledger",
   "extensions": {
     "colorMeta": {
@@ -377,7 +377,7 @@
     "typographyMeta": {
       "area-name": {
         "displayName": "Area Name",
-        "purpose": "The place you are, on Here only; Lavender Bright, balanced wrap."
+        "purpose": "The place you are on Here (2.1rem) and on an area page (1.9rem); known places in the Areas list, Where are you? and Search at about 1.1rem. Never for an undiscovered area."
       },
       "whisper-feature": {
         "displayName": "Whisper Feature",
@@ -465,9 +465,9 @@
         "purpose": "The undo toast above the bottom nav."
       },
       {
-        "name": "gold-inset",
-        "value": "inset 0 0 0 1px color-mix(in srgb, var(--gold) 50%, transparent)",
-        "purpose": "An earned achievement picture."
+        "name": "earned-glow",
+        "value": "0 6px 24px -8px color-mix(in srgb, var(--gold) 40%, transparent)",
+        "purpose": "An earned plate (an achievement you have), with its border at 45% gold and a gold-tinted centre."
       },
       {
         "name": "nav-glow",
@@ -529,9 +529,9 @@
       "name": "Silhouette Plate",
       "kind": "custom",
       "refersTo": "silhouette-plate",
-      "description": "Signature: a thing on a round dream plate. Unlit holds a shadow glyph; lit (found, heard or opened) glows with essence.",
-      "html": "<div class=\"ds-plates\"><span class=\"ds-plate\"><svg width=\"52\" height=\"52\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3a9 9 0 100 18 9 9 0 000-18zM9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1.2-1.5 2.5M12 17h.01\"/></svg></span><span class=\"ds-plate ds-lit\"><svg width=\"52\" height=\"52\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11\"/></svg></span></div>",
-      "css": ".ds-plates{display:flex;gap:16px;padding:16px;background:#0d0a13}.ds-plate{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#262033,#141019 72%);border:1px solid #352b45;color:#0d0a13;transition:box-shadow 700ms ease-out,border-color 700ms ease-out}.ds-plate svg{filter:drop-shadow(0 0 1px rgb(236 230 250 / 0.22))}.ds-plate:hover{border-color:#6b6182}.ds-plate.ds-lit{border-color:color-mix(in srgb,#ece6fa 30%,#352b45);background:radial-gradient(circle at 50% 42%,color-mix(in srgb,#ece6fa 16%,#262033),#141019 74%);box-shadow:0 6px 26px -6px rgb(228 217 255 / 0.35);color:#050308}.ds-plate.ds-lit svg{filter:drop-shadow(0 0 6px rgb(228 217 255 / 0.35))}@media (prefers-reduced-motion:reduce){.ds-plate{transition:none}}"
+      "description": "Signature: a thing on a round dream plate. Unlit holds a shadow glyph; lit (found, heard or opened) glows with essence; earned (an achievement you have) glows pale gold.",
+      "html": "<div class=\"ds-plates\"><span class=\"ds-plate\"><svg width=\"52\" height=\"52\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3a9 9 0 100 18 9 9 0 000-18zM9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1.2-1.5 2.5M12 17h.01\"/></svg></span><span class=\"ds-plate ds-lit\"><svg width=\"52\" height=\"52\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11\"/></svg></span><span class=\"ds-plate ds-earned\"><svg width=\"52\" height=\"52\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 4h10v4a5 5 0 01-10 0V4zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 13v4M8 21h8M9 17h6\"/></svg></span></div>",
+      "css": ".ds-plates{display:flex;gap:16px;padding:16px;background:#0d0a13}.ds-plate{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#262033,#141019 72%);border:1px solid #352b45;color:#0d0a13;transition:box-shadow 700ms ease-out,border-color 700ms ease-out}.ds-plate svg{filter:drop-shadow(0 0 1px rgb(236 230 250 / 0.22))}.ds-plate:hover{border-color:#6b6182}.ds-plate.ds-lit{border-color:color-mix(in srgb,#ece6fa 30%,#352b45);background:radial-gradient(circle at 50% 42%,color-mix(in srgb,#ece6fa 16%,#262033),#141019 74%);box-shadow:0 6px 26px -6px rgb(228 217 255 / 0.35);color:#050308}.ds-plate.ds-lit svg{filter:drop-shadow(0 0 6px rgb(228 217 255 / 0.35))}@media (prefers-reduced-motion:reduce){.ds-plate{transition:none}}.ds-plate.ds-earned{border-color:color-mix(in srgb,#e6c987 45%,#352b45);background:radial-gradient(circle at 50% 42%,color-mix(in srgb,#e6c987 14%,#262033),#141019 74%);box-shadow:0 6px 24px -8px color-mix(in srgb,#e6c987 40%,transparent);color:#e6c987}.ds-plate.ds-earned svg{filter:none}"
     },
     {
       "name": "Featured Hint Card",
@@ -577,9 +577,9 @@
       "name": "Badges",
       "kind": "custom",
       "refersTo": "badge",
-      "description": "Small pills: plain, earned (gold), done (essence), warn (Infection orange).",
-      "html": "<div class=\"ds-badges\"><span class=\"ds-badge\">Locked</span><span class=\"ds-badge ds-gold\">1%</span><span class=\"ds-badge ds-done\">Done</span><span class=\"ds-badge ds-warn\">Missable</span></div>",
-      "css": ".ds-badges{display:flex;gap:8px;padding:12px;background:#141019}.ds-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif;font-size:0.72rem;font-weight:600;background:#262033;color:#9d93b4}.ds-badge.ds-gold{background:#e6c987;color:#1b1406}.ds-badge.ds-done{background:#ece6fa;color:#120d1a}.ds-badge.ds-warn{background:#e0833a;color:#1c1006}"
+      "description": "Small pills: plain for facts, gold once earned, a gold hairline when an achievement looks earned, essence for done, the warning icon in orange for what can be missed.",
+      "html": "<div class=\"ds-badges\"><span class=\"ds-badge\">Locked</span><span class=\"ds-badge ds-gold\">1%</span><span class=\"ds-badge ds-ready\">Looks earned – confirm</span><span class=\"ds-badge ds-done\">Done</span><span class=\"ds-badge ds-warn\" aria-label=\"Can be missed\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 4L2.5 20h19zM12 10v5M12 17.5h.01\"/></svg></span></div>",
+      "css": ".ds-badges{display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:#141019}.ds-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif;font-size:0.72rem;font-weight:600;background:#262033;color:#9d93b4}.ds-badge.ds-gold{background:#e6c987;color:#1b1406}.ds-badge.ds-done{background:#ece6fa;color:#120d1a}.ds-badge.ds-warn{background:#e0833a;color:#1c1006}.ds-badge.ds-ready{background:transparent;color:#e6c987;box-shadow:inset 0 0 0 1px color-mix(in srgb,#e6c987 55%,transparent)}"
     },
     {
       "name": "Area Name and Field",
@@ -614,6 +614,7 @@
       "Essence white as the only light, on opened and found things; pale gold only on earned things; Infection orange only for warnings.",
       "Alegreya for the area name, whispers and the Further label; system sans for every control.",
       "Unfound things as silhouettes on round dim plates, lit with essence when found, heard or opened.",
+      "Progress as a quiet count line over a thin bar; never a big number, a ring or a stat tile.",
       "Pills for everything a thumb presses; hairline borders on every container; shadows only as glow or for what floats.",
       "Phone-first single column at 760px max, 48px targets, fixed top bar and bottom nav."
     ],
@@ -625,7 +626,7 @@
       },
       {
         "name": "The Hairline Not Fill Rule",
-        "body": "A pressed chip is an essence hairline (55% essence border, 9% essence tint, essence text at 600), never a solid fill. The only solid essence fill is Done.",
+        "body": "Anything pressed or chosen is an essence hairline (55% essence border, 9% essence tint, essence text at 600), never a solid fill: a chip, a spoiler-switch segment, a level button, an option card, a Quick setup tile, the current area. The only solid essence fill is Done.",
         "section": "colors"
       },
       {
@@ -649,6 +650,11 @@
         "section": "layout"
       },
       {
+        "name": "The Quiet Count Rule",
+        "body": "Progress is said, not shown off: a count line and a thin bar. No big numbers, progress rings or stat tiles, on any screen.",
+        "section": "layout"
+      },
+      {
         "name": "The No Eyebrow Rule",
         "body": "No kicker or eyebrow labels above headings. The area name stands alone; uppercase labels only head lists.",
         "section": "layout"
@@ -668,7 +674,8 @@
       "**Do** spend Essence (#ece6fa) only on what was opened or found, and Pale Gold (#e6c987) only on what was earned.",
       "**Do** show unfound things as silhouettes: own shape in black with an essence rim once named, the heavy category glyph otherwise, a question mark for a secret category.",
       "**Do** set the area name, whispers and the Further label in Alegreya, and every control in system sans.",
-      "**Do** mark a pressed chip with an essence hairline, not a fill.",
+      "**Do** mark anything pressed or chosen with an essence hairline, not a fill.",
+      "**Do** show progress as a count line over a thin bar.",
       "**Do** keep pills at 999px, cards at 16px, small containers at 12px and the featured card at 22px.",
       "**Do** keep whispers to one to three fragments of at most nine words, less than the hint, never naming the thing.",
       "**Do** keep every target at least 48px (a 40px circle carries a 48px tap area) and every screen free of sideways scrolling at 360px.",
@@ -681,7 +688,7 @@
       "**Don't** show a picture or name for something the spoiler logic hides.",
       "**Don't** use the game's fonts, menus or frames, or game art beyond small identifying pictures on plates.",
       "**Don't** add neon, saturated purple fills, gamer RGB or esports chrome; the violet stays near black and the light stays pale.",
-      "**Don't** build a checklist-with-progress-bar start screen, stat tiles or KPI charts.",
+      "**Don't** build a checklist-with-progress-bar start screen, big numbers, progress rings, stat tiles or KPI charts.",
       "**Don't** drop shadows on cards that sit on the page."
     ]
   }

@@ -210,6 +210,19 @@ components:
     backgroundColor: "{colors.surface-high}"
     rounded: "{rounded.plate}"
     size: "48px"
+  silhouette-plate-row:
+    backgroundColor: "{colors.surface-high}"
+    rounded: "{rounded.plate}"
+    size: "40px"
+  option-card:
+    backgroundColor: "{colors.surface-raised}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.radius-sm}"
+    padding: "10px 12px"
+  option-card-chosen:
+    textColor: "{colors.ink}"
+    rounded: "{rounded.radius-sm}"
+    padding: "10px 12px"
   quick-find:
     backgroundColor: "{colors.surface-raised}"
     textColor: "{colors.ink}"
@@ -279,6 +292,7 @@ Two voices carry the type. Alegreya, a literary italic and roman, speaks the dre
 - Essence white as the only light, on opened and found things; pale gold only on earned things; Infection orange only for warnings.
 - Alegreya for the area name, whispers and the Further label; system sans for every control.
 - Unfound things as silhouettes on round dim plates, lit with essence when found, heard or opened.
+- Progress as a quiet count line over a thin bar; never a big number, a ring or a stat tile.
 - Pills for everything a thumb presses; hairline borders on every container; shadows only as glow or for what floats.
 - Phone-first single column at 760px max, 48px targets, fixed top bar and bottom nav.
 
@@ -287,12 +301,12 @@ Two voices carry the type. Alegreya, a literary italic and roman, speaks the dre
 A violet-black dream with muted lavender ink, where the only bright values are essence (opened or found), pale gold (earned) and Infection orange (warning).
 
 ### Primary
-- **Essence** (#ece6fa): the dream's only light. Whisper text (with a soft Essence Glow, `rgb(228 217 255 / 0.35)`), the rim and glow of a lit silhouette plate, the Got it outline and text, the solid Done pill and done badge, a pressed chip's hairline and text, the lit ladder dots. It is the `--done` color too: found is lit.
+- **Essence** (#ece6fa): the dream's only light. Whisper text (with a soft Essence Glow, `rgb(228 217 255 / 0.35)`), the rim and glow of a lit silhouette plate, the Got it outline and text, the solid Done pill and done badge, a pressed chip's hairline and text, the lit ladder dots. Also what a mark opened (the New paths card's border, wash and sparkle), anything chosen (a level, a profile type, a Played before? answer, a Quick setup tile, an exclusive choice taken), where you are in Where are you?, a finished count and a selected map pin's outline. It is the `--done` color too: found is lit.
 - **Lavender** (#bfaef5): wayfinding, not light. Focus rings, links, the caret, primary buttons, progress fills, the active-tab glow.
 - **Lavender Bright** (#e9e2ff): the area name, the Further label and the active bottom-nav tab; the brightest ink, kept for where the eye should land.
 
 ### Secondary
-- **Pale Gold** (#e6c987): earned things only. The completion badge on a card once that thing is done, the Looks earned card's border and trophy, earned achievement pictures. Text on it is #1b1406.
+- **Pale Gold** (#e6c987): earned things only. The 112% badge once that thing or category is complete, the Looks earned card's border and trophy, the hairline of an achievement that looks earned, and an unlocked achievement's plate, circle, button and badge. Text on it is #1b1406.
 
 ### Tertiary
 - **Infection Orange** (#e0833a): warnings. Heads-up icons, the missable badge, "Can be missed" text, the not-saving notice. Text on it is #1c1006.
@@ -309,7 +323,7 @@ A violet-black dream with muted lavender ink, where the only bright values are e
 
 ### Named Rules
 **The Essence-Only Light Rule.** Essence is the only light, and it goes only to what the player opened or found: a heard whisper, an asked hint, a found thing, a pressed toggle. Pale gold goes only to what was earned: the completion badge once done, and Looks earned. Nothing glows for decoration.
-**The Hairline Not Fill Rule.** A pressed chip is an essence hairline (55% essence border, 9% essence tint, essence text at 600), never a solid fill. The only solid essence fill is Done.
+**The Hairline Not Fill Rule.** Anything pressed or chosen is an essence hairline (55% essence border, 9% essence tint, essence text at 600), never a solid fill: a chip, a spoiler-switch segment, a level button, an option card, a Quick setup tile, the current area. The only solid essence fill is Done.
 **The Orange Is A Warning Rule.** Infection orange means something can be missed or lost. It is never an accent, a highlight or a brand color.
 
 ## Typography
@@ -319,7 +333,7 @@ A violet-black dream with muted lavender ink, where the only bright values are e
 **Body Font:** the platform system sans (system-ui, -apple-system, Segoe UI, Roboto, Noto Sans) for everything you operate: names, buttons, chips, fields, badges, navigation.
 
 ### Hierarchy
-- **Area Name** (Alegreya 600, 2.1rem, line-height 1.05, Lavender Bright, balanced wrap): the place you are, on Here. An area's own page uses it at 1.9rem; the Areas list sets each place in Alegreya 600 at 1.14rem in Ink (Ink Muted while probably locked). An area the player has not discovered stays in system sans as "Undiscovered area": the dream voice is only for places you know.
+- **Area Name** (Alegreya 600, 2.1rem, line-height 1.05, Lavender Bright, balanced wrap): the place you are, on Here. An area's own page uses it at 1.9rem; the Areas list sets each place in Alegreya 600 at 1.14rem in Ink (Ink Muted while probably locked). Where are you? and Search set known area names in Alegreya 600 at 1.1rem. An area the player has not discovered stays in system sans as "Undiscovered area": the dream voice is only for places you know.
 - **Whisper Feature** (Alegreya italic 400, 1.3rem, 1.45, 0.01em, Essence with a 14px Essence Glow text-shadow): a whisper on the featured card. Elsewhere a whisper is 1.12rem (**Whisper**). Fragments sit between ellipses.
 - **Further Label** (Alegreya italic, 1.15rem, Lavender Bright): the fold that holds everything beyond this place.
 - **Headline** (650, 1.35rem, 0.01em): screen headings. The top bar title is 1.1rem.
@@ -342,7 +356,10 @@ Spacing runs on a small scale: 4px inside clusters, 8px between chips, pills and
 
 Here reads top to bottom: the area name in Alegreya with Change beside it; the Got something? field; one featured card, centred on a 104px plate; up to four waiting silhouettes (48px plates) with "N more in reach" and Show all; Heads-up; the While-you-play toggles (Follow me, Screen on, Area); then the Further fold (52px, a hairline above it), closed unless nothing is in reach here.
 
+The other screens share one pattern: a quiet count line ("**12** of 63 on Main playthrough", the number in Ink at 600 with tabular figures, the rest Ink Muted) over a 4px bar, then the list. **Tracker** opens on a Goals list and category chips, then a grid of 52px plates. **Checklist** and the **More** menu lead each row with a 40px icon plate. **Achievements**, item pages and achievement pages put a plate beside every name. **Areas** lists the places first, in Alegreya, with the world map below them under its own heading. **More** lists its pages first, then Companion, Spoiler protection, Display and How spoilers work. Bars are 4px under count lines and in lists; the shared 6px bar remains only inside achievement cards and detail pages.
+
 **The One Whisper Rule.** Here offers one thing at a time. Everything else in reach waits as small silhouettes, and everything beyond this place waits under Further.
+**The Quiet Count Rule.** Progress is said, not shown off: a count line and a thin bar. No big numbers, progress rings or stat tiles, on any screen.
 **The No Eyebrow Rule.** No kicker or eyebrow labels above headings. The area name stands alone; uppercase labels only head lists.
 **The Arm's Length Rule.** Every screen renders at 360px without sideways scrolling, with Got it and the bottom nav in one-thumb reach.
 
@@ -355,7 +372,7 @@ Flat by tone, with light as glow. Cards separate from the ground by a surface st
 - **Whisper glow** (`text-shadow: 0 0 14px rgb(228 217 255 / 0.35)`): whisper text.
 - **Shade rim** (`drop-shadow(0 0 1px color-mix(in srgb, var(--essence) 22%, transparent))`, 40% on a named shape, 70% plus an 8px Essence Glow when lit): the outline of a thing in shadow.
 - **Toast lift** (`0 8px 24px #0008`): the undo toast above the bottom nav.
-- **Gold inset** (`inset 0 0 0 1px color-mix(in srgb, var(--gold) 50%, transparent)`): an earned achievement picture.
+- **Earned glow** (`0 6px 24px -8px color-mix(in srgb, var(--gold) 40%, transparent)`): an earned plate, with its border at 45% gold and a gold-tinted centre.
 - **Nav glow** (`drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 60%, transparent))`): the active bottom-nav icon.
 - **Frosted bars**: top bar at 88% Dream Ground and bottom nav at 94% Surface, both with a 10px backdrop blur.
 
@@ -368,7 +385,9 @@ Round and soft. Containers use 16px (cards, lists, hint cards, the Got something
 ## Components
 
 ### Silhouette plate (signature)
-The Hunter's Journal page, in shadow. **Found** shows the thing's full picture. **Named but unfound** shows its own picture flattened to black (`brightness(0)`) with an essence rim. **Unnamed** shows the heavy category glyph in Dream Ground. **Secret category** shows a question mark. A plate is **lit** when the thing is found, its whisper heard or its hint opened: essence border, tinted centre, Plate glow, and Shade Black for the glyph. The glow and border ease in over 700ms. Sizes: 104px featured, 52px on cards, 48px waiting. A waiting plate is a button that brings its thing forward; it presses to 96%.
+The Hunter's Journal page, in shadow. **Found** shows the thing's full picture. **Named but unfound** shows its own picture flattened to black (`brightness(0)`) with an essence rim. **Unnamed** shows the heavy category glyph in Dream Ground. **Secret category** shows a question mark. A plate is **lit** when the thing is found, its whisper heard or its hint opened: essence border, tinted centre, Plate glow, and Shade Black for the glyph. A plate is **earned** (an achievement you have) in Pale Gold instead: 45% gold border, gold-tinted centre and the Earned glow. Achievements use the same plate with their own picture, or a trophy shape until they are named. The glow and border ease in over 700ms. Sizes: 104px featured, 76px in an item page's header, 72px in an achievement page's header, 64px in Checklist image cards, 52px on cards and Tracker tiles, 48px waiting, 44px in the map's card, 40px in list rows, follow-ups and achievement rows. A waiting plate is a button that brings its thing forward; it presses to 96%. A locked tile's plate sits at 72% opacity.
+
+**Icon plates** carry a line icon instead of a thing: 40px for Checklist categories, the More menu and charm loadout picks, 36px for Quick setup pictures. A Checklist category's plate is lit in essence once its group is complete.
 
 ### Spoiler ladder and Got it
 Whisper → Hint → Full guide, with Hide back to spoiler-free from any step. Steps are 40px transparent pills (14px padding, Control type, Hairline Strong border, Ink text, Ink Muted icon), hover border Locked Violet, pressed Surface Raised. Only the next step shows. On the featured card **Hide** is icon-only: a 40px circle whose tap area extends to 48px. **Got it** is a transparent pill with an essence border (34%) and essence text; marked, it fills solid Essence with On Light text and reads Done. Beside guide text on standard cards, a column of 6px dots shows the level (Surface High, lit in Essence); the featured card hides them.
@@ -395,7 +414,13 @@ Pills at 2px by 8px, Badge type, Surface High with Ink Muted. **Earned** is Pale
 A frosted top bar (56px) with a one-line title, the save as a small Hairline pill and 48px icon buttons. A frosted bottom nav (64px, five equal tabs: Here, Tracker, Checklist, Achievements, More) with 24px icons over Nav Label in Ink Faint; the active tab is Lavender Bright with the Nav glow.
 
 ### Map
-Pins follow the light rules: found is Essence, to do is Lavender (wayfinding), locked is Locked, each with a black stroke so it reads on the map art. Gold never marks a pin.
+Pins follow the light rules: found is Essence, to do is Lavender (wayfinding), locked is Locked, each with a black stroke so it reads on the map art. The selected pin is outlined in Essence. Gold never marks a pin.
+
+### Companion cards
+Cards that react to a mark. **New paths** (what a mark opened): a 30% essence border, a faint essence wash from the top left, an essence sparkle, and area chips to go there. **Did you also get…?** (after a fight): Surface Raised with Hairline Strong, an essence sparkle, 40px plates, and Got it and Not now chips. **Looks earned** (achievements the game may have given): a 45% gold border and a gold trophy, with Confirm unlocked as a gold hairline pill.
+
+### Option cards
+Choices with a sentence each (a profile's type, Played before?, an exclusive choice's sides): 12px radius, Surface Raised, Hairline, 10px by 12px padding, a 600 title over Ink Muted. Chosen is the essence hairline.
 
 ### Further fold
 A full-width 52px row with a Hairline above: Further in Alegreya italic, a muted note of what waits (most in reach, maybe here, for later), and a chevron. Inside: Maybe reachable here and Come back later as collapsible 48px rows, Where next, Worth a trip.
@@ -412,7 +437,8 @@ Whisper fragments surface over 900ms (`cubic-bezier(0.22, 1, 0.36, 1)`) from 0 o
 - **Do** spend Essence (#ece6fa) only on what was opened or found, and Pale Gold (#e6c987) only on what was earned.
 - **Do** show unfound things as silhouettes: own shape in black with an essence rim once named, the heavy category glyph otherwise, a question mark for a secret category.
 - **Do** set the area name, whispers and the Further label in Alegreya, and every control in system sans.
-- **Do** mark a pressed chip with an essence hairline, not a fill.
+- **Do** mark anything pressed or chosen with an essence hairline, not a fill.
+- **Do** show progress as a count line over a thin bar.
 - **Do** keep pills at 999px, cards at 16px, small containers at 12px and the featured card at 22px.
 - **Do** keep whispers to one to three fragments of at most nine words, less than the hint, never naming the thing.
 - **Do** keep every target at least 48px (a 40px circle carries a 48px tap area) and every screen free of sideways scrolling at 360px.
@@ -425,5 +451,5 @@ Whisper fragments surface over 900ms (`cubic-bezier(0.22, 1, 0.36, 1)`) from 0 o
 - **Don't** show a picture or name for something the spoiler logic hides.
 - **Don't** use the game's fonts, menus or frames, or game art beyond small identifying pictures on plates.
 - **Don't** add neon, saturated purple fills, gamer RGB or esports chrome; the violet stays near black and the light stays pale.
-- **Don't** build a checklist-with-progress-bar start screen, stat tiles or KPI charts.
+- **Don't** build a checklist-with-progress-bar start screen, big numbers, progress rings, stat tiles or KPI charts.
 - **Don't** drop shadows on cards that sit on the page.
