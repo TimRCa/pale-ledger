@@ -59,7 +59,7 @@
 	const hasMap = $derived(itemPoints(item).length > 0);
 	const done = $derived(lvl >= max);
 	const sub = $derived(
-		[catName, showArea || !known ? areaName : undefined, known ? item.place : undefined, max > 1 ? `${lvl}/${max} ${item.levels?.[lvl] ? `· next: ${item.levels[lvl]}` : ''}` : undefined]
+		[catName, showArea || !known ? areaName : undefined, known && areaShown ? item.place : undefined, max > 1 ? `${lvl}/${max} ${item.levels?.[lvl] ? `· next: ${item.levels[lvl]}` : ''}` : undefined]
 			.filter(Boolean)
 			.join(' · ')
 	);

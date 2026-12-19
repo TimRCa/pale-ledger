@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-18T23:24:38+00:00",
+  "generatedAt": "2026-12-19T08:15:00+00:00",
   "title": "Design System: Pale Ledger",
   "extensions": {
     "colorMeta": {
@@ -644,6 +644,14 @@
       "description": "An item page's spoiler steps as one root from the place down into the thing: Where (a hollow knot, a fact), then Whisper, Hint and How to get it, each a knot lit in essence once opened. Earlier steps stay small and muted; the ladder sits at the tip.",
       "html": "<section class=\"ds-descent\"><div class=\"ds-node ds-where\"><h4>Where</h4><a class=\"ds-area\">Forgotten Crossroads</a></div><div class=\"ds-node ds-lit ds-past\"><h4>Whisper</h4><p class=\"ds-whisper\">…a grateful father… …ten children…</p></div><div class=\"ds-node ds-lit\"><h4>Hint</h4><p>A grateful father rewards you once you have freed ten of his children.</p></div><div class=\"ds-node ds-tip\"><span class=\"ds-step\">Full guide</span><span class=\"ds-step\">Hide</span></div></section>",
       "css": ".ds-descent{position:relative;padding:16px 16px 16px 46px;background:#0d0a13;color:#e2dcef;font:16px/1.4 system-ui,sans-serif}.ds-descent::before{content:\"\";position:absolute;left:24px;top:28px;bottom:44px;width:1px;background:linear-gradient(#352b45,#352b45 75%,transparent)}.ds-node{position:relative;padding-bottom:18px}.ds-node h4{margin:0 0 4px;font-size:.95rem;font-weight:650}.ds-node p{margin:0}.ds-node::before{content:\"\";position:absolute;left:-27px;top:6px;width:11px;height:11px;box-sizing:border-box;border-radius:50%;background:#0d0a13;border:1px solid #352b45}.ds-where::before{background:radial-gradient(circle,#9d93b4 0 1.5px,#0d0a13 2px)}.ds-lit::before{background:#ece6fa;border-color:#ece6fa;box-shadow:0 0 10px 1px rgb(228 217 255/.35)}.ds-tip::before{display:none}.ds-tip{display:flex;gap:8px;padding:0}.ds-past h4{font-size:.85rem;font-weight:600;color:#9d93b4}.ds-area{font-family:Alegreya,Georgia,serif;font-weight:600;font-size:1.15rem;color:#bfaef5;display:inline-flex;min-height:36px;align-items:center}.ds-whisper{font-family:Alegreya,Georgia,serif;font-style:italic;font-size:1.05rem;color:#ece6fa;opacity:.85;text-shadow:0 0 14px rgb(228 217 255/.35)}.ds-step{display:inline-flex;align-items:center;height:40px;padding:0 14px;border-radius:999px;border:1px solid #352b45;font-size:.88rem;font-weight:600}"
+    },
+    {
+      "name": "Section Heading",
+      "kind": "control",
+      "refersTo": "label",
+      "description": "A category list's section heading, held under the header or top bar: Label type, the count in tabular figures (Essence once complete), a hairline only while held. With three or more sections it opens Jump to.",
+      "html": "<div class=\"ds-sec\"><button aria-haspopup=\"dialog\" aria-label=\"Hallownest Seal, 2 of 17 done. Jump to another section\"><span>Hallownest Seal</span><span class=\"n\">2/17</span><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 9l6 6 6-6\"/></svg></button></div>",
+      "css": ".ds-sec{background:color-mix(in srgb,#0d0a13 92%,transparent);border-bottom:1px solid #261f31}.ds-sec button{display:flex;align-items:center;gap:6px;width:100%;min-height:48px;padding:0 16px;border:0;background:none;color:#9d93b4;font:600 0.8rem/1.4 system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;text-align:left;cursor:pointer}.ds-sec span:first-child{flex:1}.ds-sec .n{font-variant-numeric:tabular-nums;letter-spacing:.02em}.ds-sec svg{color:#857b9e}.ds-sec button:focus-visible{outline:2px solid #bfaef5;outline-offset:-2px}"
     }
   ],
   "narrative": {

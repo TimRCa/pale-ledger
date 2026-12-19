@@ -23,6 +23,49 @@ async function storedLevel(page: Page, id: string) {
 	);
 }
 
+/**
+ * Resolves once every write the app has started has reached IndexedDB. A read-write transaction over
+ * both stores runs only after earlier overlapping ones have committed; twice, for a write the app
+ * queues behind another. A control shows its new state at once and saves a moment later, and a full
+ * reload in that moment drops the save (no in-app navigation does), so tests wait for this first.
+ */
+async function saved(page: Page) {
+	for (let i = 0; i < 2; i++)
+		await page.evaluate(
+			() =>
+				new Promise<void>((resolve, reject) => {
+					const r = indexedDB.open('pale-ledger');
+					r.onsuccess = () => {
+						const tx = r.result.transaction(['profiles', 'meta'], 'readwrite');
+						tx.oncomplete = () => {
+							r.result.close();
+							resolve();
+						};
+						tx.onerror = () => reject(tx.error);
+					};
+				})
+		);
+}
+
+/**
+ * Whether every save in IndexedDB has Quick setup put away. A control shows its new state at once
+ * and saves a moment later; a full reload in that moment drops the save (no in-app navigation does),
+ * so a test waits for the save before it reloads.
+ */
+async function storedSetupDone(page: Page) {
+	return page.evaluate(
+		() =>
+			new Promise<boolean>((resolve) => {
+				const r = indexedDB.open('pale-ledger');
+				r.onsuccess = () => {
+					const all = r.result.transaction('profiles').objectStore('profiles').getAll();
+					all.onsuccess = () => resolve(all.result.every((p: { setupDone?: boolean }) => p.setupDone === true));
+				};
+			}),
+		undefined
+	);
+}
+
 /** Resolves to the `names` protection of the active save in IndexedDB (-1 while unanswered). */
 async function storedNames(page: Page) {
 	return page.evaluate(
@@ -54,6 +97,7 @@ async function markCharm(page: Page) {
 	const btn = page.getByRole('button', { name: `Mark ${CHARM}` });
 	await btn.click();
 	await expect(page.getByRole('button', { name: `Unmark ${CHARM}` })).toHaveAttribute('aria-pressed', 'true');
+	await expect.poll(() => storedLevel(page, 'charm-thorns-of-agony')).toBe(1);
 }
 
 test('every main screen renders without errors or sideways scrolling', async ({ page }) => {
@@ -116,6 +160,7 @@ test('Here follows the player and opens hints step by step', async ({ page }) =>
 	await expect(card.getByRole('button', { name: /^Hide again/ })).toBeVisible();
 	await expect(card.getByRole('button', { name: /^Full guide for/ })).toHaveCount(0);
 	// The opened guide is remembered, also after leaving the page.
+	await saved(page);
 	await page.reload();
 	await expect(page.locator('article.hint').first().getByRole('button', { name: /^Hide again/ })).toBeVisible();
 	await page.getByRole('button', { name: 'Change' }).click();
@@ -323,6 +368,7 @@ test('a thing remembers its own spoiler level; list peeks reset on a new page', 
 	await own.getByRole('button', { name: /^Full guide for/ }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toContainText('Lifeblood Core');
 	await expect(page.getByRole('heading', { name: 'How to get it' })).toBeVisible();
+	await saved(page);
 	await page.reload();
 	await expect(page.getByRole('heading', { name: 'How to get it' })).toBeVisible();
 	await page.getByRole('region', { name: 'Guide' }).getByRole('button', { name: /^Hide again/ }).click();
@@ -404,6 +450,7 @@ test('a first playthrough hides even harmless names, and one tap shows only the 
 	await expect(card.locator('a.name')).not.toContainText('Undiscovered');
 	// Only the name: the whisper is still unheard, and Hide takes the name back.
 	await expect(card.getByRole('button', { name: /^Whisper for/ })).toBeVisible();
+	await saved(page);
 	await page.reload();
 	await expect(page.locator('article.hint').first().locator('a.name')).not.toContainText('Undiscovered');
 	await page.locator('article.hint').first().getByRole('button', { name: /^Hide again/ }).click();
@@ -442,6 +489,7 @@ test('the Quick setup banner goes once you mark something, or when closed', asyn
 	await expect(banner(fresh)).toBeVisible();
 	await fresh.getByRole('button', { name: 'Hide Quick setup' }).click();
 	await expect(banner(fresh)).toHaveCount(0);
+	await expect.poll(() => storedSetupDone(fresh)).toBe(true);
 	await fresh.reload();
 	await expect(fresh.getByRole('navigation', { name: 'Main' })).toBeVisible();
 	await expect(banner(fresh)).toHaveCount(0);
@@ -487,6 +535,7 @@ test('spoiler protections can be lifted for this save in More', async ({ page })
 	await page.getByRole('link', { name: /Dreamers/ }).click();
 	await expect(page.getByText('Herrah the Beast')).toBeVisible();
 	// Settings survive a reload.
+	await saved(page);
 	await page.reload();
 	await expect(page.getByText('Herrah the Beast')).toBeVisible();
 });
@@ -700,13 +749,200 @@ test('List options narrows a list and says so; the spoiler level stays one tap a
 test('a thing with levels shows Journal pips, not a fraction', async ({ page }) => {
 	await played(page);
 	await ready(page, '/checklist/journal');
-	const mark = page.getByRole('button', { name: 'Mark Vengefly (level 0 of 2)' });
+	const mark = page.getByRole('button', { name: 'Mark Vengefly: Encountered, level 1 of 2' });
 	await mark.click();
-	const part = page.getByRole('button', { name: 'Mark Vengefly (level 1 of 2)' });
+	const part = page.getByRole('button', { name: 'Mark Vengefly: Notes complete, level 2 of 2' });
 	await expect(part).toHaveAttribute('aria-pressed', 'false');
 	await expect(part.locator('.pips i')).toHaveCount(2);
 	await expect(part.locator('.pips i.on')).toHaveCount(1);
 	await expect(part).not.toContainText('1/2');
+});
+
+/* ------------------------------------------------------------------ category lists */
+
+/** The names of the areas the Areas list hides on this save. */
+async function hiddenAreas(page: Page) {
+	await ready(page, '/areas');
+	const shown = await page.locator('main a').allInnerTexts();
+	const all = ["King's Pass", 'Dirtmouth', 'Forgotten Crossroads', 'Greenpath', 'Howling Cliffs', 'Fog Canyon', 'Fungal Wastes', 'City of Tears', 'Royal Waterways', 'Crystal Peak', 'Resting Grounds', "Queen's Gardens", 'Deepnest', "Kingdom's Edge", 'Colosseum of Fools', 'The Hive', 'Ancient Basin', 'The Abyss', 'White Palace', 'Godhome'];
+	const hidden = all.filter((a) => !shown.some((t) => t.split('\n')[0] === a));
+	expect(hidden.length).toBeGreaterThan(3);
+	return hidden;
+}
+
+/** Every word the rows of a list say, seen or heard: their text and accessible names. */
+async function everyWord(page: Page) {
+	return page.evaluate(() => {
+		const rows = [...document.querySelectorAll('main .info > .muted, main .row-item, main .card-item, main .sec, dialog .jump-row')];
+		const out = rows.map((r) => r.textContent ?? '');
+		for (const r of rows) for (const el of [r, ...r.querySelectorAll('[aria-label], [title]')]) out.push(el.getAttribute('aria-label') ?? '', el.getAttribute('title') ?? '');
+		return out.join('\n');
+	});
+}
+
+test('lists never name an area the save has not found, in a sub-line, a name or a label', async ({ page }) => {
+	await played(page, 'No, first time');
+	const hidden = await hiddenAreas(page);
+	for (const path of ['/checklist/charm', '/checklist/grub', '/checklist/mask', '/checklist/boss', '/checklist/relic']) {
+		await ready(page, path);
+		const words = await everyWord(page);
+		for (const a of hidden) expect(words, `${a} on ${path}`).not.toContain(a);
+	}
+	// Names shown, areas still protected: a name that says where a thing is waits for its place.
+	await ready(page, '/more');
+	await page.getByRole('radiogroup', { name: 'Things not found yet' }).getByRole('radio', { name: 'Off' }).click();
+	await expect(page.getByRole('switch', { name: /^Area names/ })).toHaveAttribute('aria-checked', 'true');
+	for (const path of ['/checklist/map', '/checklist/stag', '/checklist/bench', '/checklist/travel', '/checklist/grub', '/checklist/root', '/checklist/relic']) {
+		await ready(page, path);
+		await expect(page.locator('.row-item').first()).toBeVisible();
+		const words = await everyWord(page);
+		for (const a of hidden) expect(words, `${a} on ${path}`).not.toContain(a);
+	}
+	await ready(page, '/checklist/stag');
+	await expect(page.getByText('Stag Station: Distant Village')).toHaveCount(0);
+	await expect(page.getByText('Undiscovered stag station').first()).toBeVisible();
+	// Search shares the rows.
+	await ready(page, '/search');
+	await page.getByRole('searchbox', { name: 'Search' }).fill('map');
+	await expect(page.locator('.row-item').first()).toBeVisible();
+	const words = await everyWord(page);
+	for (const a of hidden) expect(words, `${a} in Search`).not.toContain(a);
+});
+
+test('a category list says a shared percent and a shared kind once', async ({ page }) => {
+	await played(page);
+	await ready(page, '/checklist/charm');
+	await expect(page.locator('p.count')).toContainText('each counts 1% toward 112%');
+	await expect(page.locator('.row-item:not(.done) .badge', { hasText: '%' })).toHaveCount(0);
+	await page.getByRole('button', { name: `Mark ${CHARM}` }).click();
+	await expect(page.locator('.row-item.done .badge.gold', { hasText: '1%' })).toHaveCount(1);
+	// Where things count differently, every row that counts keeps its badge.
+	await ready(page, '/checklist/boss');
+	await expect(page.locator('p.count')).not.toContainText('each counts');
+	expect(await page.locator('.row-item:not(.done) .badge', { hasText: '%' }).count()).toBeGreaterThan(5);
+	// Grubs lead with their place; the full name is still what is read out and marked.
+	await ready(page, '/checklist/grub');
+	const row = page.locator('.row-item', { has: page.getByRole('button', { name: 'Mark Grub (West Crossroads, acid pool)' }) });
+	await expect(row.locator('.name [aria-hidden]')).toHaveText('West Crossroads, acid pool');
+	await expect(row.getByRole('link')).toHaveAccessibleName(/^Grub \(West Crossroads, acid pool\)/);
+	await expect(row.locator('.sub')).toHaveText('Forgotten Crossroads');
+	// The filter chips fade where they scroll on a phone.
+	const chips = page.locator('.chips.filters');
+	if (await chips.evaluate((el) => el.scrollWidth > el.clientWidth + 2)) await expect(chips).toHaveClass(/fade-r/);
+	else await expect(chips).not.toHaveClass(/fade-r/);
+});
+
+test('a thing with levels says which level a tap marks, never Got it while levels remain', async ({ page }) => {
+	await played(page);
+	await ready(page, '/checklist/journal');
+	await page.getByRole('button', { name: 'Mark Vengefly: Encountered, level 1 of 2' }).click();
+	const row = page.locator('.row-item', { has: page.getByRole('button', { name: /^Mark Vengefly: Notes complete/ }) });
+	await expect(row.locator('.sub')).toContainText('Next: Notes complete');
+	await page.getByRole('button', { name: /^List options/ }).click();
+	await page.getByRole('dialog').getByRole('radio', { name: /Images/ }).click();
+	await page.keyboard.press('Escape');
+	const card = page.getByRole('button', { name: /^Mark Vengefly: Notes complete, level 2 of 2/ });
+	await expect(card).toContainText('Level 2');
+	await expect(page.getByRole('button', { name: /^Mark Crawlid$/ })).toContainText('Got it');
+	await expect(page.getByRole('button', { name: /^Mark Vengefly King: Encountered/ })).toContainText('Level 1');
+	await card.click();
+	await expect(page.getByRole('button', { name: 'Unmark Vengefly, all 2 levels' })).toContainText('Done');
+	await page.getByRole('button', { name: /^List options/ }).click();
+	await page.getByRole('dialog').getByRole('radio', { name: /Compact/ }).click();
+	await page.keyboard.press('Escape');
+});
+
+/** Scrolls the page by small steps, as a thumb does. */
+async function flick(page: Page, dy: number) {
+	const steps = Math.ceil(Math.abs(dy) / 40);
+	for (let i = 0; i < steps; i++) {
+		await page.mouse.wheel(0, Math.sign(dy) * 40);
+		await page.waitForTimeout(16);
+	}
+	await page.waitForTimeout(350);
+}
+
+test('the list header steps aside while reading down and comes back on the way up, moving nothing', async ({ page }) => {
+	await played(page);
+	await ready(page, '/checklist/relic');
+	const head = page.locator('.controls');
+	await page.mouse.move(180, 400);
+	const row = page.locator('.row-item').nth(14);
+	const docTop = () => row.evaluate((el) => el.getBoundingClientRect().top + scrollY);
+	const before = await docTop();
+	await flick(page, 900);
+	await expect(head).toHaveClass(/away/);
+	expect(await docTop(), 'a row stays where it was in the page').toBe(before);
+	// A heading holds its section under the top bar, with its count.
+	const held = page.locator('.sec.stuck');
+	await expect(held).toHaveCount(1);
+	const bar = await page.locator('header.top').evaluate((el) => el.getBoundingClientRect().bottom);
+	expect(Math.abs((await held.boundingBox())!.y - bar)).toBeLessThan(2);
+	// A short way back up brings the spoiler level and filters back, the heading under them.
+	await flick(page, -60);
+	await expect(head).not.toHaveClass(/away/);
+	await expect(page.getByRole('radiogroup', { name: 'Spoilers' })).toBeInViewport();
+	const h = (await head.boundingBox())!;
+	expect(Math.abs((await held.boundingBox())!.y - (h.y + h.height))).toBeLessThan(2);
+	expect(await docTop()).toBe(before);
+	// A tap that lands where the header was, in the moment it stepped aside, marks nothing: it was aimed at the header.
+	const x = await page.locator('button.check').first().evaluate((el) => el.getBoundingClientRect().left + el.getBoundingClientRect().width / 2);
+	const y = h.y + h.height - 20;
+	const marked = () => page.locator('button.check[aria-pressed=true]').count();
+	const was = await marked();
+	await page.evaluate(() => window.scrollBy(0, 80));
+	await expect(head).toHaveClass(/away/);
+	await page.mouse.click(x, y);
+	await page.waitForTimeout(300);
+	expect(await marked(), 'no mark from a tap on the moving header').toBe(was);
+	// The same spot a moment later is a checkbox like any other.
+	await page.waitForTimeout(400);
+	await page.mouse.click(x, y);
+	await expect.poll(marked).toBe(was + 1);
+	await page.mouse.click(x, y);
+	await expect.poll(marked).toBe(was);
+	// A tap on the header as it comes back is taken at once: the filters are never held back.
+	await flick(page, 600);
+	await expect(head).toHaveClass(/away/);
+	await flick(page, -60);
+	const notYet = page.getByRole('button', { name: 'Not yet' });
+	await notYet.click();
+	await expect(notYet).toHaveAttribute('aria-pressed', 'true');
+	// The keyboard reaches the filters wherever the list is.
+	await flick(page, 600);
+	await expect(head).toHaveClass(/away/);
+	await page.getByRole('button', { name: 'Missing' }).focus();
+	await expect(head).not.toHaveClass(/away/);
+	// At the top of the page it is simply the top of the page.
+	await page.evaluate(() => window.scrollTo(0, 0));
+	await page.waitForTimeout(200);
+	await expect(head).not.toHaveClass(/away/);
+});
+
+test('a section heading opens Jump to, which goes straight to a section', async ({ page }) => {
+	await played(page);
+	await ready(page, '/checklist/relic');
+	await page.mouse.move(180, 400);
+	await page.evaluate(() => window.scrollTo(0, document.querySelectorAll('section.grp')[1].getBoundingClientRect().top + scrollY));
+	await flick(page, 200);
+	const held = page.locator('.sec.stuck');
+	await expect(held).toContainText('Hallownest Seal');
+	await held.getByRole('button').click();
+	const sheet = page.getByRole('dialog', { name: 'Jump to' });
+	await expect(sheet.getByRole('button')).toHaveCount(5);
+	await expect(sheet.getByRole('button', { name: /Hallownest Seal/ })).toHaveAttribute('aria-current', 'true');
+	await expect(sheet.getByRole('button', { name: 'Arcane Egg, 0 of 4 done' })).toBeVisible();
+	await sheet.getByRole('button', { name: /^Wanderer's Journal/ }).click();
+	await expect(sheet).toBeHidden();
+	const target = page.locator('section.grp').first().locator('.sec');
+	const bar = await page.locator('header.top').evaluate((el) => el.getBoundingClientRect().bottom);
+	await expect(target).toHaveClass(/stuck/);
+	expect(Math.abs((await target.boundingBox())!.y - bar)).toBeLessThan(2);
+	await expect(target.getByRole('button')).toBeFocused();
+	// A list without at least three sections has plain headings.
+	await ready(page, '/checklist/journal');
+	await expect(page.locator('.sec')).toHaveCount(2);
+	await expect(page.locator('.sec button')).toHaveCount(0);
 });
 
 /* ------------------------------------------------------------------ hit areas that meet but do not overlap */
@@ -778,6 +1014,10 @@ async function hitMisses(page: Page) {
 async function edgeTap(page: Page, target: ReturnType<Page['locator']>, side: 'top' | 'bottom' | 'left' | 'right' = 'bottom') {
 	// To the middle of the screen, clear of the sticky header and the tab bar.
 	await target.evaluate((el) => el.scrollIntoView({ block: 'center', inline: 'nearest' }));
+	// A person taps what has stopped moving: let the scroll be handled and anything it set moving
+	// (a list header coming back) come to rest before measuring.
+	await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+	await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
 	await installHitBox(page);
 	const [x0, y0, x1, y1] = await target.evaluate((el) => (window as unknown as { hitBox: (el: Element) => number[] }).hitBox(el));
 	const [cx, cy] = [(x0 + x1) / 2, (y0 + y1) / 2];
@@ -889,6 +1129,24 @@ async function stubVibrate(page: Page, absent = false) {
 		});
 	}, absent);
 }
+/**
+ * The haptics setting as saved in IndexedDB (undefined until first saved). A switch shows its new
+ * state at once and saves a moment later; a full reload in that moment would drop the save, which
+ * no in-app navigation does, so wait for it before reloading.
+ */
+async function storedHaptics(page: Page) {
+	return page.evaluate(
+		() =>
+			new Promise<boolean | undefined>((resolve) => {
+				const r = indexedDB.open('pale-ledger');
+				r.onsuccess = () => {
+					const g = r.result.transaction('meta').objectStore('meta').get('settings');
+					g.onsuccess = () => resolve((g.result as { haptics?: boolean } | undefined)?.haptics);
+				};
+			}),
+		undefined
+	);
+}
 const ticks = (page: Page) => page.evaluate(() => (window as unknown as { __ticks: unknown[] }).__ticks);
 
 test('marking gives a short tick where the phone can vibrate, with an off switch in Display', async ({ page }, info) => {
@@ -912,6 +1170,7 @@ test('marking gives a short tick where the phone can vibrate, with an off switch
 	await expect(sw).toHaveAttribute('aria-checked', 'true');
 	await sw.click();
 	await expect(sw).toHaveAttribute('aria-checked', 'false');
+	await expect.poll(() => storedHaptics(page)).toBe(false);
 	await ready(page, '/checklist/charm');
 	await page.getByRole('button', { name: `Mark ${CHARM}` }).click();
 	await expect(page.getByRole('button', { name: `Unmark ${CHARM}` })).toBeVisible();
@@ -1027,6 +1286,7 @@ test('without file sharing, Download is the one way out and still records Last b
 	await expect(dl).toHaveClass(/primary/);
 	await Promise.all([page.waitForEvent('download'), dl.click()]);
 	await expect(page.getByText('Last backup today')).toBeVisible();
+	await saved(page);
 	await page.reload();
 	await expect(page.getByText('Last backup today')).toBeVisible();
 });

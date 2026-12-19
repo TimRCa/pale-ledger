@@ -9,24 +9,32 @@
 	import Icon from './Icon.svelte';
 	import Silhouette from './Silhouette.svelte';
 	import Pips from './Pips.svelte';
+	import { markLabel, nextLevel } from './mark.ts';
 	import { to } from './nav.ts';
 
-	let { item, status, points }: { item: ItemDef; status: ItemStatus; points?: number } = $props();
+	/**
+	 * A thing as a picture card: its plate and name, and a mark across the foot. The mark says what
+	 * a tap does: Got it, Done, or for a thing with levels the level it marks next ("Level 2"), so it
+	 * never reads as finished while levels remain. `short`: as ItemRow's.
+	 */
+	let { item, status, points, short }: { item: ItemDef; status: ItemStatus; points?: number; short?: string } = $props();
 	const lvl = $derived(app.level(item.id));
 	const max = $derived(maxLevel(item));
 	const name = $derived(displayName(item, spoil.level, app.profile));
+	const label = $derived(short && name === item.name ? short : name);
+	const act = $derived(lvl >= max ? 'Done' : max > 1 ? `Level ${lvl + 1}` : 'Got it');
 </script>
 
 <div class="card-item" class:done={lvl >= max} class:dim={status === 'excluded' || status === 'missed'} class:locked={status === 'locked'}>
 	<a class="art" href={to.item(item.id)} aria-label={`Open ${name}`}>
 		<Silhouette {item} size={64} known={itemKnown(item, spoil.level, app.profile)} found={lvl > 0} lit={lvl >= max} />
-		<span class="name">{name}</span>
+		<span class="name">{label}</span>
 		{#if item.charm}<span class="num">#{item.charm.number}</span>{/if}
 		{#if points}<span class="pts" title="Counts toward 112%">{points}%</span>{/if}
 	</a>
-	<button class="label" onclick={() => app.toggle(item.id)} aria-pressed={lvl >= max} aria-label={`${lvl >= max ? 'Unmark' : 'Mark'} ${name}${max > 1 ? ` (level ${lvl} of ${max})` : ''}`}>
+	<button class="label" onclick={() => app.toggle(item.id)} aria-pressed={lvl >= max} aria-label={markLabel(name, item, lvl, max)} title={max > 1 && lvl < max ? nextLevel(item, lvl) : undefined}>
 		<span class="tick" class:part={lvl > 0 && lvl < max}>{#if lvl >= max}<Icon name="check" size={14} />{:else if max > 1}<Pips level={lvl} {max} />{/if}</span>
-		<span class="act">{lvl >= max ? 'Done' : max > 1 ? (lvl ? 'Next level' : 'Got it') : 'Got it'}</span>
+		<span class="act">{act}</span>
 	</button>
 </div>
 

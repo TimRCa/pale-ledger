@@ -4,7 +4,7 @@
 	import { ITEM_BY_ID, AREA_BY_ID } from '#lib/data/index.ts';
 	import { app } from '#lib/store/app.svelte.ts';
 	import { itemStatus, STATUS_LABEL } from '#lib/logic/evaluate.ts';
-	import { displayName, itemKnown } from '#lib/logic/guide.ts';
+	import { displayName, itemKnown, areaShown } from '#lib/logic/guide.ts';
 	import { maxLevel } from '#lib/logic/progress.ts';
 	import { itemPoints } from './art.ts';
 	import WorldMap, { type MapPoint } from './WorldMap.svelte';
@@ -82,7 +82,7 @@
 			<Silhouette item={sel} size={44} known={itemKnown(sel, spoil.level, app.profile)} found={selLvl > 0} lit={selLvl >= selMax} />
 			<a class="text" href={to.item(sel.id)}>
 				<span class="name">{displayName(sel, spoil.level, app.profile)}</span>
-				<span class="sub">{AREA_BY_ID.get(sel.area)?.name}{itemKnown(sel, spoil.level, app.profile) && sel.place ? ` · ${sel.place}` : ''} · {STATUS_LABEL[itemStatus(app.profile, sel)]}</span>
+				<span class="sub">{areaShown(sel, spoil.level, app.profile) ? AREA_BY_ID.get(sel.area)?.name : 'Undiscovered area'}{itemKnown(sel, spoil.level, app.profile) && areaShown(sel, spoil.level, app.profile) && sel.place ? ` · ${sel.place}` : ''} · {STATUS_LABEL[itemStatus(app.profile, sel)]}</span>
 			</a>
 			{#if selMax === 1}
 				<button class="btn" class:primary={!selLvl} aria-label={selLvl ? 'Mark as not done' : 'Mark as done'} onclick={() => app.toggle(sel!.id)}>

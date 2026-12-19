@@ -37,7 +37,7 @@
 		{:else}
 			<p class="muted small">You have not come across this in the game yet. Switch to Hint below to see what it is.</p>
 		{/if}
-		<ItemList {items} {groupBy} groups hidden={all.length - items.length} emptyText={items.length ? undefined : 'Nothing here is tracked. Choose Everything under List options to see this category.'} />
+		<ItemList {items} {groupBy} groups category hidden={all.length - items.length} emptyText={items.length ? undefined : 'Nothing here is tracked. Choose Everything under List options to see this category.'} />
 	{:else}
 		<div class="card empty">Unknown category.</div>
 	{/if}

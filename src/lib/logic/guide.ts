@@ -129,7 +129,33 @@ export function itemKnown(item: ItemDef, level: SpoilerLevel, p?: Profile): bool
 	if (!p) return nameRevealed(item, level);
 	if (levelOf(p, item.id) > 0 || shownByGame(item, p)) return true;
 	if (!categoryKnown(item.category, p, asked(p, item.id, level))) return false;
-	return nameAsked(item, p) || nameRevealed(item, peek(p, item.id, level));
+	if (nameAsked(item, p)) return true;
+	return nameRevealed(item, peek(p, item.id, level)) && !namesUnknownPlace(item, asked(p, item.id, level), p);
+}
+
+/** Kinds of thing whose name is the place where it is: a bench, a stag station, a tram or lift stop, an area's map. */
+const PLACE_NAMED = new Set<CategoryId>(['bench', 'stag', 'travel', 'map']);
+
+/**
+ * Whether a thing's name would say where it is, in a place the player has not found: its area or a
+ * spot in it ("Grub (Kingdom's Edge camp)", "Map: Deepnest", "Stag Station: Distant Village"), or
+ * another area it leads to ("Tram: Kingdom's Edge side"). Such a name stays hidden like any other
+ * until the place is known, the name is asked for or the thing is marked, so the Area names
+ * protection holds even where names are shown. `level` is what was asked for this thing.
+ */
+function namesUnknownPlace(item: ItemDef, level: SpoilerLevel, p: Profile): boolean {
+	const own = AREA_BY_ID.get(item.area)!;
+	const placed = PLACE_NAMED.has(item.category) || (!!item.place && item.name.includes(item.place)) || item.name.includes(own.name);
+	if (placed && !areaKnown(own, level, p)) return true;
+	return AREAS.some((a) => a !== own && item.name.includes(a.name) && !areaKnown(a, level, p));
+}
+
+/**
+ * Whether a thing's area (and so the spot in it) may be said beside it: the player knows the area,
+ * counting what was asked for this one thing. Everywhere a thing is listed with its place.
+ */
+export function areaShown(item: ItemDef, level: SpoilerLevel, p: Profile): boolean {
+	return areaKnown(AREA_BY_ID.get(item.area)!, asked(p, item.id, level), p);
 }
 
 /**
@@ -151,7 +177,7 @@ export function nameOnly(item: ItemDef, p: Profile): boolean {
  */
 export function knownWithoutAsking(item: ItemDef, p: Profile): boolean {
 	if (levelOf(p, item.id) > 0 || shownByGame(item, p)) return true;
-	return categoryKnown(item.category, p, 0) && nameRevealed(item, lift().names);
+	return categoryKnown(item.category, p, 0) && nameRevealed(item, lift().names) && !namesUnknownPlace(item, 0, p);
 }
 
 /** The category name of an item, or undefined while the player does not know the category. */

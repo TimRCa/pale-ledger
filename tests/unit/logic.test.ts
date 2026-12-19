@@ -34,6 +34,8 @@ import {
 	nameOnly,
 	knownWithoutAsking,
 	shownByGame,
+	areaShown,
+	revealKey,
 	SOMETHING
 } from '#lib/logic/guide.ts';
 import { NO_LIFT, PROTECTIONS, protectionOf, suggestedProtection, type Lift } from '#lib/logic/progress.ts';
@@ -371,6 +373,45 @@ describe('guidance', () => {
 		expect(knownWithoutAsking(claw, p)).toBe(false);
 		p.reveal = { 'name:ability-mantis-claw': 1, 'ability-mantis-claw': 1 };
 		expect(nameOnly(claw, p)).toBe(false);
+	});
+	it('never names a place the player has not found, even in a shown name', () => {
+		let l: Lift = { ...NO_LIFT, names: 2 };
+		useLift(() => l);
+		try {
+			const p = createProfile('t', 'main');
+			const map = ITEM_BY_ID.get('map-deepnest')!;
+			const stag = ITEM_BY_ID.get('stag-distant-village')!;
+			const grub = ITEM_BY_ID.get('grub-edge-oro')!;
+			const tram = ITEM_BY_ID.get('tram-basin-east')!;
+			const seer = ITEM_BY_ID.get('mask-seer')!;
+			// Names are shown, areas are not: a name that says where a thing is stays hidden.
+			expect(displayName(map, 0, p)).toBe('Undiscovered map');
+			expect(displayName(stag, 0, p)).toBe('Undiscovered stag station');
+			expect(displayName(grub, 0, p)).toBe('Undiscovered grub');
+			expect(knownWithoutAsking(grub, p)).toBe(false);
+			expect(areaShown(grub, 0, p)).toBe(false);
+			// A name that places nothing is still shown.
+			expect(displayName(seer, 0, p)).toBe('Mask Shard (Seer)');
+			// A name that leads into another unfound area waits for that area too.
+			mark(p, 'bench-basin');
+			expect(areaShown(tram, 0, p)).toBe(true);
+			expect(displayName(tram, 0, p)).toBe('Undiscovered travel point');
+			mark(p, 'charm-quick-slash');
+			expect(displayName(tram, 0, p)).toBe("Tram: Kingdom's Edge side");
+			expect(displayName(grub, 0, p)).toBe("Grub (Below Oro's hut)");
+			expect(areaShown(grub, 0, p)).toBe(true);
+			// A hint on the page, or one asked for this thing, may name the place; so may asking for the name.
+			expect(displayName(map, 1, p)).toBe('Map: Deepnest');
+			p.reveal = { [stag.id]: 1 };
+			expect(displayName(stag, 0, p)).toBe('Stag Station: Distant Village');
+			p.reveal = { [revealKey.name(map.id)]: 1 };
+			expect(displayName(map, 0, p)).toBe('Map: Deepnest');
+			// Protection Area names off: every place is known.
+			l = { ...NO_LIFT, names: 2, areas: true };
+			expect(displayName(ITEM_BY_ID.get('bench-deepnest-beasts-den')!, 0, createProfile('u', 'main'))).toBe("Bench: Beast's Den");
+		} finally {
+			useLift(() => NO_LIFT);
+		}
 	});
 	it('knows what a shop sells once the player has bought something there', () => {
 		const p = mark(createProfile('t', 'main'), 'quest-rescue-sly');

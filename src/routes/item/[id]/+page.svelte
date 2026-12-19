@@ -314,7 +314,7 @@
 			<div class="node where">
 				<h2>Where</h2>
 				<p class="place">
-					<a class="area-link hit" class:dream={!!areaName} href={to.area(area.id)}>{areaName ?? 'Undiscovered area'}</a>{#if known && item.place}<span class="at">{item.place}</span>{/if}
+					<a class="area-link hit" class:dream={!!areaName} href={to.area(area.id)}>{areaName ?? 'Undiscovered area'}</a>{#if known && areaName && item.place}<span class="at">{item.place}</span>{/if}
 				</p>
 			</div>
 			{#if heard}
