@@ -5,7 +5,7 @@
 	import { app } from '#lib/store/app.svelte.ts';
 	import { maxLevel, type SpoilerLevel } from '#lib/logic/progress.ts';
 	import { itemStatus, missingReqs, mergeMissing, completionFor, STATUS_LABEL, type ItemStatus } from '#lib/logic/evaluate.ts';
-	import { canAskName, categoryOf, displayName, guideText, itemKnown, nameOnly, revealKey } from '#lib/logic/guide.ts';
+	import { areaKnown, canAskName, categoryOf, displayName, guideText, itemKnown, nameOnly, revealKey } from '#lib/logic/guide.ts';
 	import { itemPoints } from './art.ts';
 	import Icon from './Icon.svelte';
 	import Missing from './Missing.svelte';
@@ -46,7 +46,11 @@
 	const onlyName = $derived(nameOnly(item, app.profile));
 	const catName = $derived(categoryOf(item, spoil.level, app.profile));
 	const area = $derived(AREA_BY_ID.get(item.area)!);
-	const guide = $derived(guideText(item, level));
+	// The place is named only where the player knows it (or opened this thing's hint, which may name it),
+	// as Here's own heading and Where next do: otherwise it is an undiscovered area, here too.
+	const areaShown = $derived(areaKnown(area, Math.max(spoil.level, level) as SpoilerLevel, app.profile));
+	const areaName = $derived(areaShown ? area.name : 'Undiscovered area');
+	const guide = $derived(level === 0 && !areaShown ? { text: 'Somewhere in an undiscovered area.', kind: 'none' as const } : guideText(item, level));
 	const heard = $derived(app.reveal(revealKey.whisper(item.id)) > 0);
 	const whisper = $derived({ heard, hear: () => app.setReveal(revealKey.whisper(item.id), 1) });
 	const pct = $derived(completionFor(item.id).reduce((s, c) => (c.rule.kind === 'count' ? s : s + c.percent), 0));
@@ -55,7 +59,7 @@
 	const hasMap = $derived(itemPoints(item).length > 0);
 	const done = $derived(lvl >= max);
 	const sub = $derived(
-		[catName, showArea || !known ? area.name : undefined, known ? item.place : undefined, max > 1 ? `${lvl}/${max} ${item.levels?.[lvl] ? `· next: ${item.levels[lvl]}` : ''}` : undefined]
+		[catName, showArea || !known ? areaName : undefined, known ? item.place : undefined, max > 1 ? `${lvl}/${max} ${item.levels?.[lvl] ? `· next: ${item.levels[lvl]}` : ''}` : undefined]
 			.filter(Boolean)
 			.join(' · ')
 	);

@@ -5,8 +5,13 @@
 	import { back as goBack } from './history.svelte.ts';
 	import { profileSheet } from './profileSheet.svelte.ts';
 
-	/** `back`: the screen above this one, used when there is no earlier screen to return to. */
-	let { title, back }: { title: string; back?: string } = $props();
+	/**
+	 * `back`: the screen above this one, used when there is no earlier screen to return to.
+	 * `reveal`: the page carries its own title as its heading (a thing's page); the bar repeats it
+	 * only once that heading has scrolled under the bar, as Android's large top bar does. Leave it
+	 * out and the bar's title is the page's heading, always shown.
+	 */
+	let { title, back, reveal }: { title: string; back?: string; reveal?: boolean } = $props();
 
 	function onBack(e: MouseEvent) {
 		// Let modified clicks (new tab, new window) do what links do.
@@ -22,7 +27,11 @@
 	{:else}
 		<span class="spacer"></span>
 	{/if}
-	<h1 class="title">{title}</h1>
+	{#if reveal === undefined}
+		<h1 class="title">{title}</h1>
+	{:else}
+		<span class="title echo" class:shown={reveal} aria-hidden="true">{title}</span>
+	{/if}
 	<button class="profile" aria-label={`Save: ${app.profile?.name}. Switch save`} aria-haspopup="dialog" onclick={() => (profileSheet.open = true)}><span class="pill">{app.profile?.name ?? ''}</span></button>
 	<a class="icon-btn" href={to.search()} aria-label="Search"><Icon name="search" /></a>
 </header>
@@ -51,6 +60,20 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+	}
+	/* The page's own heading, repeated once it has scrolled away. */
+	.echo {
+		font-weight: 650;
+		letter-spacing: 0.01em;
+		opacity: 0;
+		transform: translateY(4px);
+		transition:
+			opacity 160ms ease-out,
+			transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	.echo.shown {
+		opacity: 1;
+		transform: none;
 	}
 	.icon-btn,
 	.spacer {

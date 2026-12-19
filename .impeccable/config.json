@@ -32,5 +32,12 @@
         "reason": "Agent: DESIGN.md Typography documents the area page name at 1.9rem"
       }
     ]
+  },
+  "hook": {
+    "enabled": true,
+    "limits": {
+      "maxFindings": 5,
+      "maxChars": 8000
+    }
   }
 }

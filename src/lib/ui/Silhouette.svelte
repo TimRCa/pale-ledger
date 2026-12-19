@@ -16,6 +16,11 @@
 	 *
 	 * Give `item` for a thing, or `src` (its picture) and `icon` (its kind) for anything else, such
 	 * as an achievement.
+	 *
+	 * `lift`: when the thing is marked found while the plate is on screen, its shade lifts: the
+	 * picture rises out of black into its own colours, and fades back into the shade when the mark
+	 * is taken back. Only on a thing's own page; instant under reduced motion. The picture is only
+	 * ever drawn once `known` and `found` say so, so the lift can never show more than the plate may.
 	 */
 	let {
 		item,
@@ -25,11 +30,30 @@
 		known,
 		found = false,
 		lit = false,
-		earned = false
-	}: { item?: ItemDef; src?: string; icon?: string; size?: number; known: boolean; found?: boolean; lit?: boolean; earned?: boolean } = $props();
+		earned = false,
+		lift = false
+	}: { item?: ItemDef; src?: string; icon?: string; size?: number; known: boolean; found?: boolean; lit?: boolean; earned?: boolean; lift?: boolean } = $props();
 	const veiled = $derived(!!item && !known && !categoryKnown(item.category, app.profile, Math.max(spoil.level, app.reveal(item.id)) as 0 | 1 | 2));
 	const kind = $derived(veiled ? 'unknown' : item ? CATEGORY_BY_ID.get(item.category)!.icon : icon);
 	const glyph = $derived(Math.round(size * 0.5));
+
+	const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+	/** The shade lifting: out of black, with the essence glow that rimmed it fading as the colours come. */
+	function shadeLift(_: Element) {
+		if (!lift || still()) return { duration: 0 };
+		return {
+			duration: 700,
+			easing: easeOut,
+			// The colours come a beat after the light: brightness trails the eased time.
+			css: (t: number) => `filter: brightness(${(t * t).toFixed(3)}) drop-shadow(0 0 ${(8 * (1 - t)).toFixed(2)}px rgb(228 217 255 / ${(0.35 * (1 - t)).toFixed(3)}))`
+		};
+	}
+	/** Taking the mark back: the picture fades into the shade that is already under it. */
+	function shadeFall(_: Element) {
+		if (!lift || still()) return { duration: 0 };
+		return { duration: 420, easing: easeOut, css: (t: number) => `opacity: ${t}; filter: brightness(${(0.4 + 0.6 * t).toFixed(3)})` };
+	}
 </script>
 
 {#snippet picture()}
@@ -38,11 +62,11 @@
 
 <span class="plate" class:lit={lit && !earned} class:earned style:--s="{size}px" aria-hidden="true">
 	{#if known && (item || src) && found}
-		{@render picture()}
+		<span class="layer" in:shadeLift out:shadeFall>{@render picture()}</span>
 	{:else if known && (item || src)}
-		<span class="shade shape">{@render picture()}</span>
+		<span class="layer shade shape">{@render picture()}</span>
 	{:else}
-		<span class="shade"><Icon name={kind} size={glyph} weight={size > 60 ? 3.2 : 2.8} /></span>
+		<span class="layer shade"><Icon name={kind} size={glyph} weight={size > 60 ? 3.2 : 2.8} /></span>
 	{/if}
 </span>
 
@@ -70,6 +94,11 @@
 		border-color: color-mix(in srgb, var(--gold) 45%, var(--line-2));
 		background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--gold) 14%, var(--surface-3)), var(--surface) 74%);
 		box-shadow: 0 6px 24px -8px color-mix(in srgb, var(--gold) 40%, transparent);
+	}
+	/* Layers share one cell, so a picture leaving can fade over the shade that replaces it. */
+	.layer {
+		grid-area: 1 / 1;
+		display: grid;
 	}
 	img {
 		display: block;

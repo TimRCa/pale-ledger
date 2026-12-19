@@ -4,3 +4,8 @@ node_modules
 /test-results
 /playwright-report
 .DS_Store
+
+# Per-developer settings: the design hook's wiring, local consent and its cache
+.claude/settings.local.json
+.impeccable/config.local.json
+.impeccable/hook.cache.json

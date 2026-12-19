@@ -410,6 +410,27 @@ test('a first playthrough hides even harmless names, and one tap shows only the 
 	await expect(page.locator('article.hint').first().getByRole('button', { name: /^Show the name of this/ })).toBeVisible();
 });
 
+test('a card on Here never names an area the save has not found', async ({ page }) => {
+	await played(page, 'No, first time');
+	// Far enough to be offered things in Deepnest and Kingdom's Edge, without having been to either.
+	for (const id of ['ability-mothwing-cloak', 'ability-mantis-claw', 'ability-crystal-heart', 'spell-desolate-dive']) {
+		await ready(page, `/item/${id}`);
+		await page.getByRole('button', { name: 'Got it', exact: true }).click();
+		await expect.poll(() => storedLevel(page, id)).toBe(1);
+	}
+	await ready(page, '/');
+	const folded = page.locator('main button[aria-expanded="false"]');
+	while (await folded.count()) await folded.first().click();
+	for (const [id, area] of [['hj-belfly', "Kingdom's Edge"], ['hj-husk-hornhead', 'Deepnest']]) {
+		const card = page.locator('article.hint').filter({ has: page.locator(`a.art[href="/item/${id}"]`) });
+		await expect(card).toHaveCount(1);
+		await expect(card.locator('.sub')).toContainText('Undiscovered area');
+		await expect(card).toContainText('Somewhere in an undiscovered area.');
+		await expect(card).not.toContainText(area);
+	}
+	await expect(page.locator('main')).not.toContainText(/Kingdom's Edge|Deepnest/);
+});
+
 test('the Quick setup banner goes once you mark something, or when closed', async ({ page, browser }) => {
 	const banner = (p: Page) => p.getByRole('link', { name: /Already playing\?/ });
 	await markCharm(page);
@@ -576,14 +597,14 @@ test('the save pill switches saves in one tap', async ({ page }) => {
 
 /**
  * Controls on screen whose target is under 48px: the box, grown by a `.hit` ::after, clipped by any
- * ancestor that hides overflow. Links in running text, and requirement names in a bulleted list
- * (REDESIGN-PLAN.md, Phase 4), are exempt.
+ * ancestor that hides overflow. Links in running text, and requirement names in a card's bulleted list
+ * (not a thing's own page, which lists them as rows), are exempt.
  */
 async function smallTargets(page: Page) {
 	return page.evaluate(() => {
 		const out: string[] = [];
 		for (const el of document.querySelectorAll<HTMLElement>('button, a[href], [role=radio], [role=tab], [role=switch], input:not(.sr-only), select, textarea')) {
-			if (el.closest('dialog:not([open])') || el.closest('ul.missing')) continue;
+			if (el.closest('dialog:not([open])') || el.closest('ul.missing:not(.rows)')) continue;
 			if (el.closest('dialog[open]') === null && document.querySelector('dialog[open]')) continue;
 			const r = el.getBoundingClientRect();
 			const cs = getComputedStyle(el);
@@ -731,7 +752,7 @@ async function hitMisses(page: Page) {
 		const out: string[] = [];
 		for (const el of document.querySelectorAll<HTMLElement>(SEL)) {
 			if (dialog ? !dialog.contains(el) : el.closest('dialog')) continue;
-			if (el.closest('ul.missing')) continue;
+			if (el.closest('ul.missing:not(.rows)')) continue;
 			const cs = getComputedStyle(el);
 			if (cs.visibility === 'hidden' || (el as HTMLButtonElement).disabled || !el.getClientRects().length) continue;
 			if (el.tagName === 'A' && cs.display === 'inline' && el.closest('p')) continue;
@@ -767,7 +788,7 @@ async function edgeTap(page: Page, target: ReturnType<Page['locator']>, side: 't
 
 test('no hit area overlaps another, in rows that wrap too', async ({ page }) => {
 	await played(page);
-	for (const path of ['/', '/tracker', '/checklist/charm', '/areas/greenpath', '/achievements', '/achievements/fk_defeat', '/item/boss-false-knight', '/more']) {
+	for (const path of ['/', '/tracker', '/checklist/charm', '/areas/greenpath', '/achievements', '/achievements/fk_defeat', '/item/boss-false-knight', '/item/charm-lifeblood-core', '/item/hj-vengefly', '/more']) {
 		await ready(page, path);
 		expect(await hitMisses(page), `overlapping hit areas on ${path}`).toEqual([]);
 	}
@@ -1038,4 +1059,163 @@ test('the app shortcuts open Search and Tracker, offline too', async ({ page, co
 	await expect(page.getByRole('heading', { name: 'Tracker' })).toBeVisible();
 	await expect(nav(page).getByRole('link', { name: 'Tracker' })).toHaveAttribute('aria-current', 'page');
 	await context.setOffline(false);
+});
+
+/* ------------------------------------------------------------------ Phase 4: the item page as a Journal entry */
+
+const head = (page: Page) => page.locator('main header.head');
+const echo = (page: Page) => page.locator('header.top .echo');
+
+test('a thing is one Journal entry: its name heads the page, and the Descent keeps what was opened', async ({ page }) => {
+	await played(page);
+	await ready(page, '/item/charm-grubsong');
+	// One heading names the page; the bar repeats it only once that heading has scrolled away.
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Grubsong');
+	await expect(echo(page)).toHaveAttribute('aria-hidden', 'true');
+	await expect(echo(page)).not.toHaveClass(/shown/);
+	await page.getByRole('heading', { name: 'Notes' }).scrollIntoViewIfNeeded();
+	await expect(echo(page)).toHaveClass(/shown/);
+	await page.evaluate(() => window.scrollTo(0, 0));
+	await expect(echo(page)).not.toHaveClass(/shown/);
+
+	// Where is always there; each step hangs below it once opened, and a heard whisper stays.
+	const guide = page.getByRole('region', { name: 'Guide' });
+	await expect(guide.getByRole('heading', { name: 'Where' })).toBeVisible();
+	await expect(guide.getByRole('link', { name: 'Forgotten Crossroads' })).toBeVisible();
+	await guide.getByRole('button', { name: /^Whisper for/ }).click();
+	await expect(guide.locator('p.whisper')).toBeVisible();
+	await guide.getByRole('button', { name: /^Hint for/ }).click();
+	await expect(guide.getByRole('heading', { name: 'Hint' })).toBeVisible();
+	await expect(guide.locator('p.whisper')).toBeVisible();
+	await guide.getByRole('button', { name: /^Full guide for/ }).click();
+	await expect(guide.getByRole('heading', { name: 'How to get it' })).toBeVisible();
+	await expect(guide.getByRole('heading', { name: 'Hint' })).toBeVisible();
+	await expect(guide.locator('p.whisper')).toBeVisible();
+	// Hide takes the whole descent back to the place.
+	await guide.getByRole('button', { name: /^Hide again/ }).click();
+	await expect(guide.locator('p.whisper')).toHaveCount(0);
+	await expect(guide.getByRole('heading')).toHaveText(['Where']);
+
+	// Favourite and Later stay quiet secondary actions, kept for this save.
+	const fav = page.getByRole('button', { name: 'Favourite' });
+	await fav.click();
+	await expect(fav).toHaveAttribute('aria-pressed', 'true');
+	// Saved before the reload (the write to IndexedDB is asynchronous).
+	await expect
+		.poll(() =>
+			page.evaluate(
+				() =>
+					new Promise<boolean>((resolve) => {
+						const r = indexedDB.open('pale-ledger');
+						r.onsuccess = () => {
+							const all = r.result.transaction('profiles').objectStore('profiles').getAll();
+							all.onsuccess = () => resolve(all.result.some((p: { favorites?: string[] }) => p.favorites?.includes('charm-grubsong')));
+						};
+					})
+			)
+		)
+		.toBe(true);
+	await page.reload();
+	await expect(page.getByRole('button', { name: 'Favourite' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('turning the page opens the next entry in place, and Back still returns to the list', async ({ page }) => {
+	await played(page);
+	await ready(page, '/checklist/charm');
+	await page.getByRole('link', { name: /^Grubsong / }).first().click();
+	await expect(page).toHaveURL(/\/item\/charm-grubsong$/);
+	const leaf = page.getByRole('navigation', { name: 'Turn the page' });
+	// The game's own inventory order, as the list shows it.
+	await expect(leaf.getByRole('link', { name: 'Previous: Sprintmaster' })).toBeVisible();
+	await leaf.getByRole('link', { name: "Next: Grubberfly's Elegy" }).click();
+	await expect(page).toHaveURL(/\/item\/charm-grubberflys-elegy$/);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText("Grubberfly's Elegy");
+	await expect(leaf.getByRole('link', { name: 'Previous: Grubsong' })).toBeVisible();
+	await page.getByRole('link', { name: 'Back' }).click();
+	await expect(page).toHaveURL(/\/checklist\/charm$/);
+});
+
+test('the plate, the neighbours, the description and the place never show what the save hides', async ({ page }) => {
+	await played(page, 'No, first time');
+	await ready(page, '/item/charm-grubsong');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Undiscovered charm');
+	// Unnamed: the plate is the shadow of its kind, no picture of its own.
+	await expect(head(page).locator('.plate img')).toHaveCount(0);
+	await expect(page.getByText("Grubs' gratitude")).toHaveCount(0);
+	// The neighbours are drawn and named by their own spoiler state.
+	const leaf = page.getByRole('navigation', { name: 'Turn the page' });
+	await expect(leaf.getByRole('link', { name: 'Previous: Undiscovered charm' })).toBeVisible();
+	await expect(leaf.getByRole('link', { name: 'Next: Undiscovered charm' })).toBeVisible();
+	await expect(leaf.locator('img')).toHaveCount(0);
+	await expect(page.getByText(/Sprintmaster|Grubberfly/)).toHaveCount(0);
+
+	// Asking for only the name shows the name and its shape, not what the description says it leads to.
+	await page.getByRole('button', { name: 'Show the name of this charm' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Grubsong');
+	await expect(head(page).locator('.plate .shape img')).toHaveCount(1);
+	await expect(page.getByText("Grubs' gratitude turns into Soul.")).toHaveCount(0);
+	await page.getByRole('button', { name: 'Show description' }).click();
+	await expect(page.getByText("Grubs' gratitude turns into Soul.")).toBeVisible();
+	// A page turn never carries the asked name or description to the next entry.
+	await leaf.getByRole('link', { name: /^Next:/ }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Undiscovered charm');
+	await expect(head(page).locator('.plate img')).toHaveCount(0);
+
+	// A big story spoiler in a place the player has not found: no name, no place, no picture.
+	await ready(page, '/item/charm-lifeblood-core');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Undiscovered charm');
+	await expect(page.getByRole('button', { name: /^Show the name of this/ })).toHaveCount(0);
+	await expect(page.getByRole('region', { name: 'Guide' }).locator('a.area-link')).toHaveText('Undiscovered area');
+	await expect(page.getByText('The Abyss')).toHaveCount(0);
+	await expect(head(page).locator('.plate img')).toHaveCount(0);
+
+	// A secret category stays a secret: no neighbours to turn to.
+	await ready(page, '/item/dreamer-monomon');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Something undiscovered');
+	await expect(page.getByRole('navigation', { name: 'Turn the page' })).toHaveCount(0);
+	await expect(head(page).locator('.plate img')).toHaveCount(0);
+});
+
+test('the shade lifts from the plate when a thing is marked, and nothing moves under reduced motion', async ({ page }) => {
+	await played(page);
+	await ready(page, '/item/charm-grubsong');
+	const plate = head(page).locator('.plate');
+	await expect(plate.locator('.shape img')).toHaveCount(1);
+	await page.getByRole('button', { name: 'Got it', exact: true }).click();
+	// The picture rises out of the shade (an animation on its layer), then stays in its own colours.
+	expect(await plate.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBeGreaterThan(0);
+	await expect(plate.locator('.shape')).toHaveCount(0);
+	await expect(plate.locator('img')).toHaveCount(1);
+	await expect(plate).toHaveClass(/lit/);
+	// Taken back: the shade returns.
+	await page.getByRole('button', { name: 'Done', exact: true }).click();
+	await expect(plate.locator('.shape img')).toHaveCount(1);
+	await expect(plate.locator('img')).toHaveCount(1);
+
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await ready(page, '/item/charm-grubsong');
+	await page.getByRole('region', { name: 'Guide' }).getByRole('button', { name: /^Whisper for/ }).click();
+	await expect(page.locator('p.whisper .frag').first()).toHaveCSS('animation-name', 'none');
+	await page.getByRole('button', { name: 'Got it', exact: true }).click();
+	expect(await plate.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
+	await expect(plate.locator('img')).toHaveCount(1);
+	await page.getByRole('heading', { name: 'Notes' }).scrollIntoViewIfNeeded();
+	await expect(echo(page)).toHaveClass(/shown/);
+	await expect(echo(page)).toHaveCSS('transition-duration', '0s');
+});
+
+test('a thing with levels marks each level on its page', async ({ page }) => {
+	await played(page);
+	await ready(page, '/item/hj-vengefly');
+	const levels = page.getByRole('group', { name: 'Level' });
+	await expect(page.getByRole('button', { name: 'Got it', exact: true })).toHaveCount(0);
+	await levels.getByRole('button', { name: 'Encountered' }).click();
+	await expect.poll(() => storedLevel(page, 'hj-vengefly')).toBe(1);
+	await levels.getByRole('button', { name: 'Notes complete' }).click();
+	await expect.poll(() => storedLevel(page, 'hj-vengefly')).toBe(2);
+	await expect(levels.getByRole('button', { name: 'Notes complete' })).toHaveAttribute('aria-pressed', 'true');
+	// Complete: the plate shows the thing itself, lit.
+	await expect(head(page).locator('.plate')).toHaveClass(/lit/);
+	await expect(head(page).locator('.plate .shape')).toHaveCount(0);
+	await expect(page.getByRole('region', { name: 'Did you also get' })).toHaveCount(0);
 });

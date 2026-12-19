@@ -1,6 +1,6 @@
 # Redesign plan: from restyled screens to a designed Android app
 
-Status: **Phases 0, 1, 2 and 3 done.** Phase 2 was reviewed and approved once the wrapped chip rows were fixed. Phase 3 is done in code and in emulated browsers and waits for review and a check on a real Android phone (see its verification table). Phase 4 onward not started.
+Status: **Phases 0, 1, 2 and 3 done; Phase 4 started.** Phase 2 was reviewed and approved once the wrapped chip rows were fixed. Phase 3 is done in code and in emulated browsers and waits for review and a check on a real Android phone (see its verification table). In Phase 4 the item page (R40, R49) is done and waits for review; the other screens are not started.
 
 This plan comes from two reviews of the whole app as an Android-first PWA (Pixel 7 and a 360px phone): a design-engineering review (Emil Kowalski's approach) and an Impeccable critique of that review against [PRODUCT.md](PRODUCT.md), [DESIGN.md](DESIGN.md) and the code. It records what was agreed, what was turned down and why, and the order of the work.
 
@@ -240,11 +240,33 @@ To check on a phone: build and serve on the LAN over HTTPS (or `localhost` throu
 - Apps installed before this version show the shortcuts only once Chrome refreshes the installed app; nothing in the app can speed that up.
 - A share that the receiving app later fails to save still counts as Last backup: the Web Share API only says the sheet handed the file over.
 - iPhone (Safari) has no Vibration API: no tick and no setting there, by design. Share works there; the `.txt` name is used on every platform for one rule.
-- Carried over: requirement-name links in bulleted lists under 48px (Phase 4, R34/R40); the Tracker's own filter chips and Search's scope switch (Phase 4, R28/R41); the Achievements paragraph (Phase 4, R36); in-app history in memory (Phase 1).
+- Carried over: requirement-name links in bulleted lists under 48px (Phase 4, R34/R40; the item page's half is done); the Tracker's own filter chips and Search's scope switch (Phase 4, R28/R41); the Achievements paragraph (Phase 4, R36); in-app history in memory (Phase 1).
 
-### Phase 4: screens, most used first (not started)
+### Phase 4: screens, most used first (in progress)
 
-Item page (R40, R49) · category lists (R32, R38, sticky labels) · area page (R34) · Achievements (R36, R38, R39) · Tracker (R29, R28) · Quick setup (R42) · Spoiler protection page (R7) · Search (R41) · Choices (R43) · Profiles and Saved copy (R45).
+Item page (R40, R49) — done, awaiting review · category lists (R32, R38, sticky labels) · area page (R34) · Achievements (R36, R38, R39) · Tracker (R29, R28) · Quick setup (R42) · Spoiler protection page (R7) · Search (R41) · Choices (R43) · Profiles and Saved copy (R45).
+
+#### Item page as a Hunter's Journal entry (R40, R49) — done, awaiting review
+
+**Brief (shape, approved).** Operate mode: the player opens a thing from a list, Here or the Tracker to mark it, see where it is and ask for help, then goes back to the game. The page was ten cards of equal weight, said the area twice, kept a placeholder card ("Full guide below says how the fight starts"), gave Favourite and Later the weight of the mark, and listed requirements as 20px links. It is now one entry on the dream ground, no cards: head, mark, the Descent, the ledger, and Turn the page. Approved with three changes from the proposal: no entry numbers for now, Favourite and Later stay by the mark as quiet secondary actions (not moved into Notes), and the shade lifting and Turn the page are in.
+
+- [x] **Head.** The 104px plate (was 76px) centred over the name, which is now the page's `<h1>`; the top bar repeats the name (`aria-hidden`) only once the heading scrolls under it (`TopBar` `reveal`, unchanged on every other screen). Kind, status and 112% badges, then the description. A hidden name is the dotted "show the name" button, as on Here's cards, in place of the old Show only the name chip; Hide on the ladder takes the name back as before. A description behind Show description when only the name was asked for, as before.
+- [x] **The mark.** Can be missed as a ruled orange line with Show how, then Got it (or one 48px pill per level), then Favourite and Later as quiet chips (no fill or border until pressed). Did you also get…? follows a mark, right under it.
+- [x] **The Descent (R10, R49).** Where → Whisper → Hint → How to get it as one root; a knot lights only for what was opened. A heard whisper stays (it used to vanish at Hint); earlier steps stay as smaller, muted lines. How the fight starts and the map hang from How to get it; the ladder sits at the tip. The region keeps its name (Guide) and its headings.
+- [x] **The shade lifts.** `Silhouette` `lift` (only here): marking a thing lifts the shade from its plate over 700ms, unmarking fades it back over 420ms. A page turn never plays it (`{#key}`); reduced motion makes it instant (the transitions check `prefers-reduced-motion`, since Svelte's transitions are Web Animations, which the global CSS rule cannot stop).
+- [x] **The ledger.** Details as a ruled list of facts; Requirements as 56px rows with plates (`Missing` `rows`), which closes the requirement-name target gap on this page; Tied to this (completion, achievements on trophy plates that turn gold once earned, choices and points of no return); Helps unlock; Links as 48px rows; Notes.
+- [x] **Turn the page.** The entries either side in the Checklist's own order (`inGameOrder`), each drawn and named by its own spoiler state. A turn replaces the page (Back returns to the list). Absent in a category the player has not discovered.
+- [x] **Spoiler protection, tightened.** The old page printed the area's name even where the save hides it ("Somewhere in The Abyss" on a first playthrough). Where, Usual way into and the interactive-map link now name the area only when `areaKnown` says so (counting this thing's own opened hint), otherwise "Undiscovered area". Pictures are drawn only when the plate may show them; neighbours never inherit this page's asked name or description.
+- [x] **Contrast.** The quiet chips and the guidance notes use Ink Muted, not Ink Faint, so they read at 4.5:1 near the top of the page, where the Dream Glow is brightest.
+- [x] Tests. E2E (5 tests × 3 devices): one heading and the bar's echo on scroll, the Descent keeping what was opened and Hide taking it back, Favourite kept after a reload; Turn the page in the game's order, replacing the page so Back returns to the list; on a first playthrough an unnamed thing has no picture, its neighbours are unnamed and unpictured, an asked name shows its shape but not its description, a page turn does not carry the asked name, a big story spoiler in an undiscovered area names neither, and a secret category has no neighbours; the shade lifting (an animation on marking, the shade back on unmarking) and nothing moving under reduced motion; levels marked one by one. The target and hit-area tests no longer exempt requirement rows (`ul.missing:not(.rows)`) and now cover Lifeblood Core and Vengefly. No existing assertion changed.
+- [x] Gate: `npm run check` 0 errors; 202 unit tests; 132 e2e tests (Pixel 7, 360px, desktop; 135 with the Here area regression test below); `impeccable detect` on changed files 0 findings. Rendered checks at Pixel 7 and 360px: a named charm spoiler-free, whispered, at Full guide and Done; a big story spoiler that can be missed with many requirements; a journal entry with levels; a fight after the mark (Did you also get…?, Charm loadout, Helps unlock); a long quest; a first playthrough; a Pantheon with a 369-character guide at 360px.
+
+Outstanding after the item page:
+
+- **Detector exception (intentional).** On the rendered item page the detector reports `icon-tile-stack` for the 104px plate above the name. It is the signature Journal plate (DESIGN.md, Journal entry), the same as Here's featured card, so it stays, and only there. It is recorded in DESIGN.md rather than in `.impeccable/config.json`: the rule cannot be narrowed to one element, and ignoring it everywhere would hide real icon-over-heading stacks on other screens.
+- **Bottom navigation typography (outstanding).** The detector reports `undersized-ui-text` for the bottom nav's labels on every screen: Nav Label is 0.68rem, about 10.9px, under the 11px floor. It is the shared nav, outside the item page, so it is not changed here; the fix (at least 0.6875rem, likely 0.72rem to match the Badge, with the five labels checked at 360px) belongs to a review of the shared navigation, not to one screen.
+- ~~Here's cards still print an area's name without asking `areaKnown`.~~ Fixed without changing Here's layout or design: `HintCard` names the area (sub-line and the "Somewhere in …" guide line) only when `areaKnown` says so, counting the card's own opened hint, the same rule as the item page; otherwise "Undiscovered area" and "Somewhere in an undiscovered area." Found on a first playthrough after Mothwing Cloak, Mantis Claw, Crystal Heart and Desolate Dive: Belfly's and Husk Hornhead's cards said Kingdom's Edge and Deepnest. Regression test: `a card on Here never names an area the save has not found` (fails on the old card, passes now).
+- The Descent adds a little length at Full guide (the hint stays, muted). If that reads as too much on a phone, the hint could fold at Full guide.
 
 ### Phase 5: Dream Nail layer (not started)
 
@@ -253,3 +275,5 @@ R46 hold to charge · R47 the Seer's path. Then decide on R48, R51 and R54.
 ### Deferred backlog
 
 R14, R18, R22, R26, R30 (grouping), R33, R35, R48, R51, R54, Choices "dim once handled", the "Where are you?" shortcut.
+
+- **DESIGN.md compaction (separate task).** `impeccable doctor` reports `design-md-sprawl`: DESIGN.md has grown with every phase. Compacting it is its own task, not part of a screen: tighten the prose and remove repetition, but keep every design decision it records now (tokens, components, rules, exceptions, the item page's journal entry, the outstanding notes). Check the result against the current file decision by decision, and keep `.impeccable/design.json` in step.

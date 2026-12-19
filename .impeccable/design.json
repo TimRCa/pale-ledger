@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-18T19:48:39+00:00",
+  "generatedAt": "2026-12-18T23:24:38+00:00",
   "title": "Design System: Pale Ledger",
   "extensions": {
     "colorMeta": {
@@ -636,6 +636,14 @@
       "description": "The top of every list: the spoiler segment and Tune, a 48px round button that opens List options; an essence dot while the list is narrowed.",
       "html": "<div class=\"ds-head\"><div class=\"ds-seg2\" role=\"radiogroup\" aria-label=\"Spoilers\"><button role=\"radio\" aria-checked=\"true\">Spoiler-free</button><button role=\"radio\" aria-checked=\"false\">Hint</button><button role=\"radio\" aria-checked=\"false\">Full guide</button></div><button class=\"ds-tune\" aria-label=\"List options: only what you track\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4\"/></svg><i></i></button></div>",
       "css": ".ds-head{display:flex;align-items:center;gap:8px;padding:12px;background:#0d0a13}.ds-seg2{display:inline-flex;gap:2px;min-height:48px;padding:4px;border:1px solid #261f31;border-radius:999px;background:#141019;box-sizing:border-box}.ds-seg2 button{min-height:38px;padding:0 12px;border-radius:999px;border:0;background:none;font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif;font-size:0.82rem;color:#9d93b4}.ds-seg2 [aria-checked='true']{background:color-mix(in srgb,#ece6fa 9%,#1b1524);box-shadow:inset 0 0 0 1px color-mix(in srgb,#ece6fa 55%,#352b45);color:#ece6fa;font-weight:600}.ds-tune{position:relative;margin-left:auto;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;border:1px solid #352b45;background:#141019;color:#e2dcef;cursor:pointer}.ds-tune i{position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:#ece6fa;box-shadow:0 0 0 2px #141019}.ds-tune:focus-visible{outline:2px solid #bfaef5;outline-offset:2px}"
+    },
+    {
+      "name": "Descent",
+      "kind": "custom",
+      "refersTo": "journal-entry",
+      "description": "An item page's spoiler steps as one root from the place down into the thing: Where (a hollow knot, a fact), then Whisper, Hint and How to get it, each a knot lit in essence once opened. Earlier steps stay small and muted; the ladder sits at the tip.",
+      "html": "<section class=\"ds-descent\"><div class=\"ds-node ds-where\"><h4>Where</h4><a class=\"ds-area\">Forgotten Crossroads</a></div><div class=\"ds-node ds-lit ds-past\"><h4>Whisper</h4><p class=\"ds-whisper\">…a grateful father… …ten children…</p></div><div class=\"ds-node ds-lit\"><h4>Hint</h4><p>A grateful father rewards you once you have freed ten of his children.</p></div><div class=\"ds-node ds-tip\"><span class=\"ds-step\">Full guide</span><span class=\"ds-step\">Hide</span></div></section>",
+      "css": ".ds-descent{position:relative;padding:16px 16px 16px 46px;background:#0d0a13;color:#e2dcef;font:16px/1.4 system-ui,sans-serif}.ds-descent::before{content:\"\";position:absolute;left:24px;top:28px;bottom:44px;width:1px;background:linear-gradient(#352b45,#352b45 75%,transparent)}.ds-node{position:relative;padding-bottom:18px}.ds-node h4{margin:0 0 4px;font-size:.95rem;font-weight:650}.ds-node p{margin:0}.ds-node::before{content:\"\";position:absolute;left:-27px;top:6px;width:11px;height:11px;box-sizing:border-box;border-radius:50%;background:#0d0a13;border:1px solid #352b45}.ds-where::before{background:radial-gradient(circle,#9d93b4 0 1.5px,#0d0a13 2px)}.ds-lit::before{background:#ece6fa;border-color:#ece6fa;box-shadow:0 0 10px 1px rgb(228 217 255/.35)}.ds-tip::before{display:none}.ds-tip{display:flex;gap:8px;padding:0}.ds-past h4{font-size:.85rem;font-weight:600;color:#9d93b4}.ds-area{font-family:Alegreya,Georgia,serif;font-weight:600;font-size:1.15rem;color:#bfaef5;display:inline-flex;min-height:36px;align-items:center}.ds-whisper{font-family:Alegreya,Georgia,serif;font-style:italic;font-size:1.05rem;color:#ece6fa;opacity:.85;text-shadow:0 0 14px rgb(228 217 255/.35)}.ds-step{display:inline-flex;align-items:center;height:40px;padding:0 14px;border-radius:999px;border:1px solid #352b45;font-size:.88rem;font-weight:600}"
     }
   ],
   "narrative": {
