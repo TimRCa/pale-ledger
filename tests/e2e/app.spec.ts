@@ -1219,3 +1219,167 @@ test('a thing with levels marks each level on its page', async ({ page }) => {
 	await expect(head(page).locator('.plate .shape')).toHaveCount(0);
 	await expect(page.getByRole('region', { name: 'Did you also get' })).toHaveCount(0);
 });
+
+/* ------------------------------------------------------------------ Item page review: usability fixes */
+
+const mainNavTop = (page: Page) => page.getByRole('navigation', { name: 'Main' }).evaluate((n) => n.getBoundingClientRect().top);
+const bottomOf = (page: Page, name: RegExp) => page.getByRole('region', { name: 'Guide' }).getByRole('button', { name }).evaluate((b) => b.getBoundingClientRect().bottom + 4);
+
+test('the page follows the ladder, so each next step stays above the bottom nav', async ({ page }) => {
+	await played(page);
+	// The tallest head: on a 360px phone its Whisper sits at the nav.
+	await ready(page, '/item/quest-delicate-flower');
+	const guide = page.getByRole('region', { name: 'Guide' });
+	await guide.getByRole('button', { name: /^Whisper for/ }).click();
+	await expect.poll(async () => (await bottomOf(page, /^Hint for/)) <= (await mainNavTop(page))).toBe(true);
+	await guide.getByRole('button', { name: /^Hint for/ }).click();
+	await expect.poll(async () => (await bottomOf(page, /^Full guide for/)) <= (await mainNavTop(page))).toBe(true);
+	// Full guide is long: the page stops with How to get it in view rather than run past it to Hide.
+	await guide.getByRole('button', { name: /^Full guide for/ }).click();
+	const how = guide.getByRole('heading', { name: 'How to get it' });
+	await expect.poll(() => how.evaluate((h) => h.getBoundingClientRect().top)).toBeGreaterThanOrEqual(56);
+	await expect(how).toBeInViewport();
+});
+
+test('the map on an item page lets one finger scroll the page, and a cancelled touch is no tap', async ({ page, isMobile }) => {
+	await played(page);
+	await ready(page, '/item/charm-grubsong');
+	const guide = page.getByRole('region', { name: 'Guide' });
+	await guide.getByRole('button', { name: /^Whisper for/ }).click();
+	await guide.getByRole('button', { name: /^Hint for/ }).click();
+	await guide.getByRole('button', { name: /^Full guide for/ }).click();
+	const map = guide.locator('.map[role=application]');
+	await expect(map).toHaveCSS('touch-action', 'pan-y');
+	const view = () => map.locator(':scope > svg').getAttribute('viewBox');
+	await map.scrollIntoViewIfNeeded();
+	const before = await view();
+
+	if (isMobile) {
+		// Real touches (through the browser's own gesture handling): one finger up the map scrolls the page...
+		const cdp = await page.context().newCDPSession(page);
+		const drag = async (dx: number, dy: number) => {
+			const box = (await map.boundingBox())!;
+			const x = box.x + box.width / 2;
+			const y = box.y + box.height / 2;
+			await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+			for (let i = 1; i <= 8; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + (dx * i) / 8, y: y + (dy * i) / 8 }] });
+			await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+		};
+		const scrolled = await page.evaluate(() => scrollY);
+		await drag(0, -120);
+		await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(scrolled + 40);
+		expect(await view()).toBe(before);
+		// ...and one finger across it leaves the map where it is and says how to move it.
+		await drag(-120, 0);
+		await expect(map.locator('.say')).toHaveText('Use two fingers to move the map');
+		expect(await view()).toBe(before);
+	}
+
+	// The browser taking a touch for a scroll (pointercancel) is not a tap: the item stays selected.
+	await expect(map.locator('circle.sel')).toHaveCount(1);
+	await map.evaluate((el) => {
+		const r = el.getBoundingClientRect();
+		const o = { pointerId: 8, pointerType: 'touch', isPrimary: true, bubbles: true, clientX: r.left + 10, clientY: r.top + 10 };
+		el.dispatchEvent(new PointerEvent('pointerdown', o));
+		el.dispatchEvent(new PointerEvent('pointercancel', o));
+	});
+	await expect(map.locator('circle.sel')).toHaveCount(1);
+
+	// A plain wheel scrolls the page; Ctrl and the wheel (a trackpad pinch) zoom the map.
+	const plain = await map.evaluate((el) => el.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, bubbles: true, cancelable: true })));
+	expect(plain).toBe(true);
+	expect(await view()).toBe(before);
+	await map.evaluate((el) => el.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, ctrlKey: true, bubbles: true, cancelable: true })));
+	expect(await view()).not.toBe(before);
+
+	// The area page's map is not part of this change.
+	await ready(page, '/areas/greenpath');
+	await expect(page.locator('.map[role=application]').first()).toHaveCSS('touch-action', 'none');
+});
+
+async function storedNote(page: Page, id: string) {
+	return page.evaluate(
+		(id) =>
+			new Promise<string>((resolve) => {
+				const r = indexedDB.open('pale-ledger');
+				r.onsuccess = () => {
+					const all = r.result.transaction('profiles').objectStore('profiles').getAll();
+					all.onsuccess = () => resolve(all.result.map((p: { notes?: Record<string, string> }) => p.notes?.[id] ?? '').join(''));
+				};
+			}),
+		id
+	);
+}
+
+test('a note is kept while typing and when the app goes to the background, without leaving the field', async ({ page }) => {
+	await played(page);
+	await ready(page, '/item/charm-grubsong');
+	const field = page.getByRole('textbox', { name: 'Notes' });
+	await field.fill('Grubfather after ten');
+	await expect(field).toBeFocused();
+	await expect.poll(() => storedNote(page, 'charm-grubsong')).toBe('Grubfather after ten');
+
+	// Switching to the game hides the page: what was just typed is kept at once.
+	await field.fill('Grubfather after ten grubs');
+	await page.evaluate(() => {
+		Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+		document.dispatchEvent(new Event('visibilitychange'));
+	});
+	await expect.poll(() => storedNote(page, 'charm-grubsong'), { timeout: 400 }).toBe('Grubfather after ten grubs');
+	await page.reload();
+	await expect(page.getByRole('textbox', { name: 'Notes' })).toHaveValue('Grubfather after ten grubs');
+});
+
+test('Helps unlock says undiscovered twins once, and a name that reads as another gets its kind', async ({ page }) => {
+	await played(page);
+	await ready(page, '/item/quest-delicate-flower');
+	const unlock = page.locator('section.sec', { has: page.getByRole('heading', { name: 'Helps unlock' }) });
+	const chips = await unlock.locator('a.chip').allTextContents();
+	expect(new Set(chips).size, 'no two chips read the same').toBe(chips.length);
+	// The twins are one quiet chip that opens into their own chips, each still a link to its own page.
+	const twins = unlock.getByRole('button', { name: /^\d+ undiscovered quest steps$/ });
+	await expect(twins).toHaveAttribute('aria-expanded', 'false');
+	const count = Number((await twins.textContent())!.match(/\d+/)![0]);
+	await expect(unlock.getByRole('link', { name: /^Undiscovered quest step, / })).toHaveCount(0);
+	await twins.click();
+	await expect(twins).toHaveAttribute('aria-expanded', 'true');
+	const steps = unlock.getByRole('link', { name: /^Undiscovered quest step, \d+ of \d+$/ });
+	await expect(steps).toHaveCount(count);
+	// Opened, they say no more than the chips always did: the same name, no picture.
+	await expect(steps).toHaveText(Array(count).fill('Undiscovered quest step'));
+	expect(new Set(await steps.evaluateAll((a) => a.map((x) => x.getAttribute('href')))).size).toBe(count);
+	expect(await hitMisses(page), 'overlapping hit areas in Helps unlock, opened').toEqual([]);
+	await steps.first().click();
+	await expect(page).toHaveURL(/\/item\/quest-/);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Undiscovered quest step');
+	await page.goBack();
+	// Closed again on return: an opened group is a peek, like the other reveals on the page.
+	await expect(page.locator('section.sec', { has: page.getByRole('heading', { name: 'Helps unlock' }) }).getByRole('button', { name: /undiscovered quest steps$/ })).toHaveAttribute('aria-expanded', 'false');
+
+	// On False Knight's page, its Hunter's Journal entry is not a second "False Knight".
+	await ready(page, '/item/boss-false-knight');
+	await page.getByRole('button', { name: 'Got it', exact: true }).click();
+	await expect(page.getByRole('link', { name: "False Knight · Hunter's Journal" })).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Failed Champion', exact: true }).first()).toBeVisible();
+});
+
+test('Turn the page never breaks a word in a neighbour’s name', async ({ page }) => {
+	await played(page);
+	await ready(page, '/item/quest-delicate-flower');
+	const broken = await page.locator('nav.turn .leaf-name').evaluateAll((names) =>
+		names.flatMap((el) => {
+			const text = el.firstChild;
+			if (!text || !text.textContent) return [];
+			const out: string[] = [];
+			for (const m of text.textContent.matchAll(/\S+/g)) {
+				const r = document.createRange();
+				r.setStart(text, m.index!);
+				r.setEnd(text, m.index! + m[0].length);
+				const lines = new Set([...r.getClientRects()].map((c) => Math.round(c.top)));
+				if (lines.size > 1) out.push(m[0]);
+			}
+			return out;
+		})
+	);
+	expect(broken).toEqual([]);
+});

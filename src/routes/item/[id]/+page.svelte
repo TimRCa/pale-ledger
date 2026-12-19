@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { spoil } from '#lib/ui/spoil.svelte.ts';
 	import { page } from '$app/state';
+	import { tick } from 'svelte';
 	import { ITEM_BY_ID, AREA_BY_ID, CATEGORY_BY_ID, ACHIEVEMENTS, CHOICES, POINTS_OF_NO_RETURN, ITEMS_BY_CATEGORY, inGameOrder } from '#lib/data/index.ts';
 	import { app } from '#lib/store/app.svelte.ts';
 	import { maxLevel, type SpoilerLevel } from '#lib/logic/progress.ts';
@@ -15,6 +16,7 @@
 		categoryOf,
 		categoryKnown,
 		areaKnown,
+		SOMETHING,
 		guideText,
 		markerUrl,
 		itemWiki,
@@ -46,17 +48,54 @@
 
 	const item = $derived(ITEM_BY_ID.get(page.params.id ?? ''));
 	const guideLevel = $derived(item ? app.reveal(item.id) : 0);
-	const setLevel = (l: SpoilerLevel) => item && app.setReveal(item.id, l);
 	const heard = $derived(item ? app.reveal(revealKey.whisper(item.id)) > 0 : false);
-	const whisper = $derived({ heard, hear: () => item && app.setReveal(revealKey.whisper(item.id), 1) });
+	function setLevel(l: SpoilerLevel) {
+		if (!item) return;
+		const deeper = l > guideLevel;
+		app.setReveal(item.id, l);
+		if (deeper) void follow();
+	}
+	const whisper = $derived({
+		heard,
+		hear: () => {
+			if (!item) return;
+			app.setReveal(revealKey.whisper(item.id), 1);
+			void follow();
+		}
+	});
+
+	/*
+	 * Each step opens above the ladder, which pushes the next step down: on a small phone under the
+	 * bottom nav. After a step opens, the page follows it so the ladder is back above the nav, but
+	 * never so far that the step just opened starts above the top bar (reading it comes first).
+	 */
+	let descent = $state<HTMLElement>();
+	async function follow() {
+		await tick();
+		const root = descent;
+		const lit = root?.querySelectorAll<HTMLElement>('.node.lit');
+		const opened = lit?.[lit.length - 1];
+		const steps = root?.querySelector<HTMLElement>('.node.tip .steps');
+		if (!opened || !steps) return;
+		const top = (document.querySelector('header.top')?.getBoundingClientRect().bottom ?? 56) + 12;
+		const bottom = (document.querySelector('nav[aria-label="Main"]')?.getBoundingClientRect().top ?? innerHeight) - 12;
+		// The steps' 48px targets reach 4px past their 40px pills.
+		const by = Math.min(steps.getBoundingClientRect().bottom + 4 - bottom, opened.getBoundingClientRect().top - top);
+		if (by <= 0) return;
+		const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		window.scrollBy({ top: by, behavior: still ? 'instant' : 'smooth' });
+	}
 	// Peeks for other things on this page (requirement names, achievement and warning details): they close on a new page.
 	let missOpen = $state(false);
 	let reqOpen = $state(false);
 	let moreOpen = $state(false);
 	let descOpen = $state(false);
+	/** Groups of undiscovered twins in Helps unlock that are opened into their chips (by their shared name). */
+	let twinsOpen = $state<string[]>([]);
 	$effect.pre(() => {
 		void page.params.id;
 		missOpen = reqOpen = moreOpen = descOpen = false;
+		twinsOpen = [];
 	});
 
 	const lvl = $derived(item ? app.level(item.id) : 0);
@@ -81,6 +120,30 @@
 	const choice = $derived(item?.choice ? CHOICES.find((c) => c.id === item!.choice) : undefined);
 	const pnrs = $derived(item ? POINTS_OF_NO_RETURN.filter((p) => p.triggers.includes(item!.id) || p.doFirst.includes(item!.id)) : []);
 	const opens = $derived(item ? (DEPENDENTS.get(item.id) ?? []).map((id) => ITEM_BY_ID.get(id)!).slice(0, 12) : []);
+	/*
+	 * Helps unlock: each named thing is a chip; undiscovered things that would read the same
+	 * ("Undiscovered quest step" five times) are one quiet chip with their count, which opens into
+	 * their own chips (each still a link to its page, under the same name as before). A lone
+	 * undiscovered thing keeps its chip.
+	 */
+	const unlocks = $derived.by(() => {
+		const ids = opens.map((o) => o.id);
+		const shown = opens.map((o) => ({ o, n: nameOf(o.id) }));
+		const chips: { id: string; label: string }[] = [];
+		const twins = new Map<string, { noun: string; ids: string[] }>();
+		for (const { o, n } of shown) {
+			const twin = !itemKnown(o, spoil.level, app.profile) && shown.filter((x) => x.n === n).length > 1;
+			if (!twin) chips.push({ id: o.id, label: labelIn(o.id, ids) });
+			else twins.set(n, { noun: CATEGORY_BY_ID.get(o.category)!.noun, ids: [...(twins.get(n)?.ids ?? []), o.id] });
+		}
+		const groups = [...twins].map(([n, { noun, ids }]) => ({
+			name: n,
+			ids,
+			said: n === SOMETHING ? `${ids.length} undiscovered things` : `${ids.length} undiscovered ${plural(noun)}`
+		}));
+		return { chips, groups };
+	});
+	const toggleTwins = (n: string) => (twinsOpen = twinsOpen.includes(n) ? twinsOpen.filter((x) => x !== n) : [...twinsOpen, n]);
 	const implied = $derived(item ? impliedBy(item.id).map((id) => ITEM_BY_ID.get(id)!) : []);
 	const fav = $derived(item ? app.profile.favorites.includes(item.id) : false);
 	const later = $derived(item ? app.profile.later.includes(item.id) : false);
@@ -89,7 +152,57 @@
 	$effect(() => {
 		note = item ? (app.profile.notes[item.id] ?? '') : '';
 	});
+	/*
+	 * Notes are kept as they are typed (a moment after the last key), and at once when the field
+	 * loses focus, the app goes to the background (the player is back in the game) or the page
+	 * turns, so switching away never loses what was written.
+	 */
+	let unsaved: { id: string; text: string } | undefined;
+	let noteTimer: ReturnType<typeof setTimeout> | undefined;
+	function keepNote() {
+		clearTimeout(noteTimer);
+		noteTimer = undefined;
+		if (!unsaved) return;
+		const { id, text } = unsaved;
+		unsaved = undefined;
+		if ((app.profile.notes[id] ?? '') !== text) app.setNote(id, text);
+	}
+	function typed() {
+		if (!item) return;
+		unsaved = { id: item.id, text: note };
+		clearTimeout(noteTimer);
+		noteTimer = setTimeout(keepNote, 600);
+	}
+	$effect(() => {
+		void item?.id;
+		return keepNote;
+	});
+	$effect(() => {
+		const away = () => document.visibilityState === 'hidden' && keepNote();
+		document.addEventListener('visibilitychange', away);
+		window.addEventListener('pagehide', keepNote);
+		return () => {
+			document.removeEventListener('visibilitychange', away);
+			window.removeEventListener('pagehide', keepNote);
+		};
+	});
+
 	const nameOf = (id: string) => displayName(ITEM_BY_ID.get(id)!, spoil.level, app.profile);
+	/**
+	 * A name in a list on this page, with its kind when it would otherwise read as this entry or as
+	 * another name in the same list (False Knight the boss, and its Hunter's Journal entry). Only
+	 * a known name gets its kind; an undiscovered one already says what kind it is.
+	 */
+	function labelIn(id: string, others: string[]): string {
+		const n = ITEM_BY_ID.get(id)!;
+		const shown = nameOf(id);
+		if (!itemKnown(n, spoil.level, app.profile)) return shown;
+		const clash = shown === name || others.some((o) => o !== id && nameOf(o) === shown);
+		const kind = clash ? categoryOf(n, spoil.level, app.profile) : undefined;
+		return kind ? `${shown} · ${kind}` : shown;
+	}
+	/** "journal entry" → "journal entries", "boss" → "bosses", "pale ore" stays. */
+	const plural = (noun: string) => (/[^aeiou]y$/.test(noun) ? noun.slice(0, -1) + 'ies' : /(s|sh|ch|x)$/.test(noun) ? noun + 'es' : /ore$/.test(noun) ? noun : noun + 's');
 	const costText = $derived.by(() => {
 		const c = item?.cost;
 		if (!c) return '';
@@ -197,7 +310,7 @@
 			the hint and the full guide each hang from it once opened (and are remembered for this save).
 			Only the next step is offered, with Hide back to spoiler-free. A heard whisper stays.
 		-->
-		<section class="descent" aria-label="Guide">
+		<section class="descent" aria-label="Guide" bind:this={descent}>
 			<div class="node where">
 				<h2>Where</h2>
 				<p class="place">
@@ -222,7 +335,7 @@
 					<p class="text">{item.how}</p>
 					{#if item.boss}<p class="fight"><span class="muted">Start the fight:</span> {item.boss.encounter}</p>{/if}
 					{#if hasMap}
-						<div class="map"><ItemMap items={[item]} zoomTo showAll card={false} label={`Map showing where ${known ? item.name : 'this'} is`} /></div>
+						<div class="map"><ItemMap items={[item]} zoomTo showAll card={false} cooperative label={`Map showing where ${known ? item.name : 'this'} is`} /></div>
 					{/if}
 				</div>
 			{/if}
@@ -335,12 +448,19 @@
 			<section class="sec" aria-labelledby="opens">
 				{#if implied.length}
 					<h2 id={opens.length ? undefined : 'opens'}>Marking this also marks</h2>
-					<p class="small">{implied.map((i) => nameOf(i.id)).join(', ')}</p>
+					<p class="small">{implied.map((i) => labelIn(i.id, implied.map((x) => x.id))).join(', ')}</p>
 				{/if}
 				{#if opens.length}
 					<h2 id="opens" class:spaced={implied.length > 0}>Helps unlock</h2>
 					<div class="links">
-						{#each opens as o (o.id)}<a class="chip" href={to.item(o.id)}>{nameOf(o.id)}</a>{/each}
+						{#each unlocks.chips as c (c.id)}<a class="chip" href={to.item(c.id)}>{c.label}</a>{/each}
+						{#each unlocks.groups as g (g.name)}
+							{@const open = twinsOpen.includes(g.name)}
+							<button class="chip quiet twins" aria-expanded={open} onclick={() => toggleTwins(g.name)}>{g.said}<Icon name="chevron" size={16} /></button>
+							{#if open}
+								{#each g.ids as id, i (id)}<a class="chip" href={to.item(id)} aria-label={`${g.name}, ${i + 1} of ${g.ids.length}`}>{g.name}</a>{/each}
+							{/if}
+						{/each}
 					</div>
 				{/if}
 			</section>
@@ -365,7 +485,7 @@
 
 		<section class="sec">
 			<label for="note"><h2>Notes</h2></label>
-			<textarea id="note" bind:value={note} onblur={() => app.setNote(item!.id, note)} placeholder="Your own notes for this save"></textarea>
+			<textarea id="note" bind:value={note} oninput={typed} onblur={keepNote} placeholder="Your own notes for this save"></textarea>
 		</section>
 
 		{#if neighbours.prev || neighbours.next}
@@ -784,6 +904,13 @@
 		gap: 12px 8px;
 		padding: 6px 0;
 	}
+	/* A group of undiscovered twins: quiet like Favourite and Later; the chevron turns down once open. */
+	.twins :global(svg) {
+		transform: rotate(90deg);
+	}
+	.twins[aria-expanded='true'] :global(svg) {
+		transform: rotate(-90deg);
+	}
 	.link-row {
 		display: flex;
 		align-items: center;
@@ -813,6 +940,7 @@
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		border-top: 1px solid var(--line);
+		container-type: inline-size;
 	}
 	.leaf {
 		display: flex;
@@ -843,7 +971,25 @@
 		-webkit-line-clamp: 2;
 		line-clamp: 2;
 		-webkit-box-orient: vertical;
-		overflow-wrap: anywhere;
+		overflow-wrap: break-word;
+	}
+	/*
+	 * On a narrow phone half the page leaves a name about 80px beside its plate, too little for
+	 * "Undiscovered": the name goes under the chevron and plate, across the whole half.
+	 */
+	@container (max-width: 380px) {
+		.leaf {
+			flex-wrap: wrap;
+			align-content: center;
+			row-gap: 6px;
+			padding-block: 12px;
+		}
+		.leaf-name {
+			flex: 1 0 100%;
+		}
+		.leaf.next .leaf-name {
+			order: 1;
+		}
 	}
 	.leaf:active {
 		background: var(--surface);

@@ -19,8 +19,25 @@
 		points,
 		focus,
 		selected = $bindable(null),
-		label = 'Map of Hallownest'
-	}: { points: MapPoint[]; focus?: [number, number, number, number] | null; selected?: string | null; label?: string } = $props();
+		label = 'Map of Hallownest',
+		cooperative = false
+	}: { points: MapPoint[]; focus?: [number, number, number, number] | null; selected?: string | null; label?: string; cooperative?: boolean } = $props();
+
+	/*
+	 * `cooperative`: the map shares the page's scroll, for a map in the middle of a page that is
+	 * read top to bottom (an item page). One finger scrolls the page (the browser keeps the vertical
+	 * pan), two fingers move and pinch the map, and a tap still picks a dot. A mouse drags as usual;
+	 * a wheel scrolls the page and zooms the map only with Ctrl (a trackpad pinch). A one-finger drag
+	 * or a plain wheel over the map says how to move it.
+	 */
+	let hint = $state<string | null>(null);
+	let hintTimer: ReturnType<typeof setTimeout> | undefined;
+	function say(text: string) {
+		hint = text;
+		clearTimeout(hintTimer);
+		hintTimer = setTimeout(() => (hint = null), 1400);
+	}
+	$effect(() => () => clearTimeout(hintTimer));
 
 	const W: number = MAP_SIZE.w;
 	const H: number = MAP_SIZE.h;
@@ -87,7 +104,12 @@
 	}
 
 	const pointers = new Map<number, { x: number; y: number }>();
+	/** Whether the pointers down now are fingers on a cooperative map (one finger leaves the map alone). */
+	let shared = false;
 	let moved = 0;
+	/** How far one finger has gone across and down since it touched (signed), to tell a sideways drag from a scroll. */
+	let across = 0;
+	let downward = 0;
 	let pinch = 0;
 	function local(e: PointerEvent | WheelEvent) {
 		const r = box!.getBoundingClientRect();
@@ -95,9 +117,16 @@
 	}
 	function down(e: PointerEvent) {
 		if ((e.target as Element).closest('.zoom')) return;
-		box!.setPointerCapture(e.pointerId);
+		try {
+			box!.setPointerCapture(e.pointerId);
+		} catch {
+			// A pointer the browser no longer tracks cannot be captured; follow it without capture.
+		}
 		pointers.set(e.pointerId, local(e));
-		if (pointers.size === 1) moved = 0;
+		if (pointers.size === 1) {
+			moved = across = downward = 0;
+			shared = cooperative && e.pointerType === 'touch';
+		}
 		if (pointers.size === 2) {
 			const [a, b] = [...pointers.values()];
 			pinch = Math.hypot(a.x - b.x, a.y - b.y);
@@ -110,15 +139,30 @@
 		pointers.set(e.pointerId, cur);
 		if (pointers.size === 1) {
 			moved += Math.abs(cur.x - prev.x) + Math.abs(cur.y - prev.y);
+			// One finger on a cooperative map: the page scrolls (or nothing moves sideways); say how to move the map.
+			if (shared) {
+				across += cur.x - prev.x;
+				downward += cur.y - prev.y;
+				// A vertical drag is the page's (the browser takes it); only a sideways one asks for the map.
+				if (Math.abs(across) > 16 && Math.abs(across) > Math.abs(downward) && !hint) say('Use two fingers to move the map');
+				return;
+			}
 			vx -= (cur.x - prev.x) * px;
 			vy -= (cur.y - prev.y) * px;
 			clamp();
 		} else if (pointers.size === 2) {
 			const [a, b] = [...pointers.values()];
+			// Two fingers on a cooperative map also move it, by the midpoint between them.
+			if (shared) {
+				vx -= ((cur.x - prev.x) / 2) * px;
+				vy -= ((cur.y - prev.y) / 2) * px;
+				clamp();
+			}
 			const d = Math.hypot(a.x - b.x, a.y - b.y);
 			if (pinch) zoomAt(d / pinch, (a.x + b.x) / 2, (a.y + b.y) / 2);
 			pinch = d;
 			moved += 20;
+			hint = null;
 		}
 	}
 	function up(e: PointerEvent) {
@@ -127,7 +171,16 @@
 		if (pointers.size < 2) pinch = 0;
 		if (wasTap) tap(local(e));
 	}
+	/** The browser took the gesture (a page scroll): forget the pointer, and never count it as a tap. */
+	function cancel(e: PointerEvent) {
+		pointers.delete(e.pointerId);
+		if (pointers.size < 2) pinch = 0;
+	}
 	function wheel(e: WheelEvent) {
+		if (cooperative && !e.ctrlKey) {
+			say('Use Ctrl + scroll to zoom the map');
+			return;
+		}
 		e.preventDefault();
 		const p = local(e);
 		zoomAt(e.deltaY < 0 ? 1.25 : 1 / 1.25, p.x, p.y);
@@ -174,15 +227,18 @@
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 <div
 	class="map"
+	class:cooperative
 	bind:this={box}
 	bind:clientWidth={cw}
 	role="application"
 	tabindex="0"
-	aria-label="{label}. Drag to pan, pinch or use the buttons to zoom, tap a dot to see what it is. Arrow keys pan, plus and minus zoom."
+	aria-label={cooperative
+		? `${label}. Move and zoom with two fingers or the buttons, tap a dot to see what it is. Arrow keys pan, plus and minus zoom.`
+		: `${label}. Drag to pan, pinch or use the buttons to zoom, tap a dot to see what it is. Arrow keys pan, plus and minus zoom.`}
 	onpointerdown={down}
 	onpointermove={move}
 	onpointerup={up}
-	onpointercancel={up}
+	onpointercancel={cancel}
 	onwheel={wheel}
 	onkeydown={key}
 >
@@ -194,6 +250,7 @@
 			<circle class="dot {p.state}" class:sel={p.id === selected} cx={p.x} cy={p.y} r={p.id === selected ? r * 1.7 : r} stroke-width={Math.max(1.5, 2 * px)} />
 		{/each}
 	</svg>
+	{#if cooperative}<p class="say" class:shown={!!hint} aria-hidden="true">{hint ?? ''}</p>{/if}
 	<div class="zoom">
 		<button aria-label="Zoom in" onclick={() => zoomAt(1.5)}><Icon name="zoomin" /></button>
 		<button aria-label="Zoom out" onclick={() => zoomAt(1 / 1.5)}><Icon name="zoomout" /></button>
@@ -212,6 +269,38 @@
 		touch-action: none;
 		user-select: none;
 		cursor: grab;
+	}
+	/* A map inside a page that scrolls: the browser keeps the vertical pan, two fingers come to the map. */
+	.map.cooperative {
+		touch-action: pan-y;
+	}
+	/* How to move a cooperative map, said over it for a moment. */
+	.say {
+		position: absolute;
+		inset: 0;
+		margin: 0;
+		display: grid;
+		place-items: center;
+		padding: 16px;
+		text-align: center;
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: var(--text);
+		background: color-mix(in srgb, var(--bg) 72%, transparent);
+		opacity: 0;
+		/* Over the zoom buttons for its moment, so the sentence is never cut; taps still reach them. */
+		z-index: 1;
+		pointer-events: none;
+		transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
+	}
+	.say.shown {
+		opacity: 1;
+		transition-duration: 120ms;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.say {
+			transition: none;
+		}
 	}
 	.map:focus-visible {
 		outline: 2px solid var(--accent);

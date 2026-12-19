@@ -17,6 +17,7 @@
 	 * `zoomTo`: the view starts framed around these items (otherwise the whole map).
 	 * `showAll`: also plot items not revealed at the spoiler level (as unnamed dots).
 	 * `card`: show a card for the tapped item under the map.
+	 * `cooperative`: one finger scrolls the page past the map; two fingers move it (see WorldMap).
 	 */
 	let {
 		items,
@@ -24,8 +25,9 @@
 		hideDone = false,
 		showAll = false,
 		card = true,
-		label
-	}: { items: ItemDef[]; zoomTo?: boolean; hideDone?: boolean; showAll?: boolean; card?: boolean; label?: string } = $props();
+		label,
+		cooperative = false
+	}: { items: ItemDef[]; zoomTo?: boolean; hideDone?: boolean; showAll?: boolean; card?: boolean; label?: string; cooperative?: boolean } = $props();
 
 	// A map of a single item starts with that item highlighted.
 	let selected = $state<string | null>(null);
@@ -66,7 +68,7 @@
 </script>
 
 <div class="stack">
-	<WorldMap {points} {focus} bind:selected {label} />
+	<WorldMap {points} {focus} bind:selected {label} {cooperative} />
 
 	<div class="legend tiny">
 		<span><i class="done"></i>Done</span>
