@@ -773,7 +773,7 @@ async function hiddenAreas(page: Page) {
 /** Every word the rows of a list say, seen or heard: their text and accessible names. */
 async function everyWord(page: Page) {
 	return page.evaluate(() => {
-		const rows = [...document.querySelectorAll('main .info > .muted, main .row-item, main .card-item, main .sec, dialog .jump-row')];
+		const rows = [...document.querySelectorAll('main .info > .muted, main .info > .scope, main .row-item, main .card-item, main .sec, dialog .jump-row')];
 		const out = rows.map((r) => r.textContent ?? '');
 		for (const r of rows) for (const el of [r, ...r.querySelectorAll('[aria-label], [title]')]) out.push(el.getAttribute('aria-label') ?? '', el.getAttribute('title') ?? '');
 		return out.join('\n');
@@ -781,13 +781,31 @@ async function everyWord(page: Page) {
 }
 
 test('lists never name an area the save has not found, in a sub-line, a name or a label', async ({ page }) => {
+	// It walks most of the app's lists.
+	test.slow();
 	await played(page, 'No, first time');
 	const hidden = await hiddenAreas(page);
-	for (const path of ['/checklist/charm', '/checklist/grub', '/checklist/mask', '/checklist/boss', '/checklist/relic']) {
+	for (const path of ['/checklist/charm', '/checklist/grub', '/checklist/mask', '/checklist/boss', '/checklist/relic', '/checklist/bench', '/checklist/stag', '/checklist/ability', '/checklist/ending', '/checklist/quest', '/checklist/grimm']) {
 		await ready(page, path);
+		// The Scope note too, opened.
+		await page.locator('main button.info').click();
+		await expect(page.locator('main .info > .scope')).toBeVisible();
 		const words = await everyWord(page);
 		for (const a of hidden) expect(words, `${a} on ${path}`).not.toContain(a);
+		// Nor do the description and Scope name what the rows keep hidden.
+		const copy = await page.locator('main .info').innerText();
+		for (const n of ['Void Heart', 'Kingsoul', 'Carefree Melody', "King's Brand", 'Stag Nest', 'Embrace the Void', 'Sealed Siblings', 'Dream No More', 'Delicate Flower', 'Troupe Master Grimm'])
+			expect(copy, `${n} on ${path}`).not.toContain(n);
 	}
+	// A heading never names a questline the save hides: such sections are one, at the end.
+	await ready(page, '/checklist/quest');
+	const heads = await page.locator('.sec .lab').allTextContents();
+	for (const n of ['Delicate Flower', 'Zote', 'Nailsmith', 'Millibelle']) expect(heads, n).not.toContain(n);
+	expect(heads.at(-1)).toBe('Undiscovered quest steps');
+	expect(await everyWord(page)).not.toContain('Delicate Flower');
+	// A category named after a place waits for it, like White Palace.
+	await ready(page, '/checklist/colosseum');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Undiscovered category');
 	// Names shown, areas still protected: a name that says where a thing is waits for its place.
 	await ready(page, '/more');
 	await page.getByRole('radiogroup', { name: 'Things not found yet' }).getByRole('radio', { name: 'Off' }).click();
@@ -803,8 +821,11 @@ test('lists never name an area the save has not found, in a sub-line, a name or 
 	await expect(page.getByText('Undiscovered stag station').first()).toBeVisible();
 	// Search shares the rows.
 	await ready(page, '/search');
-	await page.getByRole('searchbox', { name: 'Search' }).fill('map');
-	await expect(page.locator('.row-item').first()).toBeVisible();
+	// Typed again if the page took it before it was ready.
+	await expect(async () => {
+		await page.getByRole('searchbox', { name: 'Search' }).fill('map');
+		await expect(page.locator('.row-item').first()).toBeVisible({ timeout: 1500 });
+	}).toPass();
 	const words = await everyWord(page);
 	for (const a of hidden) expect(words, `${a} in Search`).not.toContain(a);
 });
@@ -843,6 +864,8 @@ test('a thing with levels says which level a tap marks, never Got it while level
 	await page.keyboard.press('Escape');
 	const card = page.getByRole('button', { name: /^Mark Vengefly: Notes complete, level 2 of 2/ });
 	await expect(card).toContainText('Level 2');
+	// The plus says the level is still to come; Done and Got it carry none.
+	await expect(card.locator('.act svg')).toHaveCount(1);
 	await expect(page.getByRole('button', { name: /^Mark Crawlid$/ })).toContainText('Got it');
 	await expect(page.getByRole('button', { name: /^Mark Vengefly King: Encountered/ })).toContainText('Level 1');
 	await card.click();
@@ -851,6 +874,16 @@ test('a thing with levels says which level a tap marks, never Got it while level
 	await page.getByRole('dialog').getByRole('radio', { name: /Compact/ }).click();
 	await page.keyboard.press('Escape');
 });
+
+/** Scrolls the page slowly, as a thumb nudging the list to see one more row (well under a flick's speed). */
+async function nudge(page: Page, dy: number) {
+	const steps = Math.ceil(Math.abs(dy) / 5);
+	for (let i = 0; i < steps; i++) {
+		await page.mouse.wheel(0, Math.sign(dy) * 5);
+		await page.waitForTimeout(40);
+	}
+	await page.waitForTimeout(350);
+}
 
 /** Scrolls the page by small steps, as a thumb does. */
 async function flick(page: Page, dy: number) {
@@ -878,7 +911,14 @@ test('the list header steps aside while reading down and comes back on the way u
 	await expect(held).toHaveCount(1);
 	const bar = await page.locator('header.top').evaluate((el) => el.getBoundingClientRect().bottom);
 	expect(Math.abs((await held.boundingBox())!.y - bar)).toBeLessThan(2);
-	// A short way back up brings the spoiler level and filters back, the heading under them.
+	// A slow nudge back up, to see a row cut off at the top, leaves the header away: it would cover that row.
+	await nudge(page, -60);
+	await expect(head).toHaveClass(/away/);
+	// A little further, or a quick flick up, brings the spoiler level and filters back, the heading under them.
+	await nudge(page, -30);
+	await expect(head).not.toHaveClass(/away/);
+	await flick(page, 300);
+	await expect(head).toHaveClass(/away/);
 	await flick(page, -60);
 	await expect(head).not.toHaveClass(/away/);
 	await expect(page.getByRole('radiogroup', { name: 'Spoilers' })).toBeInViewport();
@@ -890,11 +930,25 @@ test('the list header steps aside while reading down and comes back on the way u
 	const y = h.y + h.height - 20;
 	const marked = () => page.locator('button.check[aria-pressed=true]').count();
 	const was = await marked();
-	await page.evaluate(() => window.scrollBy(0, 80));
-	await expect(head).toHaveClass(/away/);
-	await page.mouse.click(x, y);
+	// High in the uncovered band: a row, before the held heading slides up over it. The finger is
+	// already there and comes down at once, so a busy test machine cannot run out the guard.
+	await page.mouse.move(x, h.y + 30);
+	await page.evaluate(
+		() =>
+			new Promise<void>((done) => {
+				scrollBy(0, 80);
+				const wait = () => (document.querySelector('.controls.away') ? done() : requestAnimationFrame(wait));
+				wait();
+			})
+	);
+	await page.mouse.down();
+	// Nor does the row answer the press as if it were taken.
+	await expect(page.locator('.row-item[data-held]')).toHaveCount(1);
+	expect(await page.locator('.row-item[data-held] .box').evaluate((el) => getComputedStyle(el).transform)).toBe('none');
+	await page.mouse.up();
 	await page.waitForTimeout(300);
 	expect(await marked(), 'no mark from a tap on the moving header').toBe(was);
+	await expect(page.locator('[data-held]')).toHaveCount(0);
 	// The same spot a moment later is a checkbox like any other.
 	await page.waitForTimeout(400);
 	await page.mouse.click(x, y);
@@ -943,6 +997,189 @@ test('a section heading opens Jump to, which goes straight to a section', async 
 	await ready(page, '/checklist/journal');
 	await expect(page.locator('.sec')).toHaveCount(2);
 	await expect(page.locator('.sec button')).toHaveCount(0);
+});
+
+test('areas the save has not found make one section, said once in Jump to', async ({ page }) => {
+	await played(page, 'No, first time');
+	await ready(page, '/checklist/grub');
+	await page.getByRole('button', { name: /^List options/ }).click();
+	await page.getByRole('dialog').getByRole('switch', { name: /Group by area/ }).click();
+	await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+	const heads = page.locator('.sec .lab');
+	const names = await heads.allTextContents();
+	expect(names.filter((n) => /undiscovered/i.test(n))).toEqual(['Undiscovered areas']);
+	expect(names.at(-1)).toBe('Undiscovered areas');
+	// Its count is every grub in those areas together.
+	const all = await page.locator('section.grp').last().locator('.row-item').count();
+	await expect(page.locator('.sec').last().locator('.n')).toHaveText(`0/${all}`);
+	await page.locator('.sec-btn').first().click();
+	const sheet = page.getByRole('dialog', { name: 'Jump to' });
+	await expect(sheet.getByRole('button', { name: /^Undiscovered areas, 0 of \d+ done$/ })).toHaveCount(1);
+	const labels = await sheet.locator('.jump-row .grow').allTextContents();
+	expect(new Set(labels).size, 'no two Jump to rows read the same').toBe(labels.length);
+});
+
+test('a category row for a thing not named yet says its area instead of the shared placeholder', async ({ page }) => {
+	await played(page, 'No, first time');
+	await ready(page, '/checklist/grub');
+	const first = page.locator('.row-item').first();
+	// Every grub would read "Undiscovered grub": the title says Grubs, so the row says its area, once.
+	await expect(first.locator('.name [aria-hidden=true]')).toHaveText('Forgotten Crossroads');
+	await expect(first.locator('.sub')).toHaveCount(0);
+	await expect(first.locator('a.main')).toHaveAccessibleName(/^Undiscovered grub, Forgotten Crossroads/);
+	await expect(first.getByRole('button', { name: /^Mark Undiscovered grub/ })).toBeVisible();
+});
+
+test('a category row never says its area twice', async ({ page }) => {
+	// A name that holds its area does not say the area again under it.
+	await played(page);
+	await ready(page, '/checklist/relic');
+	const seal = page.locator('.row-item', { has: page.getByRole('button', { name: "Mark Hallownest Seal (Queen's Gardens)" }) });
+	await expect(seal.locator('.name')).toContainText("Queen's Gardens");
+	await expect(seal.locator('.sub')).toHaveCount(0);
+});
+
+test('the toast keeps clear of marking: rapid marks, a tap or a swipe puts it away, Undo in reach, nothing moves', async ({ page }) => {
+	await played(page);
+	await ready(page, '/checklist/charm');
+	await page.mouse.move(180, 300);
+	await page.mouse.wheel(0, 600);
+	await page.waitForTimeout(400);
+	const checks = page.locator('button.check');
+	const toast = page.locator('.toast');
+	const nav = await page.getByRole('navigation', { name: 'Main' }).boundingBox();
+	// Mark one row after another, down to the last one above the bottom nav: every tap is taken.
+	const targets = await checks.evaluateAll((els, navTop) => els.map((el, i) => [i, el.getBoundingClientRect()] as const).filter(([, r]) => r.top > 120 && r.bottom < navTop).map(([i, r]) => ({ i, x: r.left + r.width / 2, y: r.top + r.height / 2 })), nav!.y);
+	expect(targets.length).toBeGreaterThan(4);
+	const anchor = page.locator('.row-item').nth(targets[0].i);
+	const before = await anchor.boundingBox();
+	for (const t of targets) {
+		await page.mouse.click(t.x, t.y);
+		await expect(checks.nth(t.i)).toHaveAttribute('aria-pressed', 'true');
+		// One toast, in place: its words change, it does not come again.
+		await expect(toast).toHaveCount(1);
+		// It never covers a checkbox.
+		const box = (await toast.boundingBox())!;
+		const col = (await checks.nth(t.i).boundingBox())!;
+		expect(box.x, 'toast clear of the checkbox column').toBeGreaterThanOrEqual(col.x + col.width);
+	}
+	// Nothing on the page moved for it.
+	expect(await anchor.boundingBox()).toEqual(before);
+	// Undo is a full tap target in the bottom right, and undoes the last mark.
+	const undo = toast.getByRole('button', { name: 'Undo' });
+	const u = (await undo.boundingBox())!;
+	expect(u.height).toBeGreaterThanOrEqual(48);
+	expect(u.x + u.width).toBeGreaterThan(page.viewportSize()!.width * 0.7);
+	const lastName = (await checks.nth(targets.at(-1)!.i).getAttribute('aria-label'))!.replace(/^Unmark /, 'Mark ');
+	await undo.click();
+	await expect(page.getByRole('button', { name: lastName })).toHaveAttribute('aria-pressed', 'false');
+	// A tap on the toast puts it away and does nothing else.
+	await checks.nth(targets.at(-1)!.i).click();
+	await expect(toast).toBeVisible();
+	const url = page.url();
+	const marked = await page.locator('button.check[aria-pressed=true]').count();
+	const t1 = (await toast.boundingBox())!;
+	await page.mouse.click(t1.x + 20, t1.y + t1.height / 2);
+	await expect(toast).toHaveCount(0);
+	expect(page.url()).toBe(url);
+	expect(await page.locator('button.check[aria-pressed=true]').count()).toBe(marked);
+	// A swipe down puts it away; a short drag springs back and keeps it.
+	await checks.nth(targets[0].i).click();
+	await expect(toast).toBeVisible();
+	const t2 = (await toast.boundingBox())!;
+	await page.mouse.move(t2.x + 20, t2.y + 10);
+	await page.mouse.down();
+	await page.mouse.move(t2.x + 20, t2.y + 20, { steps: 4 });
+	await page.waitForTimeout(200);
+	await page.mouse.up();
+	await page.waitForTimeout(300);
+	await expect(toast).toBeVisible();
+	await page.mouse.move(t2.x + 20, t2.y + 10);
+	await page.mouse.down();
+	await page.mouse.move(t2.x + 20, t2.y + 10 + t2.height, { steps: 6 });
+	await page.mouse.up();
+	await expect(toast).toHaveCount(0);
+});
+
+test('a questline heading comes back once the save knows one of its steps', async ({ page }) => {
+	await played(page);
+	await ready(page, '/checklist/quest');
+	const heads = await page.locator('.sec .lab').allTextContents();
+	expect(heads).toContain('Zote');
+	expect(heads).toContain('Delicate Flower');
+});
+
+test('at 320, 360 and 412px, in rows and in images, the toast never lies over a mark and Undo stays in reach', async ({ page }) => {
+	// Six screens of marking.
+	test.slow();
+	await played(page);
+	/**
+	 * Marks the toast spoils: one whose box or tick it lies over, or one it leaves less than a
+	 * thumb's 48px of to tap. (A round Undo over a three-column grid can lie over the end of a
+	 * card's word; its tick and the rest of its strip stay clear.)
+	 */
+	const covered = () =>
+		page.evaluate(() => {
+			const t = document.querySelector('.toast')?.getBoundingClientRect();
+			if (!t) return [];
+			const hit = (r: DOMRect) => r.width > 0 && r.right > t.left && r.left < t.right && r.bottom > t.top && r.top < t.bottom;
+			return [...document.querySelectorAll('[data-mark]')]
+				.filter((m) => {
+					const r = m.getBoundingClientRect();
+					if (!hit(r)) return false;
+					const box = m.querySelector('.box, .tick');
+					return (box && hit(box.getBoundingClientRect())) || Math.max(t.left - r.left, r.right - t.right) < 48;
+				})
+				.map((m) => m.getAttribute('aria-label'));
+		});
+	let round = 0;
+	for (const width of [320, 360, 412]) {
+		await page.setViewportSize({ width, height: 720 });
+		for (const layout of ['Compact', 'Images'] as const) {
+			await ready(page, '/checklist/charm');
+			await page.getByRole('button', { name: /^List options/ }).click();
+			await page.getByRole('dialog').getByRole('radio', { name: new RegExp(layout) }).click();
+			await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+			await page.mouse.move(width / 2, 300);
+			// Each round further down, where nothing is marked yet.
+			await page.mouse.wheel(0, 300 + 380 * round++);
+			await page.waitForTimeout(400);
+			const nav = (await page.getByRole('navigation', { name: 'Main' }).boundingBox())!.y;
+			// Mark every visible mark from the top of the list down to the bottom nav, as fast as one taps.
+			const marks = page.locator('[data-mark][aria-pressed=false]');
+			let n = 0;
+			for (let k = 0; k < 8; k++) {
+				const next = await marks.evaluateAll((els, navTop) => {
+					const r = els.map((el) => el.getBoundingClientRect()).find((r) => r.top > 140 && r.bottom < navTop - 2);
+					return r ? { x: r.left + Math.min(24, r.width / 2), y: r.top + r.height / 2 } : null;
+				}, nav);
+				if (!next) break;
+				const was = await page.locator('[data-mark][aria-pressed=true]').count();
+				await page.mouse.click(next.x, next.y);
+				await expect.poll(() => page.locator('[data-mark][aria-pressed=true]').count(), `${width}px ${layout}: tap ${k} taken`).toBe(was + 1);
+				await page.waitForTimeout(50);
+				expect(await covered(), `${width}px ${layout}: no mark under the toast`).toEqual([]);
+				n++;
+			}
+			expect(n, `${width}px ${layout}: marks made`).toBeGreaterThanOrEqual(2);
+			// Scrolling on with it showing, it still lies over no mark.
+			for (let i = 0; i < 6; i++) {
+				await page.mouse.wheel(0, 90);
+				await page.waitForTimeout(60);
+				expect(await covered(), `${width}px ${layout}: no mark under the toast while scrolling`).toEqual([]);
+			}
+			// Undo is a 48px target in the bottom right, and undoes the last mark.
+			const undo = page.locator('.toast').getByRole('button', { name: 'Undo' });
+			const u = (await undo.boundingBox())!;
+			expect(u.height).toBeGreaterThanOrEqual(48);
+			expect(u.x + u.width).toBeGreaterThan(width * 0.75);
+			const before = await page.locator('[data-mark][aria-pressed=true]').count();
+			await undo.click();
+			await expect.poll(() => page.locator('[data-mark][aria-pressed=true]').count()).toBe(before - 1);
+		}
+	}
+	await page.getByRole('button', { name: /^List options/ }).click();
+	await page.getByRole('dialog').getByRole('radio', { name: /Compact/ }).click();
 });
 
 /* ------------------------------------------------------------------ hit areas that meet but do not overlap */

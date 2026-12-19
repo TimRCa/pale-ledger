@@ -85,7 +85,7 @@
 				<span class="sub">{areaShown(sel, spoil.level, app.profile) ? AREA_BY_ID.get(sel.area)?.name : 'Undiscovered area'}{itemKnown(sel, spoil.level, app.profile) && areaShown(sel, spoil.level, app.profile) && sel.place ? ` · ${sel.place}` : ''} · {STATUS_LABEL[itemStatus(app.profile, sel)]}</span>
 			</a>
 			{#if selMax === 1}
-				<button class="btn" class:primary={!selLvl} aria-label={selLvl ? 'Mark as not done' : 'Mark as done'} onclick={() => app.toggle(sel!.id)}>
+				<button data-mark class="btn" class:primary={!selLvl} aria-label={selLvl ? 'Mark as not done' : 'Mark as done'} onclick={() => app.toggle(sel!.id)}>
 					<Icon name={selLvl ? 'undo' : 'check'} size={18} />
 				</button>
 			{/if}

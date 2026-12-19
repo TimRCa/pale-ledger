@@ -19,7 +19,7 @@
 	const on = $derived(level >= max);
 </script>
 
-<button class="check {tone}" class:on class:part={level > 0 && !on} class:ready aria-label={label} aria-pressed={on} {onclick}>
+<button data-mark class="check {tone}" class:on class:part={level > 0 && !on} class:ready aria-label={label} aria-pressed={on} {onclick}>
 	<span class="box press">
 		{#if on}<Icon name="check" size={tone === 'gold' ? 20 : 22} />{:else if max > 1}<Pips {level} {max} />{/if}
 	</span>

@@ -12,6 +12,7 @@
 		back: 'M15 5l-7 7 7 7',
 		chevron: 'M9 5l7 7-7 7',
 		down: 'M6 9l6 6 6-6',
+		updown: 'M8 9.5l4-4 4 4M8 14.5l4 4 4-4',
 		x: 'M6 6l12 12M18 6L6 18',
 		plus: 'M12 5v14M5 12h14',
 		minus: 'M5 12h14',

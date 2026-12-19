@@ -40,7 +40,7 @@ import {
 } from '#lib/logic/guide.ts';
 import { NO_LIFT, PROTECTIONS, protectionOf, suggestedProtection, type Lift } from '#lib/logic/progress.ts';
 import { SHOPS, shopOf } from '#lib/data/shops.ts';
-import { AREA_BY_ID, CATEGORIES } from '#lib/data/index.ts';
+import { AREA_BY_ID, AREAS, CATEGORIES } from '#lib/data/index.ts';
 
 const mark = (p: Profile, ...ids: string[]) => {
 	for (const id of ids) p.items[id] = maxLevel(ITEM_BY_ID.get(id)!);
@@ -373,6 +373,33 @@ describe('guidance', () => {
 		expect(knownWithoutAsking(claw, p)).toBe(false);
 		p.reveal = { 'name:ability-mantis-claw': 1, 'ability-mantis-claw': 1 };
 		expect(nameOnly(claw, p)).toBe(false);
+	});
+	it("a category's description and Scope note name nothing the save hides", () => {
+		// What every visible category says of itself, its own name aside (the content pack is called The Grimm Troupe).
+		const said = (p: Profile) =>
+			CATEGORIES.filter((c) => categoryKnown(c.id, p, 0)).map((c) => ({ id: c.id, text: `${c.description} ${c.scope}`.replaceAll(c.name, '') }));
+		const names = (i: (typeof ITEMS)[number]) => [i.name, (i.name.match(/^(.+?): (.+)$/) ?? i.name.match(/^(.+?) \((.+)\)$/))?.[2]].filter((n): n is string => !!n && n.length > 3);
+		let l: Lift = NO_LIFT;
+		useLift(() => l);
+		try {
+			for (const lift of [NO_LIFT, { ...NO_LIFT, names: 1 as const }]) {
+				l = lift;
+				const p = createProfile('t', 'main');
+				const places = AREAS.filter((a) => !areaKnown(a, 0, p)).map((a) => a.name);
+				expect(places).toContain('Godhome');
+				// With names shown ("Yes, a little"), the big story spoilers are still hidden: no copy may name them either.
+				const hidden = lift.names ? ITEMS.filter((i) => !itemKnown(i, 0, p)).flatMap(names) : [];
+				if (lift.names) expect(hidden).toEqual(expect.arrayContaining(['Void Heart', "King's Brand"]));
+				for (const { id, text } of said(p)) for (const t of [...places, ...hidden]) expect(text, `${id} names ${t}`).not.toContain(t);
+			}
+			// A category named after a place waits for the place, like White Palace and Godhome.
+			const p = createProfile('t', 'main');
+			expect(categoryKnown('colosseum', p, 0)).toBe(false);
+			p.lastArea = 'colosseum-of-fools';
+			expect(categoryKnown('colosseum', p, 0)).toBe(true);
+		} finally {
+			useLift(() => NO_LIFT);
+		}
 	});
 	it('never names a place the player has not found, even in a shown name', () => {
 		let l: Lift = { ...NO_LIFT, names: 2 };

@@ -19,7 +19,7 @@
 	}: { on: boolean; label?: string; onLabel?: string; icon?: string; tone?: 'essence' | 'gold'; ready?: boolean; block?: boolean; onclick: () => void } = $props();
 </script>
 
-<button class="got hit press {tone}" class:on class:ready class:block aria-pressed={on} {onclick}>
+<button data-mark class="got hit press {tone}" class:on class:ready class:block aria-pressed={on} {onclick}>
 	<Icon name={on ? 'check' : icon} size={18} />{on ? onLabel : label}
 </button>
 

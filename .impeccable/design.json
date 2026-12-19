@@ -462,7 +462,7 @@
       {
         "name": "toast-lift",
         "value": "0 8px 24px #0008",
-        "purpose": "The undo toast above the bottom nav."
+        "purpose": "The undo toast, bottom right above the bottom nav (a 48px round Undo where it would lie over a mark)."
       },
       {
         "name": "earned-glow",
@@ -649,8 +649,8 @@
       "name": "Section Heading",
       "kind": "control",
       "refersTo": "label",
-      "description": "A category list's section heading, held under the header or top bar: Label type, the count in tabular figures (Essence once complete), a hairline only while held. With three or more sections it opens Jump to.",
-      "html": "<div class=\"ds-sec\"><button aria-haspopup=\"dialog\" aria-label=\"Hallownest Seal, 2 of 17 done. Jump to another section\"><span>Hallownest Seal</span><span class=\"n\">2/17</span><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 9l6 6 6-6\"/></svg></button></div>",
+      "description": "A category list's section heading, held under the header or top bar: Label type, the count in tabular figures (Essence once complete), a hairline only while held. With three or more sections it opens Jump to (an up-and-down glyph, not a fold's chevron); unfound areas are one Undiscovered areas section.",
+      "html": "<div class=\"ds-sec\"><button aria-haspopup=\"dialog\" aria-label=\"Hallownest Seal, 2 of 17 done. Jump to another section\"><span>Hallownest Seal</span><span class=\"n\">2/17</span><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 9.5l4-4 4 4M8 14.5l4 4 4-4\"/></svg></button></div>",
       "css": ".ds-sec{background:color-mix(in srgb,#0d0a13 92%,transparent);border-bottom:1px solid #261f31}.ds-sec button{display:flex;align-items:center;gap:6px;width:100%;min-height:48px;padding:0 16px;border:0;background:none;color:#9d93b4;font:600 0.8rem/1.4 system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;text-align:left;cursor:pointer}.ds-sec span:first-child{flex:1}.ds-sec .n{font-variant-numeric:tabular-nums;letter-spacing:.02em}.ds-sec svg{color:#857b9e}.ds-sec button:focus-visible{outline:2px solid #bfaef5;outline-offset:-2px}"
     }
   ],

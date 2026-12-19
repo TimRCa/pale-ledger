@@ -131,6 +131,18 @@ class AppState {
 		this.toastTimer = setTimeout(() => (this.toast = null), undo ? 6000 : 3500);
 	}
 
+	/** Put the toast away now: a tap on it, or a swipe down. */
+	dismissToast() {
+		clearTimeout(this.toastTimer);
+		this.toast = null;
+	}
+
+	/** While a finger holds the toast it stays; let go and it waits a moment more. */
+	holdToast(held: boolean) {
+		clearTimeout(this.toastTimer);
+		if (!held && this.toast) this.toastTimer = setTimeout(() => (this.toast = null), 3000);
+	}
+
 	/**
 	 * A tick for a mark the player just made (a tap), unless turned off. Undo, reset, import and
 	 * marks a step makes by implication stay silent: only the tap is felt.

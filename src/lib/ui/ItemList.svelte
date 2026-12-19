@@ -11,7 +11,7 @@
 	import Sheet from './Sheet.svelte';
 	import Icon from './Icon.svelte';
 	import { spoil } from './spoil.svelte.ts';
-	import { areaKnown, categoryKnown, categoryName } from '#lib/logic/guide.ts';
+	import { areaKnown, categoryKnown, categoryName, itemKnown } from '#lib/logic/guide.ts';
 	import { shortNames, uniformPoints } from './listNames.ts';
 
 	let {
@@ -65,10 +65,38 @@
 			.filter((r) => s.showExcluded || (r.status !== 'excluded' && r.status !== 'missed'));
 	});
 
+	/** Sorted into areas, the areas the save has not found make one section at the end. */
+	const UNFOUND = 'Undiscovered areas';
+	/** Sections named after a thing the save hides (a questline) make one section at the end, named by the category's kind. */
+	const UNNAMED = '\u0000unnamed';
+
+	/**
+	 * The sections of a category's own list whose heading would name something the save hides: a
+	 * thing in it is called just that ("Delicate Flower") or starts with it ("Zote: rescue in
+	 * Deepnest"), and none of those is known yet. Worked out over the whole category, so a heading
+	 * does not come and go with the filters.
+	 */
+	const hiddenGroups = $derived.by(() => {
+		const out = new Set<string>();
+		if (!category || groupBy !== 'group') return out;
+		const byGroup = new Map<string, ItemDef[]>();
+		for (const i of items) if (i.group) byGroup.set(i.group, [...(byGroup.get(i.group) ?? []), i]);
+		for (const [g, list] of byGroup) {
+			const named = list.filter((i) => i.name === g || i.name.startsWith(`${g}: `));
+			if (named.length && !named.some((i) => itemKnown(i, spoil.level, app.profile))) out.add(g);
+		}
+		return out;
+	});
+
 	const groups = $derived.by(() => {
 		const map = new Map<string, typeof rows>();
+		const area = (i: ItemDef) => {
+			const a = AREA_BY_ID.get(i.area);
+			if (!a) return i.area;
+			return category && !areaKnown(a, spoil.level, app.profile) ? UNFOUND : a.name;
+		};
 		const key = (i: ItemDef) =>
-			groupBy === 'area' ? (AREA_BY_ID.get(i.area)?.name ?? i.area) : groupBy === 'category' ? CATEGORY_BY_ID.get(i.category)!.name : groupBy === 'group' ? (i.group ?? '') : '';
+			groupBy === 'area' ? area(i) : groupBy === 'category' ? CATEGORY_BY_ID.get(i.category)!.name : groupBy === 'group' ? (i.group && hiddenGroups.has(i.group) ? UNNAMED : (i.group ?? '')) : '';
 		for (const r of rows) {
 			const k = key(r.item);
 			if (!map.has(k)) map.set(k, []);
@@ -78,14 +106,22 @@
 		// Headings never name an area or a category the player has not come across.
 		const label = (name: string, first: ItemDef) => {
 			const p = app.profile;
+			if (name === UNFOUND && category) return UNFOUND;
+			if (name === UNNAMED) return `Undiscovered ${CATEGORY_BY_ID.get(first.category)!.noun}s`;
 			if (groupBy === 'area') return areaKnown(AREA_BY_ID.get(first.area)!, spoil.level, p) ? name : 'Undiscovered area';
 			if (groupBy === 'category') return categoryName(first.category, spoil.level, p);
 			return categoryKnown(first.category, p, spoil.level) ? name : name && 'Undiscovered';
 		};
 		return [...map.entries()]
-			.sort((a, b) => (order.length ? order.indexOf(a[0]) - order.indexOf(b[0]) : 0))
+			.sort((a, b) => (order.length ? rank(order, a[0]) - rank(order, b[0]) : Number(a[0] === UNNAMED) - Number(b[0] === UNNAMED)))
 			.map(([name, list]) => ({ name, label: label(name, list[0].item), list, t: tally(app.profile, list.map((r) => r.item)) }));
 	});
+
+	/** Where a heading goes in the page: in the game's order, the unfound areas last. */
+	function rank(order: string[], name: string) {
+		const i = order.indexOf(name);
+		return i < 0 ? order.length : i;
+	}
 
 	/**
 	 * What each row says instead of its full name, when every name it shares a list with starts with
@@ -111,7 +147,16 @@
 	/** When the header last stepped aside, and where it was: a tap there just after is not taken as a mark. */
 	let moved = { at: 0, top: 0, bottom: 0 };
 	let jumping = false;
+	/** Reading down this far steps the header aside. */
 	const STEP = 24;
+	/**
+	 * Coming back takes more than a nudge: about a row and a bit of slow scrolling up, or a quick
+	 * flick up (px per ms). A nudge to see a row cut off at the top must not cover it again.
+	 */
+	const BACK = 72;
+	const FLICK = 1;
+	/** A tap that starts this soon after the header stepped aside, where it was, was aimed at it. */
+	const GUARD = 300;
 
 	const barBottom = () => (head ? parseFloat(getComputedStyle(head).top) || 0 : 0);
 
@@ -136,9 +181,11 @@
 		if (!category || !controls) return;
 		let last = scrollY;
 		let run = 0;
+		let since = 0;
 		const onScroll = () => {
 			const y = scrollY;
 			const d = y - last;
+			const now = performance.now();
 			last = y;
 			if (head && root) {
 				// It steps aside only once the place it takes at the top of the page has gone under the top bar,
@@ -155,9 +202,14 @@
 					// visible one: it must not stop the header stepping aside for the rest of the list.
 					run = 0;
 				} else {
-					run = Math.sign(d) === Math.sign(run) ? run + d : d;
+					if (d !== 0 && Math.sign(d) === Math.sign(run)) run += d;
+					else if (d !== 0) {
+						run = d;
+						since = now - 16;
+					}
+					const speed = Math.abs(run) / Math.max(16, now - since);
 					if (run > STEP) setAway(true);
-					else if (run < -STEP) setAway(false);
+					else if (run < -BACK || (run < -STEP && speed > FLICK)) setAway(false);
 				}
 			}
 			whichStuck();
@@ -194,12 +246,33 @@
 	});
 
 	/**
-	 * A tap on a row where the header was, in the moment it stepped aside, was aimed at the header:
-	 * it marks nothing and opens nothing. The header's own controls are never held back.
+	 * A tap on a row where the header was, begun in the moment it stepped aside, was aimed at the
+	 * header: it marks nothing and opens nothing, and the row does not answer the press either, so
+	 * it never looks taken. Decided when the finger comes down; the keyboard is never held back,
+	 * and neither are the header's own controls.
 	 */
+	let held: Element | null = null;
+	let swallow = false;
+	function release() {
+		held?.removeAttribute('data-held');
+		held = null;
+	}
+	function guardDown(e: PointerEvent) {
+		release();
+		swallow = performance.now() - moved.at <= GUARD && e.clientY >= moved.top && e.clientY <= moved.bottom;
+		if (!swallow) return;
+		held = (e.target as Element).closest('.row-item, .card-item');
+		held?.setAttribute('data-held', '');
+	}
+	function guardCancel() {
+		swallow = false;
+		release();
+	}
 	function guard(e: MouseEvent) {
-		if (performance.now() - moved.at > 350) return;
-		if (e.clientY < moved.top || e.clientY > moved.bottom) return;
+		const stop = swallow && e.detail > 0;
+		swallow = false;
+		release();
+		if (!stop) return;
 		e.preventDefault();
 		e.stopPropagation();
 	}
@@ -219,6 +292,7 @@
 		jumping = true;
 		away = true;
 		moved = { at: performance.now(), top: barBottom(), bottom: barBottom() + headH };
+		swallow = false;
 		// Instant: a long list scrolled smoothly takes the player through everything in between.
 		scrollTo({ top: sec.getBoundingClientRect().top + scrollY - barBottom(), behavior: 'instant' });
 		requestAnimationFrame(() => {
@@ -249,7 +323,7 @@
 	</div>
 {/if}
 
-<div class="items" class:category bind:this={root} style:--held="{away || !controls ? 0 : headH}px" onclickcapture={category ? guard : undefined}>
+<div class="items" class:category bind:this={root} style:--held="{away || !controls ? 0 : headH}px" onpointerdowncapture={category ? guardDown : undefined} onpointercancelcapture={category ? guardCancel : undefined} onclickcapture={category ? guard : undefined}>
 	{#if rows.length === 0}
 		<div class="empty card">{emptyText}</div>
 	{:else}
@@ -260,7 +334,7 @@
 						<h2 class="section-title sec" class:stuck={stuck === i}>
 							{#if groups.length >= 3}
 								<button class="sec-btn" aria-haspopup="dialog" aria-label={`${g.label}, ${g.t.done} of ${g.t.total} done. Jump to another section`} onclick={openJump}>
-									<span class="lab">{g.label}</span><span class="n" class:full={g.t.done === g.t.total}>{g.t.done}/{g.t.total}</span><Icon name="down" size={16} />
+									<span class="lab">{g.label}</span><span class="n" class:full={g.t.done === g.t.total}>{g.t.done}/{g.t.total}</span><Icon name="updown" size={16} />
 								</button>
 							{:else}
 								<span class="lab">{g.label}</span><span class="n" class:full={g.t.done === g.t.total}>{g.t.done}/{g.t.total}</span>
@@ -431,6 +505,15 @@
 	.grp > :global(.list),
 	.grp > .grid {
 		margin-top: 2px;
+	}
+	/* A guarded tap (see guard) gets no press answer: the row and its mark stay as they are. */
+	.items :global([data-held] .main:active),
+	.items :global([data-held] .label:active),
+	.items :global([data-held] .art:active) {
+		background: transparent;
+	}
+	.items :global([data-held] .press) {
+		transform: none;
 	}
 	.jump {
 		margin-bottom: 6px;

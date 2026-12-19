@@ -44,7 +44,7 @@
 						</span>
 					</a>
 					<span class="btns">
-						<button class="chip got" aria-label={`Got ${label(f)}`} onclick={() => app.toggle(f.item.id)}><Icon name="check" size={14} />Got it</button>
+						<button data-mark class="chip got" aria-label={`Got ${label(f)}`} onclick={() => app.toggle(f.item.id)}><Icon name="check" size={14} />Got it</button>
 						<button class="chip" aria-label={`Not now: ${label(f)}`} onclick={() => app.dismissFollowUp(source.id, f.item.id)}>Not now</button>
 					</span>
 				</li>

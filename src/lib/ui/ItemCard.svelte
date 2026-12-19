@@ -14,8 +14,9 @@
 
 	/**
 	 * A thing as a picture card: its plate and name, and a mark across the foot. The mark says what
-	 * a tap does: Got it, Done, or for a thing with levels the level it marks next ("Level 2"), so it
-	 * never reads as finished while levels remain. `short`: as ItemRow's.
+	 * a tap does: Got it, Done, or for a thing with levels the level it marks next ("+ Level 2"), so
+	 * it never reads as finished while levels remain: the plus says it is to come, the pips what is
+	 * done. `short`: as ItemRow's.
 	 */
 	let { item, status, points, short }: { item: ItemDef; status: ItemStatus; points?: number; short?: string } = $props();
 	const lvl = $derived(app.level(item.id));
@@ -32,9 +33,9 @@
 		{#if item.charm}<span class="num">#{item.charm.number}</span>{/if}
 		{#if points}<span class="pts" title="Counts toward 112%">{points}%</span>{/if}
 	</a>
-	<button class="label" onclick={() => app.toggle(item.id)} aria-pressed={lvl >= max} aria-label={markLabel(name, item, lvl, max)} title={max > 1 && lvl < max ? nextLevel(item, lvl) : undefined}>
+	<button data-mark class="label" onclick={() => app.toggle(item.id)} aria-pressed={lvl >= max} aria-label={markLabel(name, item, lvl, max)} title={max > 1 && lvl < max ? nextLevel(item, lvl) : undefined}>
 		<span class="tick" class:part={lvl > 0 && lvl < max}>{#if lvl >= max}<Icon name="check" size={14} />{:else if max > 1}<Pips level={lvl} {max} />{/if}</span>
-		<span class="act">{act}</span>
+		<span class="act">{#if max > 1 && lvl < max}<Icon name="plus" size={10} />{/if}{act}</span>
 	</button>
 </div>
 
@@ -81,12 +82,13 @@
 		background: var(--gold);
 		color: var(--on-gold);
 	}
+	/* Snug enough that a three-level mark ("+ Level 1" beside three pips) fits a 360px phone's card. */
 	.label {
 		display: flex;
 		align-items: center;
-		gap: 6px;
+		gap: 4px;
 		min-height: 48px;
-		padding: 6px 8px;
+		padding: 6px 6px;
 		text-align: left;
 		border-top: 1px solid var(--line);
 	}
@@ -97,7 +99,7 @@
 		flex: 0 0 auto;
 		min-width: 22px;
 		height: 22px;
-		padding: 0 3px;
+		padding: 0 2px;
 		border-radius: 8px;
 		border: 2px solid var(--locked);
 		display: grid;
@@ -108,9 +110,16 @@
 		background: color-mix(in srgb, var(--essence) 9%, transparent);
 	}
 	.act {
+		display: inline-flex;
+		align-items: center;
+		gap: 1px;
+		white-space: nowrap;
 		font-size: 0.8rem;
 		font-weight: 600;
 		color: var(--muted);
+	}
+	.act :global(svg) {
+		flex: 0 0 auto;
 	}
 	.done .act {
 		color: var(--essence);

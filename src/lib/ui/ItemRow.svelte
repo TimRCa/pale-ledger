@@ -40,10 +40,18 @@
 	const name = $derived(named ? item.name : displayName(item, spoil.level, app.profile));
 	const show = $derived(named || itemKnown(item, spoil.level, app.profile));
 	const placed = $derived(areaShown(item, spoil.level, app.profile));
-	const label = $derived(short && show && name === item.name ? short : name);
+	const areaName = $derived(placed ? AREA_BY_ID.get(item.area)?.name : undefined);
+	/*
+	 * In a category's own list a thing not named yet reads the same as every other ("Undiscovered
+	 * grub"), and the page title already says the kind, so its known area is what the row says.
+	 */
+	const byArea = $derived(category && !show && area && !sub && !!areaName);
+	const label = $derived(byArea ? areaName! : short && show && name === item.name ? short : name);
 	const place = $derived(show && placed && item.place && !(category && label.includes(item.place)) ? item.place : undefined);
+	/* A category's row does not say its area again when its name already does ("Queen's Gardens"). */
+	const areaSaid = $derived(byArea || (category && !!areaName && label.includes(areaName)));
 	const subtitle = $derived(
-		sub ?? [area ? (placed ? AREA_BY_ID.get(item.area)?.name : 'Undiscovered area') : undefined, place].filter(Boolean).join(' · ')
+		sub ?? [area && !areaSaid ? (placed ? areaName : 'Undiscovered area') : undefined, place].filter(Boolean).join(' · ')
 	);
 	const next = $derived(category && max > 1 && lvl > 0 && lvl < max ? nextLevel(item, lvl) : undefined);
 	const fav = $derived(app.profile.favorites.includes(item.id));
@@ -55,7 +63,7 @@
 	<a class="main" href={to.item(item.id)}>
 		<Silhouette {item} size={40} known={show} found={lvl > 0} lit={lvl >= max} />
 		<span class="text">
-			<span class="name">{#if label !== name}<span class="sr-only">{name}</span><span aria-hidden="true">{label}</span>{:else}{name}{/if}</span>
+			<span class="name">{#if label !== name}<span class="sr-only">{byArea ? `${name}, ${label}` : name}</span><span aria-hidden="true">{label}</span>{:else}{name}{/if}</span>
 			{#if next || subtitle}<span class="sub">{#if next}<span class="next">Next: {next}</span>{#if subtitle}{' · '}{/if}{/if}{subtitle}</span>{/if}
 		</span>
 		<span class="meta">
